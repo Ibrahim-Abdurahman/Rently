@@ -66,6 +66,8 @@ public sealed class SettingsService : ISettingsService
     private decimal _commission = 5m;
     private volatile bool _initialized;
     private DateTime _initCheckedUtc = DateTime.MinValue;
+    private readonly object _initLock = new();
+    private Task<bool>? _initCheck;
     private TimeZoneInfo _zone = ResolveZone("Asia/Dubai");
 
     public SettingsService(IDb db, ISecretProtector protector, IServiceProvider sp, ILogger<SettingsService> log)
@@ -114,15 +116,28 @@ public sealed class SettingsService : ISettingsService
         await LoadAsync(ct);
     }
 
-    public async Task<bool> IsInitializedAsync()
+    public Task<bool> IsInitializedAsync()
     {
-        if (_initialized) return true;
-        if (DateTime.UtcNow - _initCheckedUtc < TimeSpan.FromSeconds(3)) return false;
-        _initCheckedUtc = DateTime.UtcNow;
-        var n = await _db.ScalarAsync<int>(@"SELECT COUNT(1) FROM dbo.StaffAccounts a JOIN dbo.Roles r ON r.RoleId = a.RoleId
-                                             WHERE r.IsSuperAdmin = 1 AND a.IsDeleted = 0 AND a.Status = N'Active'");
-        _initialized = n > 0;
-        return _initialized;
+        if (_initialized) return Task.FromResult(true);
+        lock (_initLock)
+        {
+            // Callers that arrive while a check is still running (e.g. at start-up on a slow database) share its result
+            // instead of being told "not set up" and redirected to /setup.
+            if (_initCheck is { } running && (!running.IsCompleted || DateTime.UtcNow - _initCheckedUtc < TimeSpan.FromSeconds(3))) return running;
+            return _initCheck = CheckInitializedAsync();
+        }
+    }
+
+    private async Task<bool> CheckInitializedAsync()
+    {
+        try
+        {
+            var n = await _db.ScalarAsync<int>(@"SELECT COUNT(1) FROM dbo.StaffAccounts a JOIN dbo.Roles r ON r.RoleId = a.RoleId
+                                                 WHERE r.IsSuperAdmin = 1 AND a.IsDeleted = 0 AND a.Status = N'Active'");
+            _initialized = n > 0;
+            return _initialized;
+        }
+        finally { _initCheckedUtc = DateTime.UtcNow; }
     }
 
     public void MarkInitialized() => _initialized = true;

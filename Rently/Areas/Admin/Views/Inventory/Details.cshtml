@@ -11,7 +11,7 @@
 <div class="row g-3">
     <div class="col-lg-8">
         <section class="panel mb-3"><div class="panel-body d-flex gap-3 flex-wrap align-items-start">
-            @if (Model.Images.Count > 0) { var i0 = Model.Images[0]; <img src="@(i0.Has("FileId") ? "/files/" + i0.Guid("FileId") : i0.Str("StaticPath"))" alt="" style="width:160px;height:120px;object-fit:cover;border-radius:10px"> }
+            @if (Model.Images.Count > 0) { var i0 = Model.Images[0]; <img src="@(i0.Has("FileId") ? "/files/" + i0.Guid("FileId") + "?w=480" : i0.Str("StaticPath"))" alt="" style="width:160px;height:120px;object-fit:cover;border-radius:10px"> }
             <div class="flex-grow-1">
                 <div class="mb-2">@UI.Status(l.Str("Status")) @UI.Owner("R")</div>
                 @UI.Dl(("Location", l.Str("LocationName")), ("Returns to", l.StrOrNull("ReturnLocationName") ?? l.Str("LocationName")), ("Condition", l.Str("Condition")), ("Per day", Fmt.Money(l.Dec("DailyPrice"))), ("Deposit", Fmt.Money(l.Dec("Deposit"))),

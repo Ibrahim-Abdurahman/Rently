@@ -37,7 +37,7 @@
                             @if (b.Has("Subtitle")) { <p class="text-muted small mb-3">@T.Pick(b, "Subtitle")</p> }
                             @if (b.Has("PromoCode")) { <div><span class="code">@b.Str("PromoCode")</span></div> }
                             <a class="btn btn-primary mt-3 align-self-start" href="@(HtmlSanitizer.IsSafeUrl(b.Str("LinkUrl")) ? b.Str("LinkUrl") : "/browse")">@T["Explore"]</a>
-                        </div>@if (img is not null) {<img src="@img" alt="">}</div></div>
+                        </div>@if (img is not null) {<img src="@(b.Has("FileId") ? img + "?w=480" : img)" srcset="@(b.Has("FileId") ? img + "?w=480 480w, " + img + "?w=1200 1200w" : null)" sizes="(min-width: 992px) 320px, 50vw" alt="" loading="lazy">}</div></div>
                     }
                 </div></div></section>
             }

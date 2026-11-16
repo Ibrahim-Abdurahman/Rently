@@ -128,3 +128,30 @@ public sealed class DbUnavailableFilter : IExceptionFilter
         }
     }
 }
+
+/// <summary>
+/// ASP.NET adds its own English messages ("The Body field is required.", "The value '' is invalid.") next to the
+/// app's friendly ones. Before a page is shown, drop them where the field already has its own message, and otherwise
+/// replace them with plain, translatable text. Validation itself is unchanged.
+/// </summary>
+public sealed partial class FriendlyModelErrorsFilter : IResultFilter
+{
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(The .+ field is required\.|The value '.*' is (invalid|not valid( for .+)?)\.|The field .+ must be a number\.|A value is required\.|A value for the '.+' parameter or property was not provided\.|The supplied value is invalid for .+\.|The value '.*' is not valid for .+\.)$", System.Text.RegularExpressions.RegexOptions.Singleline)]
+    private static partial System.Text.RegularExpressions.Regex Builtin();
+
+    public void OnResultExecuting(ResultExecutingContext context)
+    {
+        if (context.ModelState.IsValid) return;
+        foreach (var entry in context.ModelState.Values)
+        {
+            var builtin = entry.Errors.Where(e => Builtin().IsMatch(e.ErrorMessage)).ToList();
+            if (builtin.Count == 0) continue;
+            var hasOwn = entry.Errors.Count > builtin.Count;
+            var required = builtin.Any(e => e.ErrorMessage.EndsWith(" field is required.", StringComparison.Ordinal) || e.ErrorMessage.StartsWith("A value", StringComparison.Ordinal));
+            foreach (var e in builtin) entry.Errors.Remove(e);
+            if (!hasOwn) entry.Errors.Add(required ? "This field is required." : "Enter a valid value.");
+        }
+    }
+
+    public void OnResultExecuted(ResultExecutedContext context) { }
+}

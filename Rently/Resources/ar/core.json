@@ -332,5 +332,7 @@
  "{0} h ago": "قبل {0} ساعة",
  "{0} min ago": "قبل {0} دقيقة",
  "{0} unread": "{0} غير مقروءة",
- "{0}% of rental (cancelled less than {1} hours before pickup)": "{0}% من الإيجار (أُلغي قبل الاستلام بأقل من {1} ساعة)"
+ "{0}% of rental (cancelled less than {1} hours before pickup)": "{0}% من الإيجار (أُلغي قبل الاستلام بأقل من {1} ساعة)",
+ "This field is required.": "هذا الحقل مطلوب.",
+ "Enter a valid value.": "أدخل قيمة صحيحة."
 }

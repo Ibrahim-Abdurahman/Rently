@@ -33,7 +33,7 @@
                         @foreach (var i in Model.Images)
                         {
                             var src = i.Has("FileId") ? "/files/" + i.Guid("FileId") : i.Str("StaticPath");
-                            <div class="thumb"><img src="@src" alt="Item photo">
+                            <div class="thumb"><img src="@(i.Has("FileId") ? src + "?w=480" : src)" alt="Item photo">
                                 <div class="d-flex gap-1 justify-content-center mt-1">
                                     <button class="btn btn-light btn-sm p-0 px-1" type="submit" form="pp@(i.Int("ImageId"))" title="Make main photo" aria-label="Make main photo"><i class="bi bi-star"></i></button>
                                     <button class="btn btn-light btn-sm p-0 px-1 text-danger" type="submit" form="pd@(i.Int("ImageId"))" title="Remove" aria-label="Remove photo"><i class="bi bi-trash"></i></button>

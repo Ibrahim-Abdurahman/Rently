@@ -15,7 +15,7 @@
             @if (Model.Images.Count == 0) { <p class="text-muted mb-0">No photos uploaded.</p> }
             else
             {
-                <div class="thumbs">@foreach (var i in Model.Images) { var src = i.Has("FileId") ? "/files/" + i.Guid("FileId") : i.Str("StaticPath"); <a class="thumb" href="@src" target="_blank" rel="noopener"><img src="@src" alt="Listing photo"></a> }</div>
+                <div class="thumbs">@foreach (var i in Model.Images) { var src = i.Has("FileId") ? "/files/" + i.Guid("FileId") : i.Str("StaticPath"); <a class="thumb" href="@src" target="_blank" rel="noopener"><img src="@(i.Has("FileId") ? src + "?w=480" : src)" alt="Listing photo"></a> }</div>
             }
         </div></section>
         <section class="panel mb-3"><div class="panel-head"><h2>Details</h2></div><div class="panel-body">

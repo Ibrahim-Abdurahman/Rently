@@ -126,6 +126,7 @@ try
     {
         o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
         o.Filters.Add<DbUnavailableFilter>();
+        o.Filters.Add<FriendlyModelErrorsFilter>();
     });
     s.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => { o.MultipartBodyLengthLimit = 25 * 1024 * 1024; o.ValueCountLimit = 2000; });
     s.Configure<ForwardedHeadersOptions>(o => { o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto; });

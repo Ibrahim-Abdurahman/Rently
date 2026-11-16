@@ -1,0 +1,9 @@
+@* Language switcher (posts, never a GET state change). Not shown in the admin panel. *@
+@{
+    var ret = Context.Request.Path + Context.Request.QueryString;
+    var other = T.Lang == "ar" ? "en" : "ar";
+}
+<form method="post" action="/lang" class="d-inline lang-switch">@Html.AntiForgeryToken()
+    <input type="hidden" name="lang" value="@other"><input type="hidden" name="returnUrl" value="@ret">
+    <button type="submit" class="btn btn-light btn-sm @(ViewData["LangSwitchClass"] as string)" lang="@other" aria-label="@(other == "ar" ? "التبديل إلى العربية" : "Switch to English")"><i class="bi bi-translate"></i> @(other == "ar" ? "العربية" : "English")</button>
+</form>

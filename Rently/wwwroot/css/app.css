@@ -1,0 +1,48 @@
+/* Rently application additions on top of the prototype design system (main/public/customer/member/admin.css). */
+.avatar-initials { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--rn-mist, #EEF3F1); color: var(--rn-brand, #0B4A3F); font-weight: 700; font-size: .78rem; flex: 0 0 auto; }
+.cell-person .avatar-initials, .cell-person img.avatar { width: 32px; height: 32px; }
+.th-sort { color: inherit; text-decoration: none; display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
+.th-sort i { font-size: .7rem; opacity: .55; }
+.panel.has-tabs { border-top-left-radius: 0; border-top-right-radius: 0; }
+.table-tabs { border-radius: 12px 12px 0 0; border: 1px solid var(--rn-line, #E5E7EB); border-bottom: 0; overflow-x: auto; flex-wrap: nowrap; }
+.table-toolbar input[type=date] { max-width: 160px; }
+.notice.flash { align-items: center; }
+.sandbox-banner { background: #FFF4D6; color: #7A4F00; border: 1px dashed #D9A21B; border-radius: 10px; padding: .6rem .9rem; font-weight: 600; }
+.cal-day.is-past { opacity: .45; }
+.cal-day.is-booking, .sw.is-booking { background: #FDE7E7; border-color: #F5B5B5; }
+.cal-day.is-reservation { background: #FFF4D6; border-color: #F2D48A; }
+.cal-day.is-blocked, .sw.is-blocked { background: #E5E7EB; border-color: #CBD5E1; }
+.cal-day.is-maintenance, .sw.is-maintenance { background: #E0ECFF; border-color: #A9C4F5; }
+.cal-legend { display: flex; gap: 1rem; flex-wrap: wrap; }
+.cal-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--rn-line-2, #E5E7EB); margin-right: .35rem; vertical-align: -1px; background: #fff; }
+.thumbs { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.thumbs .thumb { width: 108px; border: 1px solid var(--rn-line, #E5E7EB); border-radius: 8px; padding: .3rem; text-align: center; background: #fff; }
+.thumbs .thumb img { width: 100%; height: 72px; object-fit: cover; border-radius: 6px; }
+.thumbs .thumb small { display: block; font-size: .68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat { display: flex; flex-direction: column; gap: .5rem; max-height: 60vh; overflow-y: auto; padding: .5rem; }
+.chat .msg { max-width: 78%; padding: .55rem .8rem; border-radius: 12px; background: var(--rn-mist, #EEF3F1); }
+.chat .msg.mine { align-self: flex-end; background: var(--rn-brand, #0B4A3F); color: #fff; }
+.chat .msg.system { align-self: center; background: transparent; color: var(--rn-ink-3, #6B7280); font-size: .8rem; }
+.chat .msg time { display: block; font-size: .7rem; opacity: .7; margin-top: .15rem; }
+.prose h2 { font-size: 1.25rem; margin-top: 1.5rem; }
+.prose h3 { font-size: 1.05rem; margin-top: 1.2rem; }
+.prose p, .prose li { line-height: 1.7; }
+.secret-mask { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .05em; }
+.qr-box img { width: 168px; height: 168px; image-rendering: pixelated; }
+@media print {
+  .rn-sidebar, .rn-topbar, .rn-footer, .site-header, .site-footer, .no-print, .table-toolbar, .table-foot, .page-head .actions { display: none !important; }
+  .rn-main { margin: 0 !important; }
+}
+/* Demo accounts on the login pages (rendered in Development only) */
+.demo-logins { border: 1px dashed var(--rn-emerald); border-radius: var(--rn-radius); background: var(--rn-emerald-soft); padding: .75rem; }
+.demo-logins-head { font-size: .82rem; font-weight: 600; color: var(--rn-ink); margin-bottom: .5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.demo-logins-head .bi { color: var(--rn-emerald); }
+.demo-logins-head span { font-weight: 400; color: var(--rn-ink-2); }
+.demo-logins-list { display: grid; gap: .4rem; }
+.demo-login { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .75rem; width: 100%; text-align: start;
+  background: #fff; border: 1px solid var(--rn-line); border-radius: var(--rn-radius-s); padding: .5rem .75rem; font-size: .85rem; color: var(--rn-ink); cursor: pointer; }
+.demo-login:hover, .demo-login:focus-visible { border-color: var(--rn-emerald); }
+.demo-login.is-selected { border-color: var(--rn-emerald); box-shadow: 0 0 0 2px var(--rn-emerald-soft) inset; }
+.demo-login-label { font-weight: 600; }
+.demo-login-cred { display: inline-flex; flex-wrap: wrap; gap: .75rem; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .8rem; color: var(--rn-ink-2); direction: ltr; }
+.avatar-lg, .avatar-initials.avatar-lg { width: 64px; height: 64px; border-radius: 50%; font-size: 1.2rem; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; }

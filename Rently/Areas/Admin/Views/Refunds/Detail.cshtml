@@ -1,0 +1,34 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    var r = Model.Main;
+    ViewData["Title"] = "Refund " + r.Str("RefundRef");
+    var canApprove = ViewData["CanApprove"] is true; var canEdit = ViewData["CanEdit"] is true;
+}
+<partial name="_PageHead" model='new PageHead("Refund " + r.Str("RefundRef"), r.Str("Kind") + " refund on " + r.Str("BookingRef"), new[] { Fin.Home, new Crumb("Refunds", "/admin/refunds"), new Crumb(r.Str("RefundRef")) }, Fin.Links(("Booking", "/admin/bookings/" + r.Int("BookingId"), "light")))' />
+@if (r.Str("Provider") == "Sandbox") { <div class="sandbox-banner mb-3">Sandbox payment — this refund is simulated.</div> }
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel"><div class="panel-head"><h2>Details</h2>@UI.Status(r.Str("Status"))</div><div class="panel-body">
+            @UI.Dl(("Booking", r.Str("BookingRef")), ("Renter", r.Str("Renter")), ("Kind", r.Str("Kind")), ("Type", r.Str("RefundType")), ("Amount", Fmt.Money(r.Dec("Amount"))),
+                ("Rental portion", Fmt.Money(r.Dec("RentPortion"))), ("VAT portion", Fmt.Money(r.Dec("VatPortion"))), ("Service fee portion", Fmt.Money(r.Dec("FeePortion"))),
+                ("Payment", r.StrOrNull("PaymentRef")), ("Gateway refund id", r.StrOrNull("ProviderRefundId")), ("Reason", r.Str("Reason")), ("Requested by", r.Str("RequestedByType")),
+                ("Decided by", r.StrOrNull("DecidedByName")), ("Decision note", r.StrOrNull("DecisionReason")), ("Created", Fmt.DateTime(r.Date("CreatedUtc"))), ("Completed", Fmt.DateTime(r.DateOrNull("CompletedUtc"))))
+        </div></section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel"><div class="panel-head"><h2>Actions</h2></div><div class="panel-body d-grid gap-2">
+            @if (r.Str("Status") == "Requested" && canApprove)
+            {
+                <form method="post" action="/admin/refunds/@r.Int("RefundId")/approve" data-confirm="Approve this refund of @Fmt.Money(r.Dec("Amount"))? It will be sent to the gateway.">@Html.AntiForgeryToken()<button class="btn btn-primary w-100" type="submit">Approve refund</button></form>
+                <form method="post" action="/admin/refunds/@r.Int("RefundId")/reject" data-confirm="Reject this refund request?" data-reason="Reason for rejecting" data-danger>@Html.AntiForgeryToken()<button class="btn btn-outline-danger w-100" type="submit">Reject</button></form>
+                <p class="small text-muted mb-0">A different staff member from the requester must approve.</p>
+            }
+            else if (r.Str("Status") == "Failed" && canEdit)
+            {
+                <form method="post" action="/admin/refunds/@r.Int("RefundId")/retry" data-confirm="Send this refund to the gateway again?">@Html.AntiForgeryToken()<button class="btn btn-primary w-100" type="submit">Retry refund</button></form>
+            }
+            else { <p class="small text-muted mb-0">No actions available for a @r.Str("Status").ToLowerInvariant() refund.</p> }
+        </div></section>
+    </div>
+</div>

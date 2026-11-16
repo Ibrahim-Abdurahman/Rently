@@ -1,0 +1,21 @@
+@model List<Row>
+<partial name="_PageHead" model="@(new PageHead("Claims", "Damage, missing item and other claims on your bookings. Open a claim from the booking page.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Claims") }))" />
+<section class="panel">
+    @if (Model.Count == 0) { @UI.Empty("exclamation-diamond", "No claims", "Claims you open, or that renters open about your bookings, appear here.") }
+    else
+    {
+        <div class="table-wrap"><table class="table table-rn"><thead><tr><th>@T["Claim"]</th><th>@T["Booking"]</th><th>@T["Type"]</th><th>@T["Opened by"]</th><th class="text-end">@T["Claimed"]</th><th>@T["Decision"]</th><th>@T["Status"]</th></tr></thead><tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td class="fw-600">@d.Str("DisputeRef")<div class="small text-muted">@Fmt.Date(d.Date("CreatedUtc"))</div></td>
+                <td><a href="/member/bookings/@d.Int("BookingId")">@d.Str("BookingRef")</a><div class="small text-muted">@d.Str("ListingName")</div></td>
+                <td>@T[d.Str("DisputeType")]</td><td>@T[d.Str("RaisedByType") == "Owner" ? "You" : "Renter"]</td>
+                <td class="text-end">@Fmt.Money(d.Dec("ClaimAmount"))</td>
+                <td>@(d.Has("Decision") ? $"{T[d.Str("Decision")]} ({Fmt.Money(d.Dec("DeductAmount"))})" : T.F("Due by {0}", Fmt.Date(d.Date("DecisionDueUtc"))))</td>
+                <td>@UI.Status(d.Str("Status"))</td>
+            </tr>
+        }
+        </tbody></table></div>
+    }
+</section>

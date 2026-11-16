@@ -1,0 +1,30 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    ViewData["Title"] = "System information";
+    var info = (List<(string, string?)>)ViewData["Info"]!; var storage = (List<(string, string?)>)ViewData["Storage"]!;
+    var db = Model.L("db").FirstOrDefault(); var c = Model.Main;
+}
+<partial name="_PageHead" model='new PageHead("System information", "Version, health and storage.", new[] { Fin.Home, new Crumb("Settings", "/admin/settings/general"), new Crumb("System") })' />
+<div class="row g-3">
+    <div class="col-lg-3 col-xl-2"><div class="sticky-side"><partial name="_SettingsNav" model='"system"' /></div></div>
+    <div class="col-lg-9 col-xl-10">
+        <div class="kpi-strip mb-3">
+            @UI.Kpi("Queued messages", c.Int("QueuedMessages").ToString(), href: "/admin/notifications/logs?status=queued", icon: "envelope")
+            @UI.Kpi("Failed messages", c.Int("FailedMessages").ToString(), href: "/admin/notifications/logs?status=failed", icon: "envelope-x")
+            @UI.Kpi("Refunds waiting for gateway", c.Int("PendingRefunds").ToString(), href: "/admin/refunds?status=pending", icon: "arrow-counterclockwise")
+            @UI.Kpi("Active sessions", c.Int("ActiveSessions").ToString(), icon: "people")
+        </div>
+        <section class="panel mb-3"><div class="panel-head"><h2>Application</h2></div><div class="panel-body">@UI.Dl(info.ToArray())</div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Database</h2></div><div class="panel-body">
+            @if (db is not null)
+            {
+                @UI.Dl(("Database", db.Str("Name")), ("Size", db.Dec("SizeMb").ToString("0.0") + " MB"), ("Schema version", db.Str("SchemaVersion")), ("SQL Server", db.Str("Version").Split('\n')[0]))
+            }
+            <div class="table-wrap mt-3"><table class="table table-rn"><tbody>
+            @foreach (var k in new[] { "Users", "Members", "Listings", "Bookings", "Payments", "Files", "AuditEntries" }) { <tr><td>@k</td><td class="text-end">@c.Long(k).ToString("N0")</td></tr> }
+            </tbody></table></div>
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Storage</h2></div><div class="panel-body">@UI.Dl(storage.ToArray())</div></section>
+    </div>
+</div>

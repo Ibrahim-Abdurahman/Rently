@@ -1,0 +1,128 @@
+@model Rently.Areas.Admin.Controllers.UserDetailModel
+@{
+    var u = Model.User;
+    var id = u.Int("UserId");
+    ViewData["Title"] = u.Str("FullName");
+    var head = Rently.Areas.Admin.AdminOps.Head(u.Str("FullName"), $"U-{id} · {u.Str("Email")} · joined {Fmt.Date(u.Date("CreatedUtc"))}", "Users", "/admin/users");
+}
+<partial name="_PageHead" model="head" />
+<div class="row g-3">
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-body text-center">
+            @UI.Avatar(u.Str("FullName"), u.Has("ProfileFileId") ? u.Guid("ProfileFileId") : null, "avatar avatar-lg")
+            <h2 class="h5 mt-2 mb-1">@u.Str("FullName")</h2>
+            <div class="mb-2">@UI.Status(u.Str("Status")) @if (u.Bool("IsMember")) { <span class="status status-info">Member</span> }</div>
+            @UI.Dl(("Email", u.Str("Email") + (u.Bool("EmailVerified") ? " (verified)" : " (not verified)")), ("Mobile", u.Str("Mobile") + (u.Bool("MobileVerified") ? " (verified)" : "")),
+                ("Identity", u.Bool("IdentityVerified") ? "Verified" : "Not verified"), ("Country", u.Str("Country")), ("Emirate", u.StrOrNull("Emirate")),
+                ("Last login", Fmt.DateTime(u.DateOrNull("LastLoginUtc"))), ("Closure requested", u.Has("ClosureRequestedUtc") ? Fmt.DateTime(u.Date("ClosureRequestedUtc")) + " – " + u.Str("ClosureReason") : null))
+            @if (Model.Member is { } mp) { <a class="btn btn-light btn-sm mt-2" href="/admin/members/@id"><i class="bi bi-person-badge"></i> Member profile: @mp.Str("DisplayName")</a> }
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Account actions</h2></div><div class="panel-body d-grid gap-2">
+            <form method="post" action="/admin/users/@id/status" data-confirm="Change this account's status? Suspending, blocking or closing signs the user out everywhere." data-reason="Reason (recorded in the audit log and sent to the user)">
+                @Html.AntiForgeryToken()
+                <label class="form-label small" for="st">Status</label>
+                <div class="input-group input-group-sm">
+                    <select class="form-select" id="st" name="status">@foreach (var s in Rently.Areas.Admin.Controllers.UsersController.Statuses) { <option selected="@(s == u.Str("Status"))">@s</option> }</select>
+                    <button class="btn btn-primary" type="submit">Update</button>
+                </div>
+            </form>
+            @if (!u.Bool("EmailVerified"))
+            {
+                <form method="post" action="/admin/users/@id/verify-email" data-confirm="Mark this email address as verified? Only do this after confirming ownership with the user.">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm w-100" type="submit">Mark email verified</button></form>
+            }
+            <form method="post" action="/admin/users/@id/reset-password" data-confirm="Email a password reset link to @u.Str("Email")?">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm w-100" type="submit">Send password reset link</button></form>
+            <form method="post" action="/admin/users/@id/sessions/revoke-all" data-confirm="Sign this user out on every device?" data-danger>@Html.AntiForgeryToken()<button class="btn btn-outline-danger btn-sm w-100" type="submit">Sign out everywhere</button></form>
+        </div></section>
+    </div>
+    <div class="col-lg-8">
+        <ul class="nav nav-tabs-rn mb-3" role="tablist">
+            @foreach (var (key, label) in new[] { ("bk", $"Bookings ({Model.Bookings.Count})"), ("doc", $"ID documents ({Model.Documents.Count})"), ("pay", "Payments"), ("ses", "Sessions"), ("notes", "Notes"), ("aud", "Audit trail") })
+            {
+                <li class="nav-item" role="presentation"><button class="nav-link@(key == "bk" ? " active" : "")" data-bs-toggle="tab" data-bs-target="#t-@key" type="button" role="tab">@label</button></li>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="t-bk" role="tabpanel"><section class="panel">
+                @if (Model.Bookings.Count == 0) { @UI.Empty("journal", "No bookings", "This user hasn't rented or lent anything yet.") }
+                else
+                {
+                    <div class="table-wrap"><table class="table table-rn table-hover"><thead><tr><th>Booking</th><th>Item</th><th>Role</th><th>Dates</th><th class="text-end">Total</th><th>Status</th></tr></thead><tbody>
+                    @foreach (var b in Model.Bookings) { <tr><td><a class="fw-600" href="/admin/bookings/@b.Int("BookingId")">@b.Str("BookingRef")</a></td><td>@b.Str("Name")</td><td>@b.Str("Role")</td><td class="text-nowrap">@Fmt.Date(b.Date("StartUtc")) – @Fmt.Date(b.Date("EndUtc"))</td><td class="text-end">@Fmt.Money(b.Dec("TotalAmount"))</td><td>@UI.Status(b.Str("Status"))</td></tr> }
+                    </tbody></table></div>
+                }
+            </section></div>
+            <div class="tab-pane fade" id="t-doc" role="tabpanel"><section class="panel">
+                @if (Model.Documents.Count == 0) { @UI.Empty("patch-check", "No documents", "The user hasn't uploaded identity documents.") }
+                else
+                {
+                    <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Document</th><th>Uploaded</th><th>Expiry</th><th>Status</th><th>Reviewed</th><th></th></tr></thead><tbody>
+                    @foreach (var d in Model.Documents)
+                    {
+                        <tr><td>@d.Str("DocType")</td><td>@Fmt.Date(d.Date("CreatedUtc"))</td><td>@Fmt.Date(d.DateOrNull("ExpiryDate"))</td><td>@UI.Status(d.Str("Status"))@if (d.Has("ReviewNote")) {<div class="small text-muted">@d.Str("ReviewNote")</div>}</td>
+                            <td class="small">@(d.Has("ReviewerName") ? d.Str("ReviewerName") + ", " + Fmt.Date(d.DateOrNull("ReviewedUtc")) : "—")</td>
+                            <td class="text-end text-nowrap"><a class="btn btn-light btn-sm" href="/admin/files/@d.Guid("FileId")">Open</a>
+                                @if (d.Str("Status") == "Under Review")
+                                {
+                                    <form method="post" action="/admin/users/documents/@d.Int("DocumentId")/verify" class="d-inline" data-confirm="Confirm this document is genuine, readable, in date and matches the selfie.">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/admin/users/@id"><button class="btn btn-primary btn-sm" type="submit">Verify</button></form>
+                                    <form method="post" action="/admin/users/documents/@d.Int("DocumentId")/reject" class="d-inline" data-confirm="Reject this document?" data-reason="Reason shown to the user" data-danger>@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/admin/users/@id"><button class="btn btn-outline-danger btn-sm" type="submit">Reject</button></form>
+                                }
+                            </td></tr>
+                    }
+                    </tbody></table></div>
+                    <p class="audit-note p-3 mb-0"><i class="bi bi-shield-check"></i>Opening a document is recorded in the audit log.</p>
+                }
+            </section></div>
+            <div class="tab-pane fade" id="t-pay" role="tabpanel"><section class="panel">
+                @if (Model.Payments.Count == 0) { @UI.Empty("credit-card", "No payments", "No payments have been made by this user.") }
+                else
+                {
+                    <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Reference</th><th>Booking</th><th>Purpose</th><th>Provider</th><th class="text-end">Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
+                    @foreach (var p in Model.Payments) { <tr><td>@p.Str("PaymentRef")</td><td><a href="/admin/bookings/@p.Int("BookingId")">@p.Str("BookingRef")</a></td><td>@p.Str("Purpose")</td><td>@p.Str("Provider") (@p.Str("Mode"))</td><td class="text-end">@Fmt.Money(p.Dec("Amount"))</td><td>@UI.Status(p.Str("Status"))</td><td>@Fmt.DateTime(p.Date("CreatedUtc"))</td></tr> }
+                    </tbody></table></div>
+                }
+            </section></div>
+            <div class="tab-pane fade" id="t-ses" role="tabpanel">
+                <section class="panel mb-3"><div class="panel-head"><h2>Sessions</h2></div>
+                    @if (Model.Sessions.Count == 0) { @UI.Empty("laptop", "No sessions", "The user hasn't logged in.") }
+                    else
+                    {
+                        <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Started</th><th>Last seen</th><th>IP</th><th>Device</th><th>State</th><th></th></tr></thead><tbody>
+                        @foreach (var s in Model.Sessions)
+                        {
+                            var active = !s.Has("RevokedUtc") && s.Date("ExpiresUtc") > DateTime.UtcNow;
+                            <tr><td>@Fmt.DateTime(s.Date("CreatedUtc"))</td><td>@Fmt.DateTime(s.Date("LastSeenUtc"))</td><td>@s.Str("Ip")</td><td class="small text-truncate" style="max-width:220px">@s.Str("UserAgent")</td>
+                                <td>@(active ? UI.Status("Active") : UI.Status("Closed")) @if (s.Has("RevokeReason")) {<span class="small text-muted">@s.Str("RevokeReason")</span>}</td>
+                                <td>@if (active) {<form method="post" action="/admin/users/@id/sessions/@s.Guid("SessionId")/revoke">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm" type="submit">Sign out</button></form>}</td></tr>
+                        }
+                        </tbody></table></div>
+                    }
+                </section>
+                <section class="panel"><div class="panel-head"><h2>Recent log-in attempts</h2></div>
+                    @if (Model.Logins.Count == 0) { @UI.Empty("key", "No log-in attempts", "") }
+                    else
+                    {
+                        <div class="table-wrap"><table class="table table-rn"><thead><tr><th>When</th><th>IP</th><th>Result</th></tr></thead><tbody>
+                        @foreach (var l in Model.Logins) { <tr><td>@Fmt.DateTime(l.Date("CreatedUtc"))</td><td>@l.Str("Ip")</td><td>@(l.Bool("Succeeded") ? UI.Status("Successful") : UI.Status("Failed")) <span class="small text-muted">@l.Str("Reason")</span></td></tr> }
+                        </tbody></table></div>
+                    }
+                </section>
+            </div>
+            <div class="tab-pane fade" id="t-notes" role="tabpanel"><section class="panel"><div class="panel-body">
+                <p class="small text-muted">Internal notes are only visible to staff.</p>
+                <pre class="small bg-light p-3 rounded" style="white-space:pre-wrap">@(u.StrOrNull("InternalNotes") ?? "No notes yet.")</pre>
+                <form method="post" action="/admin/users/@id/note">@Html.AntiForgeryToken()
+                    <label class="form-label" for="note">Add a note</label><textarea class="form-control" id="note" name="note" rows="3" maxlength="1000" required></textarea>
+                    <button class="btn btn-primary btn-sm mt-2" type="submit">Add note</button></form>
+            </div></section></div>
+            <div class="tab-pane fade" id="t-aud" role="tabpanel"><section class="panel">
+                @if (Model.Audit.Count == 0) { @UI.Empty("clock-history", "No audit entries", "") }
+                else
+                {
+                    <div class="table-wrap"><table class="table table-rn"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Change</th></tr></thead><tbody>
+                    @foreach (var a in Model.Audit) { <tr><td class="text-nowrap">@Fmt.DateTime(a.Date("CreatedUtc"))</td><td>@a.Str("ActorName")</td><td>@a.Str("Action")</td><td class="small">@a.Str("OldValue") @(a.Has("NewValue") ? "→ " + a.Str("NewValue") : "")</td></tr> }
+                    </tbody></table></div>
+                }
+            </section></div>
+        </div>
+    </div>
+</div>

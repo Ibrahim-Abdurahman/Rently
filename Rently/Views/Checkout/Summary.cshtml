@@ -1,0 +1,52 @@
+@model Row
+@{
+    var b = Model;
+    var id = b.Int("BookingId");
+    var cur = b.Str("Currency");
+    var expires = b.DateOrNull("ReservationExpiresUtc");
+    var minutesLeft = expires is { } e ? Math.Max(0, (int)Math.Ceiling((e - DateTime.UtcNow).TotalMinutes)) : 0;
+    var head = new PageHead("Review and pay", T.F("Booking {0}", b.Str("BookingRef")), new[] { new Crumb("Home", "/"), new Crumb(b.Str("ListingName"), "/item/" + b.Int("ListingId")), new Crumb("Checkout") });
+    var basis = string.Join(" + ", b.Str("PriceBasis").Split(" + ").Select(T.Msg));
+    var rows = new List<(string, string, string)> { (T.F("Rental – {0}", basis), Fmt.Money(b.Dec("RentalAmount"), cur), "") };
+    if (b.Dec("DiscountAmount") > 0) rows.Add((b.Has("PromotionCode") ? T.F("Discount ({0})", b.Str("PromotionCode")) : T["Discount"], "−" + Fmt.Money(b.Dec("DiscountAmount"), cur), "minus"));
+    if (b.Dec("AdditionalFees") > 0) rows.Add(("Optional extras", Fmt.Money(b.Dec("AdditionalFees"), cur), ""));
+    rows.Add(("Service fee", Fmt.Money(b.Dec("ServiceFee"), cur), ""));
+    rows.Add((T.F("VAT ({0})", Fmt.Percent(b.Dec("VatRate"))), Fmt.Money(b.Dec("VatAmount"), cur), ""));
+}
+<div class="container pt-3"><partial name="_PageHead" model="head" /></div>
+<section class="pb-5"><div class="container"><div class="row g-4">
+    <div class="col-lg-7">
+        @if (ViewData["Sandbox"] is true)
+        {
+            <div class="sandbox-banner mb-3"><i class="bi bi-cone-striped"></i> @T["Sandbox mode – payments are simulated and no real money is taken. Bookings made here are for testing."]</div>
+        }
+        @if (expires is not null)
+        {
+            <div class="notice @(minutesLeft <= 2 ? "warning" : "info") mb-3"><i class="bi bi-alarm"></i><div>@T.F("Your dates are held until {0} (about {1} min). If you don't pay in time, the dates are released and you'll need to start again.", Fmt.Time(expires), minutesLeft)</div></div>
+        }
+        <section class="panel"><div class="panel-body">
+            <div class="cell-item mb-3"><img src="@UI.ListingImage(b, "Img", "ImgPath")" alt=""><div><a class="fw-600" href="/item/@b.Int("ListingId")">@b.Str("ListingName")</a><div class="small text-muted">@b.Str("PublicRef") · @UI.Owner(b.Str("OwnerType"))</div></div></div>
+            @UI.Dl(("Pickup", Fmt.DateTime(b.Date("StartUtc"))), ("Return", Fmt.DateTime(b.Date("EndUtc"))), ("Duration", b.Int("Days") == 1 ? T["1 day"] : T.F("{0} days", b.Int("Days"))), ("Pickup area", b.Str("PickupPublicArea")), ("Cancellation", T.F("Full refund up to {0} hours before pickup", Settings.GetInt(SettingKeys.CancelFreeHours, 48))))
+        </div></section>
+        <p class="small text-muted mt-3">@T["You accepted the rental terms when you started this booking."] @(b.Str("OwnerType") == "M" && !Settings.GetBool(SettingKeys.BookingAllowInstant, true) ? T["The exact pickup address is shown in your booking once it's confirmed and the owner has accepted."] : T["The exact pickup address is shown in your booking once it's confirmed."])</p>
+    </div>
+    <div class="col-lg-5"><div class="book-box">
+        <h2 class="h5">@T["Price breakdown"]</h2>
+        @UI.Ledger(rows, ("Total rental charges", Fmt.Money(b.Dec("TotalAmount"), cur)))
+        @if (b.Dec("DepositAmount") > 0)
+        {
+            <div class="mt-3">@UI.Held(Fmt.Money(b.Dec("DepositAmount"), cur), "Refundable. Held separately – not rent. Released after a successful return, minus any approved deductions.")</div>
+        }
+        <div class="d-flex justify-content-between align-items-center mt-3 fw-600"><span>@T["Pay now"]</span><span class="fs-5">@Fmt.Money(b.Dec("TotalAmount") + b.Dec("DepositAmount"), cur)</span></div>
+        <form method="post" action="/checkout/@id/pay" class="mt-3">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-lock"></i> @(ViewData["Sandbox"] is true ? T["Continue to sandbox payment"] : T["Pay securely"])</button>
+        </form>
+        <p class="small text-muted text-center mt-2 mb-0">@(ViewData["Sandbox"] is true ? T["No card details are collected in sandbox mode."] : T["You'll pay on Stripe's secure page. We never see or store your card number."])</p>
+        <form method="post" action="/customer/bookings/@id/cancel" class="mt-3 text-center" data-confirm="@T["Cancel this booking and release the dates?"]">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="reason" value="Cancelled at checkout">
+            <button class="btn btn-link btn-sm text-muted" type="submit">@T["Cancel and release dates"]</button>
+        </form>
+    </div></div>
+</div></div></section>

@@ -1,0 +1,15 @@
+@{
+    // Customers (renters) stay inside the public website: same header, footer and look, with their account menu beside the page.
+    // Members (rental partners) and staff use the separate portal shell.
+    Layout = "_Layout";
+    ViewData["NoIndex"] = true;
+}
+@section Head { <link rel="stylesheet" href="/css/customer.css" asp-append-version="true"> }
+<section class="acct-area">
+    <div class="container">
+        <div class="acct-grid">
+            <aside class="acct-side">@await Component.InvokeAsync("PortalShell", new { area = "customer", part = "account" })</aside>
+            <div class="acct-main">@RenderBody()</div>
+        </div>
+    </div>
+</section>

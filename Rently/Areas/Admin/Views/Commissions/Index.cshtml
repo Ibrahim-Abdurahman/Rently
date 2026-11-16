@@ -1,0 +1,44 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    ViewData["Title"] = "Commission";
+    var k = Model.Main; var rate = (decimal)ViewData["CurrentRate"]!;
+    var daily = Model.L("daily");
+}
+<partial name="_PageHead" model='new PageHead("Commission", "Charged on member-owned rentals only. Each booking stores its own rate, so a change affects new bookings only.", new[] { Fin.Home, new Crumb("Commission") }, Fin.Links(("Ledger", "/admin/commissions/ledger", "light"), ("Commission report", "/admin/reports/financial-commission", "light")))' />
+<div class="kpi-strip mb-3">
+    @UI.Kpi("Current rate", Fmt.Percent(rate), "member-owned rentals", icon: "percent")
+    @UI.Kpi("Commission this month", Fmt.Money(k.Dec("CommissionMonth")), icon: "calendar-month")
+    @UI.Kpi("Commission (30 days)", Fmt.Money(k.Dec("Commission30")), "on " + Fmt.Money(k.Dec("Base30")) + " rental value", icon: "graph-up")
+    @UI.Kpi("Rently-owned revenue (30 days)", Fmt.Money(k.Dec("Rently30")), "allocation, not commission", icon: "box-seam")
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Last 30 days</h2></div><div class="panel-body">
+            @if (daily.Count == 0) { @UI.Empty("bar-chart", "No commission yet", "Commission is recorded when a member-owned booking is paid.") }
+            else { @UI.Chart("bar", daily.Select(d => d.Str("Day")), new[] { ("Commission", daily.Select(d => d.Dec("Commission"))), ("Rently-owned revenue", daily.Select(d => d.Dec("Rently"))) }, money: true, title: "Commission by day") }
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Rate history</h2></div>
+            <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Rate</th><th>From</th><th>To</th><th>Note</th><th>Changed by</th></tr></thead><tbody>
+            @foreach (var r in Model.L("rates")) { <tr><td class="fw-600">@Fmt.Percent(r.Dec("Rate"))</td><td>@Fmt.DateTime(r.Date("EffectiveFromUtc"))</td><td>@(r.Has("EffectiveToUtc") ? Fmt.DateTime(r.Date("EffectiveToUtc")) : "Current")</td><td>@r.Str("Note")</td><td>@r.Str("CreatedBy")</td></tr> }
+            </tbody></table></div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel"><div class="panel-head"><h2>Change commission rate</h2></div><div class="panel-body">
+            @if (ViewData["CanEdit"] is true)
+            {
+                <form method="post" action="/admin/commissions/rate" data-confirm="Change the commission rate? Existing bookings keep their stored rate.">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path)">
+                    <div class="mb-2"><label class="form-label" for="rate">New rate <span class="req">*</span></label><div class="input-group"><input class="form-control" type="number" id="rate" name="rate" min="0" max="50" step="0.01" value="@rate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" required><span class="input-group-text">%</span></div></div>
+                    <div class="mb-2"><label class="form-label" for="effectiveFrom">Applies to bookings made from</label><input class="form-control" type="datetime-local" id="effectiveFrom" name="effectiveFrom"><div class="form-text">Leave empty to apply immediately. Time zone: @Settings.Zone.StandardName.</div></div>
+                    <div class="mb-3"><label class="form-label" for="note">Note <span class="req">*</span></label><input class="form-control" id="note" name="note" minlength="5" maxlength="300" required></div>
+                    <button class="btn btn-primary w-100" type="submit">Save new rate</button>
+                </form>
+            }
+            else { <p class="small text-muted mb-0">You can view commission but not change it.</p> }
+            <p class="audit-note mt-3 mb-0"><i class="bi bi-shield-check"></i>Commission base = rental after discounts + owner's extra charges. Service fees, VAT and deposits are excluded.</p>
+        </div></section>
+    </div>
+</div>

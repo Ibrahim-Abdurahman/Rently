@@ -1,0 +1,19 @@
+@model List<Row>
+@{
+    var subs = ViewData["Subs"] as List<Row> ?? new();
+    var head = new PageHead("All categories", T.F("Everything you can rent on {0}.", Settings.Get(SettingKeys.SiteName)), new[] { new Crumb("Home", "/"), new Crumb("Categories") });
+}
+<section class="page-hero"><div class="container"><partial name="_PageHead" model="head" /></div></section>
+<section class="section-tight"><div class="container">
+    @if (Model.Count == 0) { <div class="panel">@UI.Empty("tags", "No categories yet", "Categories will appear here once they're set up.")</div> }
+    <div class="row g-3">
+        @foreach (var c in Model)
+        {
+            <div class="col-md-6 col-lg-4"><div class="panel h-100"><div class="panel-body">
+                <a class="cat-tile mb-2" href="/c/@c.Str("Slug")"><img src="@(c.Has("ImageFileId") ? "/files/" + c.Guid("ImageFileId") + "?w=480" : c.StrOrNull("ImagePath") ?? "/images/categories/other.svg")" alt=""><div><strong>@T.Pick(c, "Name")</strong><small>@(c.Int("Listings") == 1 ? T["1 listing"] : T.F("{0} listings", c.Int("Listings")))</small></div></a>
+                @if (c.Has("Description")) { <p class="small text-muted">@T.Pick(c, "Description")</p> }
+                <div class="d-flex flex-wrap gap-1">@foreach (var s in subs.Where(x => x.Int("CategoryId") == c.Int("CategoryId"))) { <a class="chip" href="/c/@c.Str("Slug")?sub=@Uri.EscapeDataString(s.Str("Slug"))">@T.Pick(s, "Name")</a> }</div>
+            </div></div></div>
+        }
+    </div>
+</div></section>

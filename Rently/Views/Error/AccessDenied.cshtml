@@ -1,0 +1,6 @@
+@{ Layout = "_ErrorLayout"; ViewData["Title"] = "Access denied"; }
+<div class="empty-icon mx-auto mb-3"><i class="bi bi-shield-lock"></i></div>
+<p class="text-muted small mb-1">@T.F("Error {0}", 403)</p>
+<h1 class="h3">@T["Access denied"]</h1>
+<p class="mt-2">@T["You don't have permission to open this page. If you think you should, ask an administrator."]</p>
+<div class="d-flex gap-2 justify-content-center mt-4 flex-wrap"><a class="btn btn-primary" href="/">@T["Go to homepage"]</a><a class="btn btn-light" href="/customer">@T["My account"]</a></div>

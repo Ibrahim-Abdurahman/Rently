@@ -1,0 +1,42 @@
+@model Rently.Areas.Admin.Controllers.SearchModel
+@{
+    ViewData["Title"] = "Search";
+    var head = Rently.Areas.Admin.AdminOps.Head("Search", Model.Q.Length > 0 ? $"Results for “{Model.Q}”" : "Search bookings, users, listings and members.", "Search");
+    var any = (Model.Bookings?.Count ?? 0) + (Model.Users?.Count ?? 0) + (Model.Listings?.Count ?? 0) + (Model.Members?.Count ?? 0);
+}
+<partial name="_PageHead" model="head" />
+<form method="get" action="/admin/search" class="panel p-3 mb-3 d-flex gap-2">
+    <input class="form-control" type="search" name="q" value="@Model.Q" maxlength="100" minlength="2" placeholder="Booking ref, name, email, mobile, listing…" aria-label="Search" autofocus>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+</form>
+@if (Model.Q.Length < 2) { @UI.Empty("search", "Type at least 2 characters", "Search covers booking references, user names, emails, mobiles and listing names.") }
+else if (any == 0) { @UI.Empty("search", "No results", "Try a booking reference like BK-260001, an email address or part of a name.") }
+else
+{
+    <div class="row g-3">
+        @if (Model.Bookings is { Count: > 0 })
+        {
+            <div class="col-lg-6"><section class="panel"><div class="panel-head"><h2>Bookings</h2></div><div class="list-group list-group-flush">
+                @foreach (var r in Model.Bookings) { <a class="list-group-item list-group-item-action" href="/admin/bookings/@r.Int("BookingId")"><strong>@r.Str("BookingRef")</strong> · @r.Str("Name") · @r.Str("FullName") <span class="float-end">@UI.Status(r.Str("Status"))</span><div class="small text-muted">Pickup @Fmt.DateTime(r.Date("StartUtc"))</div></a> }
+            </div></section></div>
+        }
+        @if (Model.Users is { Count: > 0 })
+        {
+            <div class="col-lg-6"><section class="panel"><div class="panel-head"><h2>Users</h2></div><div class="list-group list-group-flush">
+                @foreach (var r in Model.Users) { <a class="list-group-item list-group-item-action" href="/admin/users/@r.Int("UserId")"><strong>@r.Str("FullName")</strong> <span class="float-end">@UI.Status(r.Str("Status"))</span><div class="small text-muted">@r.Str("Email") · @r.Str("Mobile")</div></a> }
+            </div></section></div>
+        }
+        @if (Model.Listings is { Count: > 0 })
+        {
+            <div class="col-lg-6"><section class="panel"><div class="panel-head"><h2>Listings</h2></div><div class="list-group list-group-flush">
+                @foreach (var r in Model.Listings) { <a class="list-group-item list-group-item-action" href="@(r.Str("OwnerType") == "R" ? "/admin/inventory/" : "/admin/listings/")@r.Int("ListingId")"><strong>@r.Str("Name")</strong> · @r.Str("PublicRef") <span class="float-end">@UI.Status(r.Str("Status"))</span></a> }
+            </div></section></div>
+        }
+        @if (Model.Members is { Count: > 0 })
+        {
+            <div class="col-lg-6"><section class="panel"><div class="panel-head"><h2>Members</h2></div><div class="list-group list-group-flush">
+                @foreach (var r in Model.Members) { <a class="list-group-item list-group-item-action" href="/admin/members/@r.Int("UserId")"><strong>@r.Str("DisplayName")</strong> · @r.Str("Email") <span class="float-end">@UI.Status(r.Str("Status"))</span></a> }
+            </div></section></div>
+        }
+    </div>
+}

@@ -1,0 +1,29 @@
+@model Row
+@{
+    var listings = ViewData["Listings"] as List<Row> ?? new();
+    var reviews = ViewData["Reviews"] as List<Row> ?? new();
+    var favs = ViewData["Favourites"] as HashSet<int> ?? new();
+    var head = new PageHead(Model.Str("DisplayName"), $"{Model.Str("PublicArea")}, {T[Model.Str("Emirate")]}", new[] { new Crumb("Home", "/"), new Crumb("Members"), new Crumb(Model.Str("DisplayName")) });
+}
+<div class="container pt-3"><partial name="_PageHead" model="head" /></div>
+<section class="pb-5"><div class="container">
+    <div class="owner-box mb-4">
+        @UI.Avatar(Model.Str("DisplayName"), Model.Has("ProfileFileId") ? Model.Guid("ProfileFileId") : null, "avatar-lg")
+        <div class="flex-grow-1">
+            <div class="d-flex align-items-center gap-2 flex-wrap"><strong>@Model.Str("DisplayName")</strong>@if (Model.Bool("IdentityVerified")) {<span class="small verified"><i class="bi bi-patch-check-fill"></i> @T["ID verified"]</span>}<span class="owner-tag"><i class="bi bi-person"></i>@T["Member"]</span></div>
+            <div class="small text-muted">@T.F("Member since {0}", Fmt.Date(Model.Date("ApprovedUtc"))) · @T.F("{0} completed rentals", Model.Int("CompletedRentals"))</div>
+            <div class="small mt-1">@UI.Rating(Model.Dec("Rating"), Model.Int("RatingCount"))</div>
+            @if (Model.Has("Bio")) { <p class="mt-2 mb-0">@Model.Str("Bio")</p> }
+        </div>
+    </div>
+    <h2 class="h4">@T.F("Listings ({0})", listings.Count)</h2>
+    @if (listings.Count == 0) { <div class="panel">@UI.Empty("grid", "No published listings", "This member has nothing listed right now.")</div> }
+    else { <partial name="~/Views/Catalog/_Grid.cshtml" model="(listings, favs)" /> }
+    <h2 class="h4 mt-5">@T["Reviews"]</h2>
+    @if (reviews.Count == 0) { <p class="text-muted">@T["No reviews yet."]</p> }
+    @foreach (var r in reviews)
+    {
+        <div class="review"><div class="d-flex justify-content-between flex-wrap gap-2"><div class="d-flex gap-2 align-items-center">@UI.Avatar(r.Str("FullName"), r.Has("ProfileFileId") ? r.Guid("ProfileFileId") : null)<div><strong>@PublicName.Short(r.Str("FullName"))</strong><div class="small text-muted">@Fmt.Date(r.Date("CreatedUtc")) · @r.Str("ListingName")</div></div></div>@UI.Stars(r.Int("ItemRating"))</div>
+            <p class="mt-2 mb-0"><strong>@r.Str("Headline")</strong><br>@r.Str("Body")</p></div>
+    }
+</div></section>

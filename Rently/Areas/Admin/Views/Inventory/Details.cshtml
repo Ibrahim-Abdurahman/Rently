@@ -1,0 +1,75 @@
+@model Rently.Areas.Admin.Controllers.InventoryDetailModel
+@{
+    var l = Model.Item;
+    var id = l.Int("ListingId");
+    ViewData["Title"] = l.Str("Name");
+    var head = Rently.Areas.Admin.AdminOps.Head(l.Str("Name"), $"{l.Str("PublicRef")} · {l.Str("CategoryName")}{(l.Has("AssetTag") ? " · tag " + l.Str("AssetTag") : "")}", "Rently inventory", "/admin/inventory",
+        new HtmlString($"<a class=\"btn btn-light\" href=\"/admin/listings/{id}\">Listing view</a> <a class=\"btn btn-primary\" href=\"/admin/inventory/{id}/edit\"><i class=\"bi bi-pencil\"></i> Edit</a>"));
+    var today = Fmt.Local(DateTime.UtcNow).ToString("yyyy-MM-dd");
+}
+<partial name="_PageHead" model="head" />
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-body d-flex gap-3 flex-wrap align-items-start">
+            @if (Model.Images.Count > 0) { var i0 = Model.Images[0]; <img src="@(i0.Has("FileId") ? "/files/" + i0.Guid("FileId") : i0.Str("StaticPath"))" alt="" style="width:160px;height:120px;object-fit:cover;border-radius:10px"> }
+            <div class="flex-grow-1">
+                <div class="mb-2">@UI.Status(l.Str("Status")) @UI.Owner("R")</div>
+                @UI.Dl(("Location", l.Str("LocationName")), ("Returns to", l.StrOrNull("ReturnLocationName") ?? l.Str("LocationName")), ("Condition", l.Str("Condition")), ("Per day", Fmt.Money(l.Dec("DailyPrice"))), ("Deposit", Fmt.Money(l.Dec("Deposit"))),
+                    ("Purchase", l.Has("PurchasePrice") ? Fmt.Money(l.Dec("PurchasePrice")) + " on " + Fmt.Date(l.DateOrNull("PurchaseDate")) : null), ("Bookings", l.Int("BookingCount").ToString()))
+            </div>
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Availability</h2></div><div class="panel-body"><div data-calendar="@Model.CalendarJson" data-months="2"></div></div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Maintenance</h2></div>
+            @if (Model.Maintenance.Count > 0)
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Issue</th><th>Dates</th><th>Vendor</th><th class="text-end">Cost</th><th>Status</th><th></th></tr></thead><tbody>
+                @foreach (var m in Model.Maintenance)
+                {
+                    <tr><td>@m.Str("Issue")<div class="small text-muted">MT-@m.Int("MaintenanceId") · @m.Str("StaffName")</div></td><td class="text-nowrap">@m.Date("StartDate").ToString("dd MMM yyyy") – @(m.DateOrNull("ExpectedEnd")?.ToString("dd MMM yyyy") ?? "open")</td>
+                        <td>@m.Str("Vendor")</td><td class="text-end">@Fmt.Money(m.Dec("Cost"))</td><td>@UI.Status(m.Str("Status"))</td>
+                        <td class="text-end">@if (m.Str("Status") != "Completed")
+                        {
+                            <form method="post" action="/admin/inventory/@id/maintenance/@m.Int("MaintenanceId")/complete" class="d-flex gap-1">@Html.AntiForgeryToken()
+                                <input class="form-control form-control-sm" style="width:90px" type="number" step="0.01" min="0" name="cost" placeholder="Final cost" aria-label="Final cost">
+                                <select class="form-select form-select-sm" style="width:120px" name="condition" aria-label="Condition after"><option value="">Condition…</option>@foreach (var c in Rently.Areas.Admin.Controllers.InventoryController.Conditions) { <option>@c</option> }</select>
+                                <button class="btn btn-primary btn-sm" type="submit">Complete</button></form>
+                        }</td></tr>
+                }
+                </tbody></table></div>
+            }
+            <form method="post" action="/admin/inventory/@id/maintenance" class="panel-body row g-2 align-items-end border-top">@Html.AntiForgeryToken()
+                <div class="col-md-4"><label class="form-label small" for="issue">New issue</label><input class="form-control form-control-sm" id="issue" name="issue" maxlength="600" required></div>
+                <div class="col-md-2"><label class="form-label small" for="sd">From</label><input class="form-control form-control-sm" type="date" id="sd" name="startDate" value="@today" required></div>
+                <div class="col-md-2"><label class="form-label small" for="ed">Until</label><input class="form-control form-control-sm" type="date" id="ed" name="expectedEnd" value="@today"></div>
+                <div class="col-md-2"><label class="form-label small" for="vn">Vendor</label><input class="form-control form-control-sm" id="vn" name="vendor" maxlength="120"></div>
+                <div class="col-md-1"><label class="form-label small" for="co">Cost</label><input class="form-control form-control-sm" type="number" step="0.01" min="0" id="co" name="cost" value="0"></div>
+                <div class="col-md-1"><button class="btn btn-light btn-sm w-100" type="submit">Log</button></div>
+                <div class="col-12 small text-muted">Logging maintenance blocks these dates for booking (only if no bookings overlap).</div>
+            </form>
+        </section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Bookings</h2></div>
+            @if (Model.Bookings.Count == 0) { <p class="p-3 text-muted small mb-0">No bookings yet.</p> }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Booking</th><th>Renter</th><th>Dates</th><th>Status</th></tr></thead><tbody>
+                @foreach (var b in Model.Bookings) { <tr><td><a href="/admin/bookings/@b.Int("BookingId")">@b.Str("BookingRef")</a></td><td>@b.Str("FullName")</td><td class="text-nowrap">@Fmt.Date(b.Date("StartUtc")) – @Fmt.Date(b.Date("EndUtc"))</td><td>@UI.Status(b.Str("Status"))</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Change status</h2></div><div class="panel-body">
+            <form method="post" action="/admin/inventory/@id/status" data-confirm="Change this item's status?" data-reason="Reason" data-reason-min="3">@Html.AntiForgeryToken()
+                <div class="input-group input-group-sm"><select class="form-select" name="status" aria-label="Status">@foreach (var s in Rently.Areas.Admin.Controllers.InventoryController.Statuses) { <option selected="@(s == l.Str("Status"))">@s</option> }</select><button class="btn btn-primary" type="submit">Update</button></div>
+            </form>
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Condition history</h2></div><div class="panel-body">
+            @if (Model.Conditions.Count == 0) { <p class="small text-muted mb-0">No entries.</p> }
+            else { @UI.Timeline(Model.Conditions.Select(c => ($"{c.Str("Condition")}{(c.Has("Note") ? " – " + c.Str("Note") : "")}{(c.Has("BookingRef") ? " (" + c.Str("BookingRef") + ")" : "")}", Fmt.DateTime(c.Date("CreatedUtc")) + (c.Has("StaffName") ? " · " + c.Str("StaffName") : ""), true))) }
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Location history</h2></div><div class="panel-body">
+            @if (Model.Assignments.Count == 0) { <p class="small text-muted mb-0">No entries.</p> }
+            else { @UI.Timeline(Model.Assignments.Select(a => (a.Str("LocationName"), Fmt.Date(a.Date("AssignedUtc")) + " – " + (a.Has("EndedUtc") ? Fmt.Date(a.Date("EndedUtc")) : "now") + (a.Has("StaffName") ? " · " + a.Str("StaffName") : ""), !a.Has("EndedUtc")))) }
+        </div></section>
+    </div>
+</div>

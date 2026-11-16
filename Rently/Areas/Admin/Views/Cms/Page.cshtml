@@ -1,0 +1,54 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    var p = Model.Main; var id = p.Int("PageId");
+    ViewData["Title"] = id == 0 ? "New page" : p.Str("Title");
+    string Err(string k) => ViewData.ModelState.TryGetValue(k, out var e) && e.Errors.Count > 0 ? "is-invalid" : "";
+    var publishAt = p.DateOrNull("PublishAtUtc") is { } pa ? Fmt.Local(pa).ToString("yyyy-MM-ddTHH:mm") : "";
+}
+<partial name="_PageHead" model='new PageHead(id == 0 ? "New page" : p.Str("Title"), id == 0 ? null : "/p/" + p.Str("Slug"), new[] { Fin.Home, new Crumb("Website content", "/admin/cms"), new Crumb("Pages", "/admin/cms/pages"), new Crumb(id == 0 ? "New" : p.Str("Slug")) }, id == 0 ? null : Fin.Links(("Preview", "/admin/cms/pages/" + id + "/preview", "light")))' />
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel"><div class="panel-body">
+            <form method="post" action="/admin/cms/pages/@id">
+                @Html.AntiForgeryToken()
+                <div class="row g-3">
+                    <div class="col-md-7"><label class="form-label" for="Title">Title <span class="req">*</span></label><input class="form-control @Err("Title")" id="Title" name="Title" maxlength="150" value="@p.Str("Title")" required></div>
+                    <div class="col-md-5"><label class="form-label" for="Slug">Address <span class="req">*</span></label><div class="input-group"><span class="input-group-text">/p/</span><input class="form-control @Err("Slug")" id="Slug" name="Slug" maxlength="80" value="@p.Str("Slug")" pattern="[a-z0-9]+(-[a-z0-9]+)*" required @(p.Bool("IsSystem") ? "readonly" : null)></div></div>
+                    <div class="col-12"><label class="form-label" for="Intro">Introduction</label><input class="form-control" id="Intro" name="Intro" maxlength="500" value="@p.Str("Intro")"></div>
+                    <div class="col-12"><label class="form-label" for="Body">Content (HTML) <span class="req">*</span></label><textarea class="form-control font-monospace @Err("Body")" id="Body" name="Body" rows="18" required>@p.Str("Body")</textarea>
+                        <div class="form-text">Allowed tags: p, h2, h3, h4, strong, em, u, ul, ol, li, a (href only), blockquote, hr, table, br, span. Everything else, including scripts, styles and event attributes, is removed when you save.</div></div>
+                    <div class="col-12"><h3 class="h6 mt-2 mb-0">Arabic version</h3><div class="form-text">Shown when visitors choose العربية. Leave empty to show the English text.</div></div>
+                    <div class="col-md-7"><label class="form-label" for="TitleAr">Title (Arabic)</label><input class="form-control" id="TitleAr" name="TitleAr" maxlength="150" value="@p.Str("TitleAr")" dir="rtl" lang="ar"></div>
+                    <div class="col-12"><label class="form-label" for="IntroAr">Introduction (Arabic)</label><input class="form-control" id="IntroAr" name="IntroAr" maxlength="500" value="@p.Str("IntroAr")" dir="rtl" lang="ar"></div>
+                    <div class="col-12"><label class="form-label" for="BodyAr">Content (Arabic, HTML)</label><textarea class="form-control font-monospace" id="BodyAr" name="BodyAr" rows="14" dir="rtl" lang="ar">@p.Str("BodyAr")</textarea><div class="form-text">Same allowed tags as the English content; sanitised on save.</div></div>
+                    <div class="col-md-6"><label class="form-label" for="MetaTitle">Meta title</label><input class="form-control" id="MetaTitle" name="MetaTitle" maxlength="120" value="@p.Str("MetaTitle")"></div>
+                    <div class="col-md-6"><label class="form-label" for="MetaDescription">Meta description</label><input class="form-control" id="MetaDescription" name="MetaDescription" maxlength="300" value="@p.Str("MetaDescription")"></div>
+                    <div class="col-md-4"><label class="form-label" for="Status">Status</label><select class="form-select" id="Status" name="Status" data-toggle-target="#pubAt" data-toggle-value="Scheduled">@foreach (var s in new[] { "Draft", "Published", "Scheduled" }) { <option selected="@(p.Str("Status") == s)">@s</option> }</select></div>
+                    <div class="col-md-4" id="pubAt"><label class="form-label" for="PublishAt">Publish at</label><input class="form-control @Err("PublishAt")" type="datetime-local" id="PublishAt" name="PublishAt" value="@publishAt"></div>
+                    <div class="col-md-4"><label class="form-label" for="FooterColumn">Footer column</label><select class="form-select" id="FooterColumn" name="FooterColumn"><option value="">None</option>@foreach (var c in CmsController.FooterColumns) { <option selected="@(p.Str("FooterColumn") == c)">@c</option> }</select></div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-3"><a class="btn btn-light" href="/admin/cms/pages">Cancel</a><button class="btn btn-primary" type="submit">Save page</button></div>
+            </form>
+        </div></section>
+    </div>
+    <div class="col-lg-4">
+        @if (id > 0)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Version history</h2></div>
+                <div class="table-wrap"><table class="table table-rn"><tbody>
+                @foreach (var v in Model.L("versions"))
+                {
+                    <tr><td>v@(v.Int("Version"))</td><td class="small">@Fmt.DateTime(v.Date("CreatedUtc"))<br>@v.Str("CreatedBy")</td>
+                        <td class="text-end">@if (v.Int("Version") != p.Int("Version")) {<form method="post" action="/admin/cms/pages/@id/restore/@v.Int("Id")" data-confirm="Restore version @v.Int("Version")? It becomes a new version.">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm" type="submit">Restore</button></form>} else {<span class="small text-muted">Current</span>}</td></tr>
+                }
+                </tbody></table></div>
+            </section>
+            @if (!p.Bool("IsSystem"))
+            {
+                <form method="post" action="/admin/cms/pages/@id/delete" data-confirm="Delete this page? Links to it will stop working." data-danger>@Html.AntiForgeryToken()<button class="btn btn-outline-danger btn-sm" type="submit">Delete page</button></form>
+            }
+            else { <p class="small text-muted">System page — it can be edited or set to Draft, but not deleted.</p> }
+        }
+    </div>
+</div>

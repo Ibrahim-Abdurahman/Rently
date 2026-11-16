@@ -1,0 +1,80 @@
+@model Rently.Areas.Admin.Controllers.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var k = Model.Kpi;
+    var mode = Model.PaymentMode;
+    var money = Model.Sees("Commissions"); // revenue figures are finance information
+    var queues = new[]
+    {
+        ("Member applications", k.Int("Applications"), "/admin/members/applications", "person-badge", "Members"),
+        ("ID documents to check", k.Int("Documents"), "/admin/users/documents", "patch-check", "Users"),
+        ("Listings awaiting approval", k.Int("ListingApprovals"), "/admin/listings?status=pending", "clipboard-check", "Listings"),
+        ("Pickups today", k.Int("PickupsToday"), "/admin/operations/pickups", "box-arrow-up-right", "Operations"),
+        ("Returns due today", k.Int("ReturnsDue"), "/admin/operations/returns", "box-arrow-in-down-left", "Operations"),
+        ("Overdue rentals", k.Int("Overdue"), "/admin/operations/late", "alarm", "Operations"),
+        ("Open disputes", k.Int("Disputes"), "/admin/disputes", "exclamation-diamond", "Disputes"),
+        ("Refunds awaiting approval", k.Int("RefundApprovals"), "/admin/refunds", "arrow-counterclockwise", "Refunds"),
+        ("Payouts in progress", k.Int("Payouts"), "/admin/payouts", "bank", "Payouts"),
+    }.Where(q => Model.Sees(q.Item5)).ToArray();
+    var head = new PageHead("Dashboard", $"Welcome back, {User.DisplayName()}. Figures are live from the database.", null,
+        new HtmlString($"<span class=\"status status-{(mode == "Live" ? "success" : "warning")}\">Payments: {System.Net.WebUtility.HtmlEncode(mode)}</span>"));
+}
+<partial name="_PageHead" model="head" />
+@if (mode == "Sandbox") { @UI.Notice("Payments are in Sandbox mode: checkouts are simulated and no money moves. Switch to Stripe Test or Live in Settings › Payment gateway.", "warning") <div class="mb-3"></div> }
+<h2 class="kpi-group-title">Today</h2>
+<div class="kpi-strip">
+    @UI.Kpi("Bookings today", k.Int("BookingsToday").ToString("N0"), null, Model.Sees("Bookings") ? "/admin/bookings" : null, "journal-text")
+    @if (money) { @UI.Kpi("Rental value today", Fmt.MoneyShort(k.Dec("GmvToday")), "Net of discounts, excl. VAT and deposits", null, "graph-up") }
+    @UI.Kpi("Active rentals", k.Int("Active").ToString("N0"), null, Model.Sees("Bookings") ? "/admin/bookings?status=active" : null, "box-seam")
+    @UI.Kpi("Overdue", k.Int("Overdue").ToString("N0"), null, Model.Sees("Operations") ? "/admin/operations/late" : null, "alarm")
+</div>
+<h2 class="kpi-group-title">Last 30 days</h2>
+<div class="kpi-strip">
+    @UI.Kpi("Bookings", k.Int("Bookings30").ToString("N0"), null, null, "calendar-check")
+    @if (money)
+    {
+        @UI.Kpi("Rental value (GMV)", Fmt.MoneyShort(k.Dec("Gmv30")), null, null, "cash-stack")
+        @UI.Kpi("Commission", Fmt.MoneyShort(k.Dec("Commission30")), "Member-owned rentals", "/admin/commissions", "percent")
+        @UI.Kpi("Rently-owned revenue", Fmt.MoneyShort(k.Dec("Rently30")), null, null, "shop")
+    }
+    @if (Model.Sees("Deposits")) { @UI.Kpi("Deposits held", Fmt.MoneyShort(k.Dec("DepositsHeld")), "Liability, not revenue", "/admin/deposits", "shield-lock") }
+    @if (Model.Sees("Payouts")) { @UI.Kpi("Pending payouts", Fmt.MoneyShort(k.Dec("PendingPayouts")), null, "/admin/payouts", "bank") }
+</div>
+<div class="row g-3 mt-1">
+    <div class="col-xl-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Bookings per day</h2></div><div class="panel-body">
+            @UI.Chart("bar", Model.Days, new[] { ("Bookings", (IEnumerable<decimal>)Model.BookingsPerDay) }, false, 240, "Bookings per day")
+        </div></section>
+        @if (money)
+        {
+        <section class="panel mb-3"><div class="panel-head"><h2>Platform revenue</h2><span class="small text-muted">Commission on member items vs Rently-owned rentals (excl. VAT, deposits)</span></div><div class="panel-body">
+            @UI.Chart("line", Model.Days, new[] { ("Member commission", (IEnumerable<decimal>)Model.MemberCommission), ("Rently-owned", (IEnumerable<decimal>)Model.RentlyRevenue) }, true, 240, "Revenue")
+        </div></section>
+        }
+    </div>
+    <div class="col-xl-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Work queues</h2></div>
+            <div class="list-group list-group-flush">
+                @foreach (var (label, count, href, icon, _) in queues)
+                {
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="@href"><span><i class="bi bi-@icon me-2"></i>@label</span><span class="badge @(count > 0 ? "text-bg-warning" : "text-bg-light")">@count</span></a>
+                }
+            </div>
+        </section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Marketplace</h2></div><div class="panel-body">
+            @UI.Dl(("Users", k.Int("Users").ToString("N0")), ("Members", k.Int("Members").ToString("N0")), ("Published listings", k.Int("Published").ToString("N0")))
+        </div></section>
+    </div>
+</div>
+@if (Model.Sees("AuditLogs"))
+{
+<section class="panel"><div class="panel-head"><h2>Latest activity</h2><a class="btn btn-light btn-sm" href="/admin/audit">Audit log</a></div>
+    @if (Model.Audit.Count == 0) { @UI.Empty("clock-history", "No activity yet", "Actions taken in the admin panel appear here.") }
+    else
+    {
+        <div class="table-wrap"><table class="table table-rn"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Module</th><th>Record</th></tr></thead><tbody>
+        @foreach (var a in Model.Audit) { <tr><td class="text-nowrap">@Fmt.DateTime(a.Date("CreatedUtc"))</td><td>@a.Str("ActorName")</td><td>@a.Str("Action")</td><td>@a.Str("Module")</td><td>@a.Str("RecordRef")</td></tr> }
+        </tbody></table></div>
+    }
+</section>
+}

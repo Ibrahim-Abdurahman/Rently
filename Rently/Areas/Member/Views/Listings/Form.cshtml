@@ -1,0 +1,149 @@
+@using Rently.Areas.Member
+@model ListingFormPage
+@{
+    var f = Model.Form;
+    var isNew = f.ListingId == 0;
+    var action = isNew ? "/member/listings/new" : $"/member/listings/{f.ListingId}/edit";
+    var allowDiscounts = Settings.GetBool(SettingKeys.AllowDiscounts, true);
+    var maxDiscount = Settings.GetDec(SettingKeys.MaxDiscount, 40);
+    var minImg = Settings.GetInt(SettingKeys.ListingMinImages, 3);
+    var maxImg = Settings.GetInt(SettingKeys.ListingMaxImages, 10);
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+    string Inv(string key) => Err(key) is null ? "" : " is-invalid";
+    var specs = f.Specs.Concat(Enumerable.Range(0, Math.Max(0, 6 - f.Specs.Count)).Select(_ => new SpecRow())).Take(12).ToList();
+    var charges = f.Charges.Concat(Enumerable.Range(0, Math.Max(0, 3 - f.Charges.Count)).Select(_ => new ChargeRow())).Take(5).ToList();
+}
+<partial name="_PageHead" model="@(new PageHead(isNew ? "Add new listing" : "Edit listing", isNew ? "Describe your item, set prices and rules, and add photos." : $"Status: {Model.Status}",
+    new[] { new Crumb("My listings", "/member/listings"), new Crumb(isNew ? "Add new listing" : (f.Name ?? "Edit")) }))" />
+@if (Model.Suspended) { @UI.Notice("Your member account is not active, so you can save drafts but not submit listings.", "warning") <div class="mb-3"></div> }
+@if (Model.Status == "Published") { @UI.Notice(Settings.GetBool(SettingKeys.ListingReapproveOnEdit, true) && Settings.GetBool(SettingKeys.ListingRequireApproval, true) ? "This listing is live. Changing photos, category or description sends it back for review; price and rule changes apply to new bookings immediately." : "This listing is live. Changes apply to new bookings; existing bookings keep their agreed price and terms.", "info") <div class="mb-3"></div> }
+@if (Model.Locations.Count == 0) { @UI.Notice("You need a pickup location before you can save a listing.", "warning") <p class="mt-2"><a class="btn btn-primary btn-sm" href="/member/locations">@T["Add a pickup location"]</a></p> }
+<form method="post" action="@action" enctype="multipart/form-data" novalidate>
+    @Html.AntiForgeryToken()
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["1. Basics"]</h2></div><div class="panel-body"><div class="row g-3">
+                <div class="col-12"><label class="form-label" for="Name">@T["Item name"] <span class="req">*</span></label><input class="form-control@(Inv("Name"))" id="Name" name="Name" value="@f.Name" maxlength="80" required><div class="invalid-feedback">@Err("Name")</div></div>
+                <div class="col-md-6"><label class="form-label" for="Brand">@T["Brand"]</label><input class="form-control" id="Brand" name="Brand" value="@f.Brand" maxlength="60"></div>
+                <div class="col-md-6"><label class="form-label" for="Model">@T["Model"]</label><input class="form-control" id="Model" name="Model" value="@f.Model" maxlength="60"></div>
+                <div class="col-md-6"><label class="form-label" for="CategoryId">@T["Category"] <span class="req">*</span></label>
+                    <select class="form-select@(Inv("CategoryId"))" id="CategoryId" name="CategoryId" required><option value="">@T["Choose…"]</option>
+                        @foreach (var c in Model.Categories) { <option value="@c.Int("CategoryId")" selected="@(c.Int("CategoryId") == f.CategoryId)">@T.Pick(c, "Name")</option> }
+                    </select><div class="invalid-feedback">@Err("CategoryId")</div></div>
+                <div class="col-md-6"><label class="form-label" for="SubcategoryId">@T["Subcategory"]</label>
+                    <select class="form-select@(Inv("SubcategoryId"))" id="SubcategoryId" name="SubcategoryId"><option value="">@T["None"]</option>
+                        @foreach (var g in Model.Subcategories.GroupBy(s => s.Int("CategoryId")))
+                        {
+                            <optgroup label="@(Model.Categories.FirstOrDefault(c => c.Int("CategoryId") == g.Key) is { } gc ? T.Pick(gc, "Name") : "")">
+                                @foreach (var s in g) { <option value="@s.Int("SubcategoryId")" selected="@(s.Int("SubcategoryId") == f.SubcategoryId)">@T.Pick(s, "Name")</option> }
+                            </optgroup>
+                        }
+                    </select><div class="invalid-feedback">@Err("SubcategoryId")</div><div class="form-text">@T["Must belong to the chosen category."]</div></div>
+                <div class="col-md-6"><label class="form-label" for="Condition">@T["Condition"] <span class="req">*</span></label>
+                    <select class="form-select@(Inv("Condition"))" id="Condition" name="Condition">@foreach (var c in MemberSupport.Conditions) { <option value="@c" selected="@(c == f.Condition)">@T[c]</option> }</select></div>
+                <div class="col-12"><label class="form-label" for="Description">@T["Description"] <span class="req">*</span></label>
+                    <textarea class="form-control@(Inv("Description"))" id="Description" name="Description" rows="6" maxlength="4000" data-count="#descCount">@f.Description</textarea>
+                    <div class="invalid-feedback">@Err("Description")</div><div class="form-text">@T["At least 40 characters. Mention what's included and any wear."] <span id="descCount"></span></div></div>
+            </div></div></section>
+
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["2. Pricing and deposit"]</h2></div><div class="panel-body"><div class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="DailyPrice">@T["Daily price"] <span class="req">*</span></label><div class="input-group"><span class="input-group-text">AED</span><input class="form-control@(Inv("DailyPrice"))" type="number" step="0.01" min="1" id="DailyPrice" name="DailyPrice" value="@f.DailyPrice" required><div class="invalid-feedback">@Err("DailyPrice")</div></div></div>
+                <div class="col-md-4"><label class="form-label" for="WeeklyPrice">@T["Weekly price"]</label><div class="input-group"><span class="input-group-text">AED</span><input class="form-control@(Inv("WeeklyPrice"))" type="number" step="0.01" min="1" id="WeeklyPrice" name="WeeklyPrice" value="@f.WeeklyPrice"></div><div class="form-text">@T["Optional. Used for each full week."]</div></div>
+                <div class="col-md-4"><label class="form-label" for="MonthlyPrice">@T["Monthly price"]</label><div class="input-group"><span class="input-group-text">AED</span><input class="form-control@(Inv("MonthlyPrice"))" type="number" step="0.01" min="1" id="MonthlyPrice" name="MonthlyPrice" value="@f.MonthlyPrice"></div><div class="form-text">@T["Optional. Used for each 30 days."]</div></div>
+                @if (allowDiscounts)
+                {
+                    <div class="col-md-4"><label class="form-label" for="Discount3Days">@T["Discount 3+ days"]</label><div class="input-group"><input class="form-control@(Inv("Discount3Days"))" type="number" step="0.5" min="0" max="@maxDiscount" id="Discount3Days" name="Discount3Days" value="@f.Discount3Days"><span class="input-group-text">%</span></div></div>
+                    <div class="col-md-4"><label class="form-label" for="Discount7Days">@T["Discount 7+ days"]</label><div class="input-group"><input class="form-control@(Inv("Discount7Days"))" type="number" step="0.5" min="0" max="@maxDiscount" id="Discount7Days" name="Discount7Days" value="@f.Discount7Days"><span class="input-group-text">%</span></div></div>
+                    <div class="col-md-4"><label class="form-label" for="Discount28Days">@T["Discount 28+ days"]</label><div class="input-group"><input class="form-control@(Inv("Discount28Days"))" type="number" step="0.5" min="0" max="@maxDiscount" id="Discount28Days" name="Discount28Days" value="@f.Discount28Days"><span class="input-group-text">%</span></div></div>
+                    <div class="col-12 form-text mt-0">@T.F("Maximum discount is {0}%.", maxDiscount.ToString("0.##")) @Err("Discount3Days")@Err("Discount7Days")@Err("Discount28Days")</div>
+                }
+                <div class="col-md-6"><label class="form-label" for="Deposit">@T["Security deposit"] <span class="req">*</span></label><div class="input-group"><span class="input-group-text">AED</span><input class="form-control@(Inv("Deposit"))" type="number" step="0.01" min="@Settings.GetDec(SettingKeys.DepositMin)" max="@Settings.GetDec(SettingKeys.DepositMax, 10000)" id="Deposit" name="Deposit" value="@f.Deposit" required><div class="invalid-feedback">@Err("Deposit")</div></div><div class="form-text">@T.F("Held by Rently and returned after the rental. Between {0} and {1}.", Fmt.Money(Settings.GetDec(SettingKeys.DepositMin)), Fmt.Money(Settings.GetDec(SettingKeys.DepositMax, 10000)))</div></div>
+                <div class="col-md-6"><label class="form-label" for="ReplacementValue">@T["Replacement value"]</label><div class="input-group"><span class="input-group-text">AED</span><input class="form-control@(Inv("ReplacementValue"))" type="number" step="0.01" min="0" id="ReplacementValue" name="ReplacementValue" value="@f.ReplacementValue"></div><div class="form-text">@T["Private. Helps Rently decide claims."]</div></div>
+                <div class="col-12">@UI.Notice(T.F("Rently keeps {0}% commission on the rental value of each booking (not on deposits). Renters also pay a service fee and VAT on top.", Settings.CurrentCommissionRate().ToString("0.##")), "info")</div>
+            </div></div></section>
+
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["3. Rental rules"]</h2></div><div class="panel-body"><div class="row g-3">
+                <div class="col-md-3"><label class="form-label" for="MinDays">@T["Minimum days"]</label><input class="form-control@(Inv("MinDays"))" type="number" min="1" id="MinDays" name="MinDays" value="@f.MinDays"><div class="invalid-feedback">@Err("MinDays")</div></div>
+                <div class="col-md-3"><label class="form-label" for="MaxDays">@T["Maximum days"]</label><input class="form-control@(Inv("MaxDays"))" type="number" min="1" max="@Settings.GetInt(SettingKeys.BookingMaxDays, 90)" id="MaxDays" name="MaxDays" value="@f.MaxDays"><div class="invalid-feedback">@Err("MaxDays")</div></div>
+                <div class="col-md-3"><label class="form-label" for="MinNoticeHours">@T["Notice needed"]</label><div class="input-group"><input class="form-control@(Inv("MinNoticeHours"))" type="number" min="0" id="MinNoticeHours" name="MinNoticeHours" value="@f.MinNoticeHours"><span class="input-group-text">h</span></div></div>
+                <div class="col-md-3"><label class="form-label" for="BufferHours">@T["Buffer between rentals"]</label><div class="input-group"><input class="form-control@(Inv("BufferHours"))" type="number" min="0" id="BufferHours" name="BufferHours" value="@f.BufferHours"><span class="input-group-text">h</span></div></div>
+                <div class="col-md-3"><label class="form-label" for="PickupFrom">@T["Pickup from"]</label><input class="form-control@(Inv("PickupFrom"))" type="time" id="PickupFrom" name="PickupFrom" value="@f.PickupFrom"><div class="invalid-feedback">@Err("PickupFrom")</div></div>
+                <div class="col-md-3"><label class="form-label" for="PickupTo">@T["Pickup until"]</label><input class="form-control" type="time" id="PickupTo" name="PickupTo" value="@f.PickupTo"></div>
+                <div class="col-md-3"><label class="form-label" for="ReturnFrom">@T["Return from"]</label><input class="form-control@(Inv("ReturnFrom"))" type="time" id="ReturnFrom" name="ReturnFrom" value="@f.ReturnFrom"><div class="invalid-feedback">@Err("ReturnFrom")</div></div>
+                <div class="col-md-3"><label class="form-label" for="ReturnTo">@T["Return until"]</label><input class="form-control" type="time" id="ReturnTo" name="ReturnTo" value="@f.ReturnTo"></div>
+                <div class="col-md-4"><label class="form-label" for="CancellationPolicy">@T["Cancellation policy"]</label><select class="form-select" id="CancellationPolicy" name="CancellationPolicy">@foreach (var p in MemberSupport.Policies) { <option value="@p" selected="@(p == f.CancellationPolicy)">@T[p]</option> }</select><div class="form-text">@T["Shown to renters. Refund amounts follow Rently's cancellation rules."]</div></div>
+                <div class="col-md-4"><label class="form-label" for="GraceMinutes">@T["Late return grace"]</label><div class="input-group"><input class="form-control@(Inv("GraceMinutes"))" type="number" min="0" id="GraceMinutes" name="GraceMinutes" value="@f.GraceMinutes"><span class="input-group-text">@T["min"]</span></div></div>
+                <div class="col-md-2"><label class="form-label" for="LateFeeHourly">@T["Late fee / h"]</label><input class="form-control@(Inv("LateFeeHourly"))" type="number" step="0.01" min="0" id="LateFeeHourly" name="LateFeeHourly" value="@f.LateFeeHourly"></div>
+                <div class="col-md-2"><label class="form-label" for="LateFeeDailyMax">@T["Daily cap"]</label><input class="form-control" type="number" step="0.01" min="0" id="LateFeeDailyMax" name="LateFeeDailyMax" value="@f.LateFeeDailyMax"></div>
+                @if (Settings.GetBool(SettingKeys.BookingAllowInstant, true))
+                {
+                    <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="InstantBooking" name="InstantBooking" value="true" checked="@f.InstantBooking"><label class="form-check-label" for="InstantBooking">@T.F("Instant booking – confirm automatically after payment. Turn off to approve each request yourself (within {0} hours).", Settings.GetInt(SettingKeys.OwnerResponseHours, 12))</label></div><input type="hidden" name="InstantBooking" value="false"></div>
+                }
+            </div></div></section>
+
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["4. Pickup and terms"]</h2></div><div class="panel-body"><div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="MemberLocationId">@T["Pickup location"] <span class="req">*</span></label>
+                    <select class="form-select@(Inv("MemberLocationId"))" id="MemberLocationId" name="MemberLocationId"><option value="">@T["Choose…"]</option>
+                        @foreach (var l in Model.Locations) { <option value="@l.Int("MemberLocationId")" selected="@(l.Int("MemberLocationId") == f.MemberLocationId)">@l.Str("Name") – @l.Str("PublicArea"), @l.Str("Emirate")</option> }
+                    </select><div class="invalid-feedback">@Err("MemberLocationId")</div><div class="form-text">@T["Renters see only the area until the booking is confirmed."] <a href="/member/locations">@T["Manage locations"]</a></div></div>
+                <div class="col-md-6"><label class="form-label" for="PickupInstructions">@T["Pickup instructions"]</label><textarea class="form-control" id="PickupInstructions" name="PickupInstructions" rows="2" maxlength="1000">@f.PickupInstructions</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="ReturnInstructions">@T["Return instructions"]</label><textarea class="form-control" id="ReturnInstructions" name="ReturnInstructions" rows="2" maxlength="1000">@f.ReturnInstructions</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="RentalTerms">@T["Rental terms"]</label><textarea class="form-control" id="RentalTerms" name="RentalTerms" rows="2" maxlength="2000">@f.RentalTerms</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="DamageTerms">@T["Damage terms"]</label><textarea class="form-control" id="DamageTerms" name="DamageTerms" rows="2" maxlength="1000">@f.DamageTerms</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="ExtraInstructions">@T["Other notes for renters"]</label><textarea class="form-control" id="ExtraInstructions" name="ExtraInstructions" rows="2" maxlength="1000">@f.ExtraInstructions</textarea></div>
+            </div></div></section>
+
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["5. Specifications and extra charges"]</h2></div><div class="panel-body">
+                @if (Err("Specs") is { } se) { <div class="text-danger small mb-2">@se</div> }
+                <div class="row g-2 mb-3">
+                    @for (var i = 0; i < specs.Count; i++)
+                    {
+                        <div class="col-md-5"><input class="form-control form-control-sm" name="Specs[@i].Name" value="@specs[i].Name" maxlength="60" placeholder="@T["e.g. Sensor"]" aria-label="@T.F("Specification {0} name", i + 1)"></div>
+                        <div class="col-md-7"><input class="form-control form-control-sm" name="Specs[@i].Value" value="@specs[i].Value" maxlength="200" placeholder="@T["e.g. 33 MP full frame"]" aria-label="@T.F("Specification {0} value", i + 1)"></div>
+                    }
+                </div>
+                <h3 class="h6">@T["Optional extra charges"]</h3>
+                @if (Err("Charges") is { } ce) { <div class="text-danger small mb-2">@ce</div> }
+                <div class="row g-2">
+                    @for (var i = 0; i < charges.Count; i++)
+                    {
+                        <div class="col-md-5"><input class="form-control form-control-sm" name="Charges[@i].Name" value="@charges[i].Name" maxlength="60" placeholder="@T["e.g. Delivery"]" aria-label="@T.F("Charge {0} name", i + 1)"></div>
+                        <div class="col-md-3"><input class="form-control form-control-sm" type="number" step="0.01" min="0" name="Charges[@i].Amount" value="@charges[i].Amount" placeholder="AED" aria-label="@T.F("Charge {0} amount", i + 1)"></div>
+                        <div class="col-md-4"><select class="form-select form-select-sm" name="Charges[@i].Basis" aria-label="@T.F("Charge {0} basis", i + 1)"><option value="Per booking" selected="@(charges[i].Basis != "Per day")">@T["Per booking"]</option><option value="Per day" selected="@(charges[i].Basis == "Per day")">@T["Per day"]</option></select></div>
+                    }
+                </div>
+                <div class="form-text">@T["Renters can choose these at checkout. Commission applies to extra charges."]</div>
+            </div></section>
+        </div>
+        <div class="col-xl-4">
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["Photos"]</h2></div><div class="panel-body">
+                <p class="small text-muted">@T.F("{0}–{1} photos. JPG, PNG or WEBP, up to {2} MB each. The first photo is the cover.", minImg, maxImg, Settings.GetInt(SettingKeys.UploadMaxMb, 8))</p>
+                @if (Err("photos") is { } pe) { <div class="text-danger small mb-2">@pe</div> }
+                @if (Model.Images.Count > 0)
+                {
+                    <div class="thumbs mb-2">
+                        @foreach (var img in Model.Images)
+                        {
+                            var iid = img.Int("ImageId");
+                            <div class="thumb"><img src="@UI.ListingImage(img, "Img", "ImgPath")" alt="@T["Listing photo"]">
+                                <label class="small d-block mt-1">@T["Order"] <input class="form-control form-control-sm" type="number" min="0" max="99" name="ImageOrder[@iid]" value="@img.Int("SortOrder")"></label>
+                                <div class="form-check small"><input class="form-check-input" type="checkbox" name="DeleteImages" value="@iid" id="del@(iid)"><label class="form-check-label" for="del@(iid)">@T["Remove"]</label></div>
+                            </div>
+                        }
+                    </div>
+                }
+                <label class="form-label" for="photos">@T["Add photos"]</label>
+                <input class="form-control" type="file" id="photos" name="photos" accept="image/jpeg,image/png,image/webp" multiple data-preview="#newThumbs">
+                <div class="thumbs" id="newThumbs"></div>
+            </div></section>
+            <section class="panel sticky-side"><div class="panel-body">
+                <p class="small text-muted">@T[Settings.GetBool(SettingKeys.ListingRequireApproval, true) ? "Submitted listings are reviewed by Rently before they go live." : "Submitted listings go live immediately."]</p>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary" name="Submit" value="submit" disabled="@(Model.Suspended || Model.Locations.Count == 0)">@T[Model.Status == "Published" ? "Save changes" : "Submit for review"]</button>
+                    @if (Model.Status != "Published") { <button type="submit" class="btn btn-light" name="Submit" value="draft" disabled="@(Model.Locations.Count == 0)">@T["Save draft"]</button> }
+                    <a class="btn btn-link" href="@(isNew ? "/member/listings" : $"/member/listings/{f.ListingId}")">@T["Cancel"]</a>
+                </div>
+            </div></section>
+        </div>
+    </div>
+</form>

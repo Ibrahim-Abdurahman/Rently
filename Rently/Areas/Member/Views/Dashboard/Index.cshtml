@@ -1,0 +1,103 @@
+@using Rently.Areas.Member
+@model MemberDashboard
+@{
+    ViewData["Title"] = "Member dashboard";
+    ViewData["Charts"] = true;
+    var s = Model.Stats;
+    var b = Model.Balances;
+    var first = MemberSupport.FirstName(User.DisplayName());
+    var months = Enumerable.Range(0, 6).Select(i => DateTime.UtcNow.AddMonths(i - 5).ToString("yyyy-MM")).ToList();
+}
+<partial name="_PageHead" model="@(new PageHead($"Welcome back, {first}", $"Here's what's happening with your {s.Int("TotalListings")} listing(s).", null,
+    new HtmlString("<a class=\"btn btn-primary\" href=\"/member/listings/new\"><i class=\"bi bi-plus-lg\"></i> " + T["Add new listing"] + "</a><a class=\"btn btn-light\" href=\"/member/bookings?status=requests\"><i class=\"bi bi-inbox\"></i> " + T["Requests"] + "</a>")))" />
+@if (Model.Profile?.Str("Status") == "Suspended")
+{
+    @UI.Notice("Your member account is suspended. You can view your listings and bookings, but you can't publish listings or accept new bookings. Contact support for help.", "danger")
+    <div class="mb-3"></div>
+}
+<div class="earn-split mb-3">
+    <div><div class="op">@T["Pending earnings"]</div><div class="v">@Fmt.Money(b.Pending)</div></div>
+    <div><div class="op">@T["Lifetime commission paid to Rently"]</div><div class="v neg">− @Fmt.Money(b.LifetimeCommission)</div></div>
+    <div><div class="op">@T["Available to withdraw"]</div><div class="v pos">@Fmt.Money(b.Available)</div></div>
+</div>
+<div class="kpi-strip">
+    @UI.Kpi("Published listings", s.Int("Published").ToString(), $"{s.Int("TotalListings")} in total", "/member/listings?status=published", "grid")
+    @UI.Kpi("Pending approval", s.Int("PendingListings").ToString(), null, "/member/listings?status=pending", "hourglass-split")
+    @UI.Kpi("Booking requests", s.Int("Requests").ToString(), s.Int("Requests") > 0 ? "Respond before they expire" : null, "/member/bookings?status=requests", "inbox")
+    @UI.Kpi("Handovers due", s.Int("Handovers").ToString(), "Pickups in the next 24 h and returns due", "/member/bookings?status=handover", "box-arrow-up-right")
+    @UI.Kpi("Currently rented", s.Int("Active").ToString(), null, "/member/bookings?status=active", "box-seam")
+    @UI.Kpi("Completed rentals", s.Int("Completed").ToString(), null, "/member/bookings?status=past", "check2-all")
+    @UI.Kpi("Payouts in progress", Fmt.Money(b.Requested), null, "/member/payouts", "hourglass")
+    @UI.Kpi("Rating", Model.Profile is { } p && p.Int("RatingCount") > 0 ? p.Dec("Rating").ToString("0.0") + " ★" : "—", Model.Profile is { } p2 ? $"{p2.Int("RatingCount")} review(s)" : null, "/member/reviews", "star")
+</div>
+<div class="row g-3 mt-1">
+    <div class="col-xl-7">
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Booking requests"]</h2><div class="d-flex gap-2 flex-wrap"><a class="btn btn-light btn-sm" href="/member/bookings?status=requests">@T["All requests"]</a></div></div>
+            @if (Model.Requests.Count == 0) { <div class="panel-body text-muted small">@T["No requests waiting for you."]</div> }
+            @foreach (var r in Model.Requests)
+            {
+                <div class="next-up"><img src="@UI.ListingImage(r, "Img", "ImgPath")" alt=""><div>
+                    <div class="when">@MemberSupport.FirstName(r.Str("RenterName"))<small>@Fmt.Date(r.Date("StartUtc")) → @Fmt.Date(r.Date("EndUtc")) · @T.F("{0} day(s)", r.Int("Days"))</small></div>
+                    <div class="small mt-1"><a href="/member/bookings/@r.Int("BookingId")" class="fw-600">@r.Str("ListingName")</a> · @r.Str("BookingRef")</div>
+                    <div class="small text-muted">@T.F("Earn {0} after commission", Fmt.Money(r.Dec("MemberEarningAmount"))) · @T.F("respond by {0}", Fmt.DateTime(r.DateOrNull("OwnerResponseDueUtc")))</div>
+                </div><div class="btn-col"><a class="btn btn-primary btn-sm" href="/member/bookings/@r.Int("BookingId")">@T["Review"]</a></div></div>
+            }
+        </section>
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Upcoming pickups"]</h2></div>
+            @if (Model.Pickups.Count == 0) { <div class="panel-body text-muted small">@T["No pickups in the next 48 hours."]</div> }
+            @foreach (var r in Model.Pickups)
+            {
+                <div class="next-up"><img src="@UI.ListingImage(r, "Img", "ImgPath")" alt=""><div>
+                    <div class="when">@Fmt.DateTime(r.Date("StartUtc"))<small>@MemberSupport.FirstName(r.Str("RenterName")) · @r.Str("BookingRef")</small></div>
+                    <div class="small mt-1"><a href="/member/bookings/@r.Int("BookingId")" class="fw-600">@r.Str("ListingName")</a> @UI.Status(r.Str("Status"))</div>
+                </div></div>
+            }
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@T["Returns due"]</h2></div>
+            @if (Model.Returns.Count == 0) { <div class="panel-body text-muted small">@T["No returns due in the next 24 hours."]</div> }
+            @foreach (var r in Model.Returns)
+            {
+                <div class="next-up"><img src="@UI.ListingImage(r, "Img", "ImgPath")" alt=""><div>
+                    <div class="when">@Fmt.DateTime(r.Date("EndUtc"))<small>@MemberSupport.FirstName(r.Str("RenterName")) · @r.Str("BookingRef")</small></div>
+                    <div class="small mt-1"><a href="/member/bookings/@r.Int("BookingId")" class="fw-600">@r.Str("ListingName")</a> @UI.Status(r.Str("Status"))</div>
+                </div></div>
+            }
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Net earnings, last 6 months"]</h2><div><a class="btn btn-light btn-sm" href="/member/earnings">@T["Earnings"]</a></div></div>
+            <div class="panel-body">
+                @UI.Chart("bar", months.Select(m => DateTime.ParseExact(m, "yyyy-MM", System.Globalization.CultureInfo.InvariantCulture).ToString("MMM yyyy", T.Lang == "ar" ? Loc.Arabic : System.Globalization.CultureInfo.InvariantCulture)), new[] { (T["Net earnings"], months.Select(m => Model.Chart.FirstOrDefault(c => c.Str("Month") == m)?.Dec("Net") ?? 0m)), (T["Commission"], months.Select(m => Model.Chart.FirstOrDefault(c => c.Str("Month") == m)?.Dec("Commission") ?? 0m)) }, money: true, height: 240, title: T["Earnings by month"])
+            </div>
+        </section>
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Needs your attention"]</h2></div>
+            <div class="panel-body">
+                @if (Model.Extensions.Count == 0 && Model.Claims.Count == 0) { <p class="small text-muted mb-0">@T["Nothing else needs your attention."]</p> }
+                @foreach (var e in Model.Extensions)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-2 small"><span><i class="bi bi-calendar-plus"></i> @T["Extension on"] <a href="/member/bookings/@e.Int("BookingId")">@e.Str("BookingRef")</a> @T["to"] @Fmt.Date(e.Date("RequestedEndUtc")) (+@Fmt.Money(e.Dec("ExtraAmount")))</span><a class="btn btn-light btn-sm" href="/member/extensions">@T["Decide"]</a></div>
+                }
+                @foreach (var c in Model.Claims)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-2 small"><span><i class="bi bi-exclamation-diamond"></i> @c.Str("DisputeRef") · @T[c.Str("DisputeType")] @T["on"] <a href="/member/bookings/@c.Int("BookingId")">@c.Str("BookingRef")</a></span>@UI.Status(c.Str("Status"))</div>
+                }
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@T["Recent reviews"]</h2><div><a class="btn btn-light btn-sm" href="/member/reviews">@T["All reviews"]</a></div></div>
+            <div class="panel-body">
+                @if (Model.Reviews.Count == 0) { <p class="small text-muted mb-0">@T["No reviews yet."]</p> }
+                @foreach (var r in Model.Reviews)
+                {
+                    <div class="mb-3"><div class="d-flex justify-content-between">@UI.Stars(r.Int("ItemRating"))<span class="small text-muted">@Fmt.Date(r.Date("CreatedUtc"))</span></div>
+                        <div class="fw-600">@r.Str("Headline")</div><div class="small text-muted">@MemberSupport.FirstName(r.Str("AuthorName")) · @r.Str("ListingName")</div></div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

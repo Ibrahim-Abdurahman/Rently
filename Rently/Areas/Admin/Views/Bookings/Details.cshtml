@@ -1,0 +1,156 @@
+@model Rently.Areas.Admin.Controllers.BookingDetailModel
+@{
+    var b = Model.Booking;
+    var id = b.Int("BookingId");
+    var st = b.Str("Status");
+    var isR = b.Str("OwnerType") == "R";
+    var cur = b.Str("Currency");
+    ViewData["Title"] = b.Str("BookingRef");
+    var head = Rently.Areas.Admin.AdminOps.Head(b.Str("BookingRef"), $"{b.Str("ListingName")} · created {Fmt.DateTime(b.Date("CreatedUtc"))}", "Bookings", "/admin/bookings",
+        new HtmlString((b.Str("PaymentStatus") != "Pending" ? $"<a class=\"btn btn-light\" href=\"/admin/bookings/{id}/receipt\"><i class=\"bi bi-file-earmark-pdf\"></i> Receipt</a> " : "")
+            + (b.Str("PaymentStatus") is "Paid" or "Refund pending" or "Partially refunded" ? $"<a class=\"btn btn-light\" href=\"/admin/refunds/new?bookingId={id}\"><i class=\"bi bi-arrow-counterclockwise\"></i> Issue refund</a>" : "")));
+    var handover = Model.Handovers;
+    bool Has(string stage, string party) => handover.Any(h => h.Str("Stage") == stage && h.Str("Party") == party);
+    var conditions = new[] { "Like new", "Excellent", "Good – normal wear", "Minor damage", "Damaged", "Missing parts" };
+}
+<partial name="_PageHead" model="head" />
+<div class="d-flex gap-2 align-items-center flex-wrap mb-3">@UI.Status(st) @UI.Status(b.Str("PaymentStatus") == "Paid" ? "Paid" : b.Str("PaymentStatus")) @UI.Owner(b.Str("OwnerType"))</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Rental</h2></div><div class="panel-body"><div class="row g-3">
+            <div class="col-md-6">
+                @UI.Dl(("Item", $"{b.Str("ListingName")} ({b.Str("PublicRef")})"), ("Pickup", Fmt.DateTime(b.Date("StartUtc"))), ("Return", Fmt.DateTime(b.Date("EndUtc"))), ("Duration", b.Str("PriceBasis").StartsWith($"{b.Int("Days")} day", StringComparison.OrdinalIgnoreCase) || !b.Has("PriceBasis") ? $"{b.Int("Days")} day(s)" : $"{b.Int("Days")} day(s) – priced as {b.Str("PriceBasis")}"),
+                    ("Pickup at", b.Str("PickupLocationText")), ("Return to", b.Str("ReturnLocationText")), ("Cancellation policy", b.Str("CancellationPolicy")), ("Grace / late fee", $"{b.Int("GraceMinutes")} min, {Fmt.Money(b.Dec("LateFeeHourly"))}/h up to {Fmt.Money(b.Dec("LateFeeDailyMax"))}/day"))
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6">Renter</h3>
+                <p class="mb-2"><a href="/admin/users/@b.Int("RenterUserId")">@b.Str("RenterName")</a> @(b.Bool("IdentityVerified") ? UI.Status("Verified") : UI.Status("Pending verification"))<br><span class="small text-muted">@b.Str("RenterEmail") · @b.Str("RenterMobile")</span></p>
+                <h3 class="h6">Owner</h3>
+                @if (isR) { <p class="mb-0">Rently – @b.Str("LocationName")</p> }
+                else { <p class="mb-0"><a href="/admin/members/@b.Int("OwnerUserId")">@b.Str("OwnerName")</a><br><span class="small text-muted">@b.Str("OwnerEmail") · @b.Str("OwnerMobile")</span></p> }
+                <a class="btn btn-light btn-sm mt-2" href="/admin/listings/@b.Int("ListingId")">Open listing</a>
+            </div>
+        </div></div></section>
+
+        <section class="panel mb-3"><div class="panel-head"><h2>Money</h2></div><div class="panel-body"><div class="row g-3">
+            <div class="col-md-6">
+                @UI.Ledger(new[]
+                {
+                    ("Rental (" + b.Str("PriceBasis") + ")", Fmt.Money(b.Dec("RentalAmount"), cur), ""),
+                    ("Discount" + (b.Has("PromotionCode") ? " (" + b.Str("PromotionCode") + ")" : ""), "−" + Fmt.Money(b.Dec("DiscountAmount"), cur), "neg"),
+                    ("Additional charges", Fmt.Money(b.Dec("AdditionalFees"), cur), ""),
+                    ("Service fee", Fmt.Money(b.Dec("ServiceFee"), cur), ""),
+                    ($"VAT {b.Dec("VatRate"):0.##}%", Fmt.Money(b.Dec("VatAmount"), cur), ""),
+                }, ("Total charged", Fmt.Money(b.Dec("TotalAmount"), cur)))
+                @UI.Held(Fmt.Money(b.Dec("DepositAmount"), cur), Model.Deposit is { } dep ? $"Status: {dep.Str("Status")}. Released {Fmt.Money(dep.Dec("ReleasedAmount"))}, deducted {Fmt.Money(dep.Dec("DeductedAmount"))}{(dep.Has("ReleaseDueUtc") ? ", due " + Fmt.DateTime(dep.Date("ReleaseDueUtc")) : "")}." : "No deposit held yet.")
+                @if (b.Dec("LateFeeAmount") > 0) { @UI.Notice($"Late fee: {Fmt.Money(b.Dec("LateFeeAmount"))}{(st == "Overdue" ? " so far (final amount fixed on return)" : "")}", "warning") }
+            </div>
+            <div class="col-md-6">
+                @UI.Dl(("Commission rate (stored)", isR ? "n/a – Rently-owned" : Fmt.Percent(b.Dec("CommissionRate"))), ("Commission base", Fmt.Money(b.Dec("CommissionBase"))), ("Commission", Fmt.Money(b.Dec("CommissionAmount"))),
+                    ("Member earning", isR ? "n/a" : Fmt.Money(b.Dec("MemberEarningAmount"))), ("Earning status", Model.Earning is { } ern ? $"{ern.Str("Status")} · net {Fmt.Money(ern.Dec("NetAmount"))}{(ern.Has("AvailableFromUtc") ? ", available from " + Fmt.DateTime(ern.Date("AvailableFromUtc")) : "")}" : null),
+                    ("Invoice", Model.Invoices.Count == 0 ? null : string.Join(", ", Model.Invoices.Select(i => i.Str("InvoiceNo")))))
+            </div>
+        </div>
+        @if (Model.Payments.Count > 0)
+        {
+            <h3 class="h6 mt-3">Payments</h3>
+            <div class="table-wrap"><table class="table table-rn table-sm"><thead><tr><th>Reference</th><th>Purpose</th><th>Provider</th><th class="text-end">Amount</th><th class="text-end">Refunded</th><th>Status</th></tr></thead><tbody>
+            @foreach (var p in Model.Payments) { <tr><td><a href="/admin/payments/@p.Int("PaymentId")">@p.Str("PaymentRef")</a><div class="small text-muted">@Fmt.DateTime(p.DateOrNull("PaidUtc"))</div></td><td>@p.Str("Purpose")</td><td>@if (p.Str("Provider") == "Sandbox") {<span class="status status-warning">Sandbox</span>} else {@($"{p.Str("Provider")} ({p.Str("Mode")})")}</td><td class="text-end">@Fmt.Money(p.Dec("Amount"))</td><td class="text-end">@Fmt.Money(p.Dec("RefundedAmount"))</td><td>@UI.Status(p.Str("Status"))</td></tr> }
+            </tbody></table></div>
+        }
+        @if (Model.Refunds.Count > 0)
+        {
+            <h3 class="h6 mt-3">Refunds</h3>
+            <div class="table-wrap"><table class="table table-rn table-sm"><thead><tr><th>Refund</th><th>Kind</th><th>Reason</th><th class="text-end">Amount</th><th>Status</th></tr></thead><tbody>
+            @foreach (var r in Model.Refunds) { <tr><td><a href="/admin/refunds/@r.Int("RefundId")">@r.Str("RefundRef")</a></td><td>@r.Str("Kind")</td><td class="small" style="white-space:normal;min-width:180px">@r.Str("Reason")</td><td class="text-end">@Fmt.Money(r.Dec("Amount"))</td><td>@UI.Status(r.Str("Status"))</td></tr> }
+            </tbody></table></div>
+        }
+        @if (Model.DepositTx.Count > 0)
+        {
+            <h3 class="h6 mt-3">Deposit movements</h3>
+            @foreach (var t in Model.DepositTx) { <div class="small">@Fmt.DateTime(t.Date("CreatedUtc")) · @t.Str("Type") @Fmt.Money(t.Dec("Amount")) – @t.Str("Reason")</div> }
+        }
+        </div></section>
+
+        <section class="panel mb-3"><div class="panel-head"><h2>Handover and condition</h2></div><div class="panel-body">
+            @if (handover.Count == 0 && Model.Reports.Count == 0) { <p class="text-muted small mb-0">No handover recorded yet.</p> }
+            @foreach (var h in handover) { <div class="small mb-1"><strong>@h.Str("Stage")</strong> confirmed by @h.Str("Party").ToLowerInvariant() (@h.Str("ActorName")) on @Fmt.DateTime(h.Date("ConfirmedUtc")) @(h.Has("Condition") ? "· " + h.Str("Condition") : "") @(h.Has("IdCheck") ? "· ID: " + h.Str("IdCheck") : "") @(h.Has("Accessories") ? "· " + h.Str("Accessories") : "") @(h.Has("Notes") ? "· " + h.Str("Notes") : "")</div> }
+            @foreach (var r in Model.Reports)
+            {
+                <div class="border rounded p-2 mt-2"><strong>@r.Str("Stage") report</strong> – @r.Str("Condition") <span class="small text-muted">@Fmt.DateTime(r.Date("CreatedUtc"))</span>
+                    @if (r.Has("Notes")) { <div class="small">@r.Str("Notes")</div> }
+                    <div class="thumbs">@foreach (var ph in Model.ReportPhotos.Where(p => p.Int("ReportId") == r.Int("ReportId"))) { <a class="thumb" href="/admin/files/@ph.Guid("FileId")" target="_blank" rel="noopener"><img src="/admin/files/@ph.Guid("FileId")" alt="Condition photo"></a> }</div>
+                </div>
+            }
+            @if (isR && st is "Confirmed" or "Ready for Pickup" && !Has("Pickup", "Staff"))
+            {
+                <form method="post" action="/admin/bookings/@id/pickup" class="row g-2 mt-3 border-top pt-3" data-confirm="Confirm the item was handed over to the renter?">@Html.AntiForgeryToken()
+                    <h3 class="h6 col-12 mb-0">Confirm pickup (staff)</h3>
+                    <div class="col-md-4"><label class="form-label small" for="pc">Condition</label><select class="form-select form-select-sm" id="pc" name="condition">@foreach (var c in conditions) { <option>@c</option> }</select></div>
+                    <div class="col-md-4"><label class="form-label small" for="pid">ID check</label><select class="form-select form-select-sm" id="pid" name="idCheck" required><option value="">Choose…</option><option>Emirates ID matched</option><option>Passport matched</option></select></div>
+                    <div class="col-md-4"><label class="form-label small" for="pac">Accessories</label><input class="form-control form-control-sm" id="pac" name="accessories" maxlength="600"></div>
+                    <div class="col-md-9"><input class="form-control form-control-sm" name="notes" maxlength="1000" placeholder="Notes (optional)" aria-label="Notes"></div>
+                    <div class="col-md-3"><button class="btn btn-primary btn-sm w-100" type="submit">Confirm pickup</button></div>
+                </form>
+            }
+            @if (isR && BookingStatus.IsInProgress(st))
+            {
+                <form method="post" action="/admin/bookings/@id/return" class="row g-2 mt-3 border-top pt-3" data-confirm="Confirm the item is back with Rently? This ends the rental and fixes any late fee.">@Html.AntiForgeryToken()
+                    <h3 class="h6 col-12 mb-0">Confirm return (staff)</h3>
+                    <div class="col-md-4"><label class="form-label small" for="rc">Condition</label><select class="form-select form-select-sm" id="rc" name="condition" required>@foreach (var c in conditions) { <option>@c</option> }</select></div>
+                    <div class="col-md-4"><label class="form-label small" for="rac">Accessories returned</label><input class="form-control form-control-sm" id="rac" name="accessories" maxlength="600"></div>
+                    <div class="col-md-4"><label class="form-label small" for="rn">Notes</label><input class="form-control form-control-sm" id="rn" name="notes" maxlength="1000"></div>
+                    <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">Confirm return</button></div>
+                </form>
+            }
+        </div></section>
+
+        @if (Model.Extensions.Count > 0)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Extensions</h2></div>
+                <div class="table-wrap"><table class="table table-rn table-sm"><thead><tr><th>Request</th><th>New return</th><th class="text-end">Extra</th><th>Status</th><th></th></tr></thead><tbody>
+                @foreach (var e in Model.Extensions)
+                {
+                    <tr><td>EX-@e.Int("ExtensionId") · @Fmt.Date(e.Date("RequestedUtc"))</td><td>@Fmt.DateTime(e.Date("RequestedEndUtc"))</td><td class="text-end">@Fmt.Money(e.Dec("ExtraAmount") + e.Dec("VatAmount"))</td><td>@UI.Status(e.Str("Status"))</td>
+                        <td class="text-end">@if (e.Str("Status") == "Pending") { <a class="btn btn-light btn-sm" href="/admin/extensions">Decide</a> }</td></tr>
+                }
+                </tbody></table></div>
+            </section>
+        }
+        @if (Model.Disputes.Count > 0 || Model.Cases.Count > 0)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Claims and support cases</h2></div><div class="list-group list-group-flush">
+                @foreach (var d in Model.Disputes) { <a class="list-group-item list-group-item-action" href="/admin/disputes/@d.Int("DisputeId")">@d.Str("DisputeRef") · @d.Str("DisputeType") by @d.Str("RaisedByType").ToLowerInvariant() · @Fmt.Money(d.Dec("ClaimAmount")) <span class="float-end">@UI.Status(d.Str("Status"))</span></a> }
+                @foreach (var c in Model.Cases) { <a class="list-group-item list-group-item-action" href="/admin/cases/@c.Int("CaseId")">@c.Str("CaseRef") · @c.Str("Kind"): @c.Str("IssueType") <span class="float-end">@UI.Status(c.Str("Status"))</span></a> }
+            </div></section>
+        }
+        <section class="panel" id="notes"><div class="panel-head"><h2>Internal notes</h2></div><div class="panel-body">
+            @foreach (var n in Model.Notes) { <div class="mb-2"><div class="small text-muted">@n.Str("FullName") · @Fmt.DateTime(n.Date("CreatedUtc"))</div><div style="white-space:pre-line">@n.Str("Body")</div></div> }
+            <form method="post" action="/admin/bookings/@id/note">@Html.AntiForgeryToken()<textarea class="form-control" name="body" rows="2" maxlength="2000" required aria-label="Note"></textarea><button class="btn btn-light btn-sm mt-2" type="submit">Add note</button></form>
+        </div></section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Actions</h2></div><div class="panel-body d-grid gap-2">
+            @if (st == "Pending Owner Approval")
+            {
+                <p class="small mb-1">Owner must respond by @Fmt.DateTime(b.DateOrNull("OwnerResponseDueUtc")).</p>
+                <form method="post" action="/admin/bookings/@id/decide" data-confirm="Accept this request on behalf of the owner?">@Html.AntiForgeryToken()<input type="hidden" name="approve" value="true"><button class="btn btn-primary btn-sm w-100" type="submit">Accept on owner's behalf</button></form>
+                <form method="post" action="/admin/bookings/@id/decide" data-confirm="Decline this request? The renter is refunded in full." data-reason="Reason shown to the renter" data-danger>@Html.AntiForgeryToken()<input type="hidden" name="approve" value="false"><button class="btn btn-outline-danger btn-sm w-100" type="submit">Decline request</button></form>
+            }
+            @if (isR && st == "Confirmed")
+            {
+                <form method="post" action="/admin/bookings/@id/ready" data-confirm="Mark the item as prepared and ready for pickup?">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm w-100" type="submit">Mark ready for pickup</button></form>
+            }
+            @if (Model.CancelPreview is { } cp)
+            {
+                <form method="post" action="/admin/bookings/@id/cancel" data-confirm="Cancel this booking? Rently cancellations refund @Fmt.Money(cp.Total) of rental charges plus the deposit." data-reason="Reason (shared with renter and owner)" data-reason-min="10" data-danger>@Html.AntiForgeryToken()
+                    <button class="btn btn-outline-danger btn-sm w-100" type="submit">Cancel with full refund</button></form>
+                <p class="small text-muted mb-0">Refund on cancel: @Fmt.Money(cp.Total) + deposit @Fmt.Money(b.Dec("DepositAmount")).</p>
+            }
+            @if (!(st == "Pending Owner Approval" || (isR && st == "Confirmed") || Model.CancelPreview is not null)) { <p class="small text-muted mb-0">No actions for this status. Use refunds, deposits or disputes for money questions.</p> }
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Timeline</h2></div><div class="panel-body">
+            @UI.Timeline(Model.History.Select(h => ($"{h.Str("ToStatus")}{(h.Has("Reason") ? " – " + h.Str("Reason") : "")}", Fmt.DateTime(h.Date("CreatedUtc")) + " · " + (h.StrOrNull("ActorName") ?? h.Str("ActorType")), true)))
+        </div></section>
+    </div>
+</div>

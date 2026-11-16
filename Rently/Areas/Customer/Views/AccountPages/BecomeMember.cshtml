@@ -1,0 +1,88 @@
+@model BecomeMemberVm
+@{
+    var app = Model.Application;
+    var st = app?.Str("Status");
+    var inReview = st is "Pending" or "Info requested";
+    string F(string k) => Model.Form.TryGetValue(k, out var v) ? v ?? "" : "";
+    string? Err(string k) => ViewData.ModelState.TryGetValue(k, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+    ViewData["HideSummary"] = true;
+}
+<partial name="_PageHead" model='new PageHead("Become a member", "List items you own and earn when people rent them.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Become a member") })' />
+@if (!Model.Enabled && !inReview)
+{
+    <section class="panel">@UI.Empty("pause-circle", "Applications are closed", "We're not accepting new member applications right now. Please check back soon.")</section>
+}
+else
+{
+    @if (app is not null)
+    {
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Your application"]</h2>@UI.Status(st)</div>
+            <div class="panel-body">
+                <p class="mb-1">@T["Submitted"] @Fmt.DateTime(app.Date("SubmittedUtc")) – <strong>@app.Str("DisplayName")</strong> (@app.Str("PublicArea"), @T[app.Str("Emirate")]). @T.F("IBAN ending {0}.", app.Str("IbanLast4"))</p>
+                @if (st == "Pending") { <p class="small text-muted mb-0">@T["We're reviewing it. You'll get a notification when there's a decision."]</p> }
+                @if (st == "Rejected" && app.Has("DecisionReason")) { @UI.Notice(T["Reason:"] + " " + app.Str("DecisionReason") + " " + T["You can apply again below."], "warning") }
+                @if (st == "Info requested")
+                {
+                    @UI.Notice(T["We need more information:"] + " " + app.Str("InfoRequest"), "warning")
+                    <form method="post" action="/customer/become-member/reply" class="mt-3">
+                        @Html.AntiForgeryToken()
+                        <label class="form-label" for="reply">@T["Your reply"]</label>
+                        <textarea class="form-control" id="reply" name="reply" rows="3" minlength="5" maxlength="1000" required></textarea>
+                        <div class="form-text">@T["If we asked for a document, upload it on the verification page first."] <a href="/customer/verification">@T["Verification"]</a></div>
+                        <button class="btn btn-primary mt-2" type="submit">@T["Send reply"]</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+    @if (!inReview && Model.Enabled)
+    {
+        @if (!Model.IdentityVerified)
+        {
+            @UI.Notice("Tip: upload your Emirates ID or passport on the verification page first – applications are approved only after your ID is verified.", "info")
+            <div class="mb-3"></div>
+        }
+        <form method="post" action="/customer/become-member" novalidate>
+            @Html.AntiForgeryToken()
+            @if (ViewData.ModelState.ErrorCount > 0) { @UI.Notice("Please fix the highlighted fields.", "danger") <div class="mb-3"></div> }
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T["Public profile"]</h2></div>
+                <div class="panel-body"><div class="row g-3">
+                    <div class="col-md-6"><label class="form-label" for="DisplayName">@T["Display name"] <span class="req">*</span></label><input class="form-control @(Err("DisplayName") is null ? "" : "is-invalid")" id="DisplayName" name="DisplayName" value="@F("DisplayName")" maxlength="60" required><div class="invalid-feedback">@T.Msg(Err("DisplayName"))</div><div class="form-text">@T["Shown to renters, e.g. \"Khalid's Camera Kit\"."]</div></div>
+                    <div class="col-md-6"><label class="form-label" for="PublicArea">@T["Public area"] <span class="req">*</span></label><input class="form-control @(Err("PublicArea") is null ? "" : "is-invalid")" id="PublicArea" name="PublicArea" value="@F("PublicArea")" maxlength="80" required placeholder="@T["e.g. JLT"]"><div class="invalid-feedback">@T.Msg(Err("PublicArea"))</div></div>
+                    <div class="col-12"><label class="form-label" for="Bio">@T["About you"] <span class="req">*</span></label><textarea class="form-control @(Err("Bio") is null ? "" : "is-invalid")" id="Bio" name="Bio" rows="3" maxlength="600" required>@F("Bio")</textarea><div class="invalid-feedback">@T.Msg(Err("Bio"))</div></div>
+                </div></div>
+            </section>
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T["Pickup location"]</h2></div>
+                <div class="panel-body"><div class="row g-3">
+                    <div class="col-md-8"><label class="form-label" for="PickupAddress">@T["Pickup address"] <span class="req">*</span></label><input class="form-control @(Err("PickupAddress") is null ? "" : "is-invalid")" id="PickupAddress" name="PickupAddress" value="@F("PickupAddress")" maxlength="300" required><div class="invalid-feedback">@T.Msg(Err("PickupAddress"))</div><div class="form-text">@T["Only shared with renters after a booking is confirmed."]</div></div>
+                    <div class="col-md-4"><label class="form-label" for="Emirate">@T["Emirate"] <span class="req">*</span></label><select class="form-select @(Err("Emirate") is null ? "" : "is-invalid")" id="Emirate" name="Emirate" required><option value="">@T["Choose…"]</option>@foreach (var e in Model.Emirates) { <option value="@e" selected="@(F("Emirate") == e)">@T[e]</option> }</select><div class="invalid-feedback">@T.Msg(Err("Emirate"))</div></div>
+                </div></div>
+            </section>
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T["Identity"]</h2></div>
+                <div class="panel-body"><div class="row g-3">
+                    <div class="col-md-4"><label class="form-label" for="IdType">@T["ID type"] <span class="req">*</span></label><select class="form-select @(Err("IdType") is null ? "" : "is-invalid")" id="IdType" name="IdType">@foreach (var t in new[] { "Emirates ID", "Passport" }) { <option value="@t" selected="@(F("IdType") == t)">@T[t]</option> }</select><div class="invalid-feedback">@T.Msg(Err("IdType"))</div></div>
+                    <div class="col-md-4"><label class="form-label" for="IdNumber">@T["ID number"] <span class="req">*</span></label><input class="form-control @(Err("IdNumber") is null ? "" : "is-invalid")" id="IdNumber" name="IdNumber" value="@F("IdNumber")" maxlength="25" required autocomplete="off" placeholder="@T["e.g."] 784-XXXX-XXXXXXX-X"><div class="invalid-feedback">@T.Msg(Err("IdNumber"))</div><div class="form-text">@T["We keep only the last 4 digits and a secure fingerprint."]</div></div>
+                    <div class="col-md-4"><label class="form-label" for="IdExpiry">@T["Expiry date"] <span class="req">*</span></label><input class="form-control @(Err("IdExpiry") is null ? "" : "is-invalid")" type="date" id="IdExpiry" name="IdExpiry" value="@F("IdExpiry")" required><div class="invalid-feedback">@T.Msg(Err("IdExpiry"))</div></div>
+                </div></div>
+            </section>
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T["Payout bank account"]</h2></div>
+                <div class="panel-body"><div class="row g-3">
+                    <div class="col-md-4"><label class="form-label" for="BankName">@T["Bank"] <span class="req">*</span></label><input class="form-control @(Err("BankName") is null ? "" : "is-invalid")" id="BankName" name="BankName" value="@F("BankName")" maxlength="60" required><div class="invalid-feedback">@T.Msg(Err("BankName"))</div></div>
+                    <div class="col-md-4"><label class="form-label" for="AccountHolder">@T["Account holder"] <span class="req">*</span></label><input class="form-control @(Err("AccountHolder") is null ? "" : "is-invalid")" id="AccountHolder" name="AccountHolder" value="@F("AccountHolder")" maxlength="120" required><div class="invalid-feedback">@T.Msg(Err("AccountHolder"))</div></div>
+                    <div class="col-md-4"><label class="form-label" for="Iban">IBAN <span class="req">*</span></label><input class="form-control @(Err("Iban") is null ? "" : "is-invalid")" id="Iban" name="Iban" value="@F("Iban")" maxlength="34" required placeholder="AE__ ____ ____ ____ ____ ___" autocomplete="off" spellcheck="false"><div class="invalid-feedback">@T.Msg(Err("Iban"))</div><div class="form-text">@T["Stored encrypted."]</div></div>
+                </div></div>
+            </section>
+            <div class="form-check mb-3">
+                <input class="form-check-input @(Err("AcceptPolicy") is null ? "" : "is-invalid")" type="checkbox" id="AcceptPolicy" name="AcceptPolicy" value="true" required>
+                <label class="form-check-label" for="AcceptPolicy">@T.F("I've read the member listing policy and understand Rently keeps a commission of {0} on each rental.", Fmt.Percent(Settings.CurrentCommissionRate())) <a href="/p/member-listing-policy" target="_blank" rel="noopener">@T["Member listing policy"]</a></label>
+                <div class="invalid-feedback">@T.Msg(Err("AcceptPolicy"))</div>
+            </div>
+            <button class="btn btn-primary" type="submit">@T["Submit application"]</button>
+        </form>
+    }
+}

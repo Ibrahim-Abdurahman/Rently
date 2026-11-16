@@ -1,0 +1,27 @@
+@model List<Row>
+<partial name="_PageHead" model='new PageHead("Favourites", "Items you’ve saved.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Favourites") })' />
+@if (Model.Count == 0)
+{
+    <section class="panel">@UI.Empty("heart", "No favourites yet", "Tap the heart on any item to save it here.", "/browse", "Browse rentals")</section>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+        @foreach (var l in Model)
+        {
+            var published = l.Str("Status") == "Published";
+            <div class="col">
+                <article class="item-card">
+                    <a class="ic-media" href="/item/@l.Int("ListingId")" tabindex="-1" aria-hidden="true"><img src="@UI.ListingImage(l, "Img", "ImgPath")" alt="" loading="lazy">@if (!published) {<span class="avail booked">@T["Not available"]</span>}</a>
+                    <div class="ic-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2"><span class="ic-cat">@T.Pick(l, "CategoryName")</span>@UI.Rating(l.Dec("Rating"), l.Int("ReviewCount"))</div>
+                        <a class="ic-title" href="/item/@l.Int("ListingId")">@l.Str("Name")</a>
+                        <div class="ic-meta"><span><i class="bi bi-geo-alt"></i> @l.Str("PublicArea"), @l.Str("Emirate")</span></div>
+                        <div class="ic-foot"><span class="ic-price">@Fmt.MoneyShort(l.Dec("DailyPrice")) <small>@T["/ day"]</small></span>@UI.Owner(l.Str("OwnerType"))</div>
+                        <form method="post" action="/customer/favourites/@l.Int("ListingId")/remove" class="mt-2">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm w-100" type="submit"><i class="bi bi-heartbreak"></i> @T["Remove"]</button></form>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,90 @@
+@using Rently.Areas.Member
+@model Row
+@{
+    var l = Model;
+    var id = l.Int("ListingId");
+    var status = l.Str("Status");
+    var images = (List<Row>)ViewData["Images"]!;
+    var specs = (List<Row>)ViewData["Specs"]!;
+    var charges = (List<Row>)ViewData["Charges"]!;
+    var history = (List<Row>)ViewData["History"]!;
+    var blocks = (List<Row>)ViewData["Blocks"]!;
+    var editable = status is not ("Suspended" or "Hidden");
+}
+<partial name="_PageHead" model="@(new PageHead(l.Str("Name"), $"{l.Str("PublicRef")} · {T.Pick(l, "CategoryName")}{(l.Has("SubcategoryName") ? " › " + T.Pick(l, "SubcategoryName") : "")}", new[] { new Crumb("My listings", "/member/listings"), new Crumb(l.Str("Name")) },
+    new HtmlString((editable ? $"<a class=\"btn btn-primary\" href=\"/member/listings/{id}/edit\"><i class=\"bi bi-pencil\"></i> {T["Edit"]}</a>" : "") + (status == "Published" ? $"<a class=\"btn btn-light\" href=\"/item/{id}\" target=\"_blank\" rel=\"noopener\"><i class=\"bi bi-box-arrow-up-right\"></i> {T["View on site"]}</a>" : ""))))" />
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    @UI.Status(status)
+    @if (status == "Published") { @MemberSupport.PostButton(Html, $"/member/listings/{id}/pause", "Pause listing", "btn-light btn-sm", "Pause this listing? It will be hidden from search until you unpause it.") }
+    @if (status == "Temporarily Unavailable") { @MemberSupport.PostButton(Html, $"/member/listings/{id}/unpause", "Make live again", "btn-primary btn-sm") }
+    @if (status is "Published" or "Temporarily Unavailable" or "Draft" or "Rejected") { @MemberSupport.PostButton(Html, $"/member/listings/{id}/archive", "Archive", "btn-light btn-sm", "Archive this listing? It will no longer be bookable.") }
+    @if (status == "Archived") { @MemberSupport.PostButton(Html, $"/member/listings/{id}/restore", "Restore as draft", "btn-light btn-sm") }
+    @MemberSupport.PostButton(Html, $"/member/listings/{id}/delete", "Delete", "btn-outline-danger btn-sm", "Delete this listing permanently from your account? This is only possible when it has no active bookings.", true)
+</div>
+@if (l.Has("StatusReason") && status is "Rejected" or "Suspended" or "Hidden") { @UI.Notice(T["Note from Rently:"] + " " + l.Str("StatusReason"), "warning") <div class="mb-3"></div> }
+<div class="kpi-strip">
+    @UI.Kpi("Bookings", l.Int("BookingCount").ToString(), null, "/member/bookings", "journal-check")
+    @UI.Kpi("Views", l.Int("ViewCount").ToString(), null, null, "eye")
+    @UI.Kpi("Rating", l.Int("ReviewCount") > 0 ? l.Dec("Rating").ToString("0.0") + " ★" : "—", $"{l.Int("ReviewCount")} review(s)", null, "star")
+    @UI.Kpi("Daily price", Fmt.Money(l.Dec("DailyPrice")), null, null, "tag")
+    @UI.Kpi("Deposit", Fmt.Money(l.Dec("Deposit")), null, null, "shield-lock")
+</div>
+<div class="row g-3 mt-1">
+    <div class="col-xl-7">
+        <section class="panel mb-3"><div class="panel-head"><h2>@T["Photos"]</h2></div><div class="panel-body">
+            @if (images.Count == 0) { <p class="small text-muted mb-0">@T.F("No photos yet. Add at least {0} before submitting.", Settings.GetInt(SettingKeys.ListingMinImages, 3))</p> }
+            <div class="thumbs">@foreach (var i in images) { <div class="thumb"><img src="@UI.ListingImage(i, "Img", "ImgPath")" alt=""></div> }</div>
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>@T["Details"]</h2></div><div class="panel-body">
+            <p style="white-space:pre-line">@l.Str("Description")</p>
+            @UI.Dl(("Brand / model", $"{l.Str("Brand")} {l.Str("Model")}".Trim()), ("Condition", T[l.Str("Condition")]), ("Weekly price", l.Has("WeeklyPrice") ? Fmt.Money(l.Dec("WeeklyPrice")) : null),
+                ("Monthly price", l.Has("MonthlyPrice") ? Fmt.Money(l.Dec("MonthlyPrice")) : null),
+                ("Discounts", string.Join(" · ", new[] { ("3+ days", "Discount3Days"), ("7+ days", "Discount7Days"), ("28+ days", "Discount28Days") }.Where(d => l.Has(d.Item2)).Select(d => $"{T[d.Item1]}: {l.Dec(d.Item2):0.##}%"))),
+                ("Rental length", T.F("{0}–{1} days", l.Int("MinDays"), l.Int("MaxDays"))), ("Notice / buffer", T.F("{0} h / {1} h", l.Int("MinNoticeHours"), l.Int("BufferHours"))),
+                ("Pickup window", $"{MemberSupport.HourMin(l.Str("PickupFrom"))}–{MemberSupport.HourMin(l.Str("PickupTo"))}"), ("Return window", $"{MemberSupport.HourMin(l.Str("ReturnFrom"))}–{MemberSupport.HourMin(l.Str("ReturnTo"))}"),
+                ("Instant booking", T[l.Bool("InstantBooking") ? "Yes" : "No – you approve each request"]), ("Cancellation policy", T[l.Str("CancellationPolicy")]),
+                ("Late fees", l.Has("LateFeeHourly") ? T.F("{0}/h after {1} min, max {2}/day", Fmt.Money(l.Dec("LateFeeHourly")), l.Int("GraceMinutes"), Fmt.Money(l.Dec("LateFeeDailyMax"))) : null),
+                ("Pickup location", $"{l.Str("LocationName")} – {l.Str("LocationAddress")}"))
+            @if (specs.Count > 0)
+            {
+                <h3 class="h6 mt-3">@T["Specifications"]</h3>
+                @UI.Dl(specs.Select(s => (s.Str("Name"), (string?)s.Str("Value"))).ToArray())
+            }
+            @if (charges.Count > 0)
+            {
+                <h3 class="h6 mt-3">@T["Extra charges"]</h3>
+                @UI.Dl(charges.Select(c => (c.Str("Name"), (string?)(Fmt.Money(c.Dec("Amount")) + " " + T[c.Str("Basis")]))).ToArray())
+            }
+        </div></section>
+    </div>
+    <div class="col-xl-5">
+        <section class="panel mb-3" id="availability"><div class="panel-head"><h2>@T["Availability"]</h2></div><div class="panel-body">
+            <div data-calendar="@ViewData["Calendar"]" data-months="1"></div>
+            <form method="post" action="/member/listings/@id/blocks" class="row g-2 mt-3">
+                @Html.AntiForgeryToken()
+                <div class="col-6"><label class="form-label small" for="bstart">@T["From"]</label><input class="form-control form-control-sm" type="date" id="bstart" name="start" required></div>
+                <div class="col-6"><label class="form-label small" for="bend">@T["To"]</label><input class="form-control form-control-sm" type="date" id="bend" name="end" required></div>
+                <div class="col-6"><label class="form-label small" for="btype">@T["Type"]</label><select class="form-select form-select-sm" id="btype" name="type"><option value="Blocked">@T["Blocked"]</option><option value="Maintenance">@T["Maintenance"]</option></select></div>
+                <div class="col-6"><label class="form-label small" for="breason">@T["Reason"]</label><input class="form-control form-control-sm" id="breason" name="reason" maxlength="200"></div>
+                <div class="col-12"><button class="btn btn-light btn-sm" type="submit"><i class="bi bi-calendar-x"></i> @T["Block these dates"]</button></div>
+            </form>
+            @if (blocks.Count > 0)
+            {
+                <ul class="list-unstyled small mt-3 mb-0">
+                    @foreach (var b in blocks)
+                    {
+                        <li class="d-flex justify-content-between align-items-center border-top py-2">
+                            <span>@UI.Status(b.Str("BlockType")) @Fmt.Date(b.Date("StartUtc")) → @Fmt.Date(b.Date("EndUtc").AddSeconds(-1))
+                                @if (b.Has("BookingRef")) { <a href="/member/bookings/@b.Int("BookingId")">@b.Str("BookingRef")</a> } else if (b.Has("Reason")) { <span class="text-muted">· @b.Str("Reason")</span> }</span>
+                            @if (b.Str("BlockType") is "Blocked" or "Maintenance") { @MemberSupport.PostButton(Html, $"/member/listings/{id}/blocks/{b.Long("BlockId")}/remove", "Remove", "btn-light btn-sm") }
+                        </li>
+                    }
+                </ul>
+            }
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>@T["Status history"]</h2></div><div class="panel-body">
+            @if (history.Count == 0) { <p class="small text-muted mb-0">@T["No changes yet."]</p> }
+            else { @UI.Timeline(history.Select(h => ($"{T[h.Str("NewStatus")]}{(h.Has("Reason") ? " – " + T.Msg(h.Str("Reason")) : "")}", $"{Fmt.DateTime(h.Date("CreatedUtc"))} · {h.Str("ActorName")}", true))) }
+        </div></section>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+@using Rently.Areas.Member
+@model ProfileForm
+@{
+    var p = (Row)ViewData["Profile"]!;
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+    string Inv(string key) => Err(key) is null ? "" : " is-invalid";
+}
+<partial name="_PageHead" model="@(new PageHead("Member profile", "How renters see you on Rently.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Member profile") },
+    new HtmlString($"<a class=\"btn btn-light\" href=\"/m/{User.UserId()}\" target=\"_blank\" rel=\"noopener\"><i class=\"bi bi-box-arrow-up-right\"></i> {T["View public profile"]}</a>")))" />
+<div class="row g-3">
+    <div class="col-lg-4">
+        <section class="panel"><div class="panel-body">
+            @UI.Dl(("Status", T[p.Str("Status")]), ("Tier", T[p.Str("Tier")]), ("Rating", p.Int("RatingCount") > 0 ? $"{p.Dec("Rating"):0.0} ★ ({p.Int("RatingCount")})" : T["No ratings yet"]),
+                ("Completed rentals", p.Int("CompletedRentals").ToString()), ("Member since", Fmt.Date(p.Date("ApprovedUtc"))))
+            <p class="small text-muted mt-3 mb-0">@T["Your name, email, mobile and photo are managed in your"] <a href="/customer/profile">@T["account profile"]</a>. @T["ID verification is in"] <a href="/customer/verification">@T["Verification"]</a>.</p>
+        </div></section>
+    </div>
+    <div class="col-lg-8">
+        <section class="panel"><div class="panel-head"><h2>@T["Public details"]</h2></div><div class="panel-body">
+            <form method="post" action="/member/profile" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label" for="DisplayName">@T["Display name"] <span class="req">*</span></label><input class="form-control@(Inv("DisplayName"))" id="DisplayName" name="DisplayName" value="@Model.DisplayName" maxlength="60"><div class="invalid-feedback">@Err("DisplayName")</div></div>
+                    <div class="col-md-3"><label class="form-label" for="PublicArea">@T["Area"] <span class="req">*</span></label><input class="form-control@(Inv("PublicArea"))" id="PublicArea" name="PublicArea" value="@Model.PublicArea" maxlength="80"><div class="invalid-feedback">@Err("PublicArea")</div></div>
+                    <div class="col-md-3"><label class="form-label" for="Emirate">@T["Emirate"] <span class="req">*</span></label><select class="form-select@(Inv("Emirate"))" id="Emirate" name="Emirate">@foreach (var e in Settings.GetList(SettingKeys.Emirates)) { <option value="@e" selected="@(e == Model.Emirate)">@T[e]</option> }</select><div class="invalid-feedback">@Err("Emirate")</div></div>
+                    <div class="col-12"><label class="form-label" for="Bio">@T["About you"]</label><textarea class="form-control" id="Bio" name="Bio" rows="4" maxlength="600" data-count="#bioCount">@Model.Bio</textarea><div class="form-text"><span id="bioCount"></span> @T["Don't include phone numbers or emails."]</div></div>
+                </div>
+                <button class="btn btn-primary mt-3" type="submit">@T["Save profile"]</button>
+            </form>
+        </div></section>
+    </div>
+</div>

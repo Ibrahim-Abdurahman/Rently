@@ -1,0 +1,30 @@
+@using Rently.Areas.Admin
+@model List<Row>
+@{ ViewData["Title"] = "Footer links"; }
+<partial name="_PageHead" model='new PageHead("Footer links", "Links shown in the website footer. Changes appear within seconds.", new[] { Fin.Home, new Crumb("Website content", "/admin/cms"), new Crumb("Footer links") })' />
+<section class="panel mb-3"><div class="table-wrap"><table class="table table-rn align-middle"><thead><tr><th>Column</th><th>Label</th><th>Label (Arabic)</th><th>Link</th><th style="width:90px">Order</th><th></th></tr></thead><tbody>
+@foreach (var l in Model)
+{
+    var fid = "fl" + l.Int("LinkId");
+    <tr>
+        <td><select class="form-select form-select-sm" name="ColumnName" form="@fid" aria-label="Column">@foreach (var c in CmsController.FooterColumns) { <option selected="@(l.Str("ColumnName") == c)">@c</option> }</select></td>
+        <td><input class="form-control form-control-sm" name="Label" form="@fid" maxlength="60" value="@l.Str("Label")" aria-label="Label" required></td>
+        <td><input class="form-control form-control-sm" name="LabelAr" form="@fid" maxlength="60" value="@l.Str("LabelAr")" dir="rtl" lang="ar" aria-label="Arabic label"></td>
+        <td><input class="form-control form-control-sm" name="Url" form="@fid" maxlength="300" value="@l.Str("Url")" aria-label="Link" required></td>
+        <td><input class="form-control form-control-sm" type="number" name="SortOrder" form="@fid" min="0" max="99" value="@l.Int("SortOrder")" aria-label="Order"></td>
+        <td class="text-end text-nowrap"><form method="post" action="/admin/cms/footer" id="@fid" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="LinkId" value="@l.Int("LinkId")"><button class="btn btn-light btn-sm" type="submit">Save</button></form>
+            @Fin.PostButton(Context, "/admin/cms/footer/" + l.Int("LinkId") + "/delete", "Delete", "light", "Delete this link?")</td>
+    </tr>
+}
+</tbody></table></div></section>
+<section class="panel"><div class="panel-head"><h2>Add a link</h2></div><div class="panel-body">
+    <form method="post" action="/admin/cms/footer" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()<input type="hidden" name="LinkId" value="0">
+        <div class="col-md-2"><label class="form-label" for="nc">Column</label><select class="form-select" id="nc" name="ColumnName">@foreach (var c in CmsController.FooterColumns) { <option>@c</option> }</select></div>
+        <div class="col-md-2"><label class="form-label" for="nl">Label</label><input class="form-control" id="nl" name="Label" maxlength="60" required></div>
+        <div class="col-md-2"><label class="form-label" for="nla">Label (Arabic)</label><input class="form-control" id="nla" name="LabelAr" maxlength="60" dir="rtl" lang="ar"></div>
+        <div class="col-md-3"><label class="form-label" for="nu">Link</label><input class="form-control" id="nu" name="Url" maxlength="300" placeholder="/p/about" required></div>
+        <div class="col-md-1"><label class="form-label" for="no">Order</label><input class="form-control" id="no" type="number" name="SortOrder" min="0" max="99" value="10"></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Add link</button></div>
+    </form>
+</div></section>

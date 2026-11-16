@@ -1,0 +1,51 @@
+/* Arabic / right-to-left overrides for the public site and the customer and member portals. Loaded only when dir="rtl". */
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/plex-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/plex-arabic-600.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/plex-arabic-700.woff2") format("woff2"); font-weight: 700 800; font-display: swap; }
+[dir=rtl] { --rn-font: "Plex Arabic", "Manrope", system-ui, sans-serif; --rn-display: "Plex Arabic", "Outfit", system-ui, sans-serif; --bs-body-font-family: var(--rn-font); }
+[dir=rtl] body, [dir=rtl] h1, [dir=rtl] h2, [dir=rtl] h3, [dir=rtl] h4 { letter-spacing: 0; }
+[dir=rtl] .skip-link { left: auto; right: -999px; }
+[dir=rtl] .skip-link:focus { right: 8px; }
+[dir=rtl] .form-label .req { margin-left: 0; margin-right: 2px; }
+[dir=rtl] .kpi.is-alert { border-left: 0; border-right: 3px solid var(--rn-red); }
+[dir=rtl] .owner-tag.is-rently { border-left: 0; border-right: 3px solid var(--rn-gold); }
+[dir=rtl] .ledger .row-l span:last-child, [dir=rtl] .table-rn .money, [dir=rtl] .text-end { text-align: left !important; }
+[dir=rtl] .table-rn th, [dir=rtl] .table-rn td { text-align: right; }
+[dir=rtl] .table-toolbar .search .bi { left: auto; right: .7rem; }
+[dir=rtl] .table-toolbar .search input { padding-left: .75rem; padding-right: 2.1rem; }
+[dir=rtl] .nav-tabs-rn .count { margin-left: 0; margin-right: .3rem; }
+[dir=rtl] .timeline { padding-right: 0; }
+[dir=rtl] .timeline li { padding: 0 1.6rem 1.1rem 0; }
+[dir=rtl] .timeline li::before { left: auto; right: 5px; }
+[dir=rtl] .timeline li::after { left: auto; right: 0; }
+[dir=rtl] .item-card .fav { right: auto; left: .6rem; }
+[dir=rtl] .item-card .avail { left: auto; right: .6rem; }
+[dir=rtl] .notice { border-left: 0; border-right: 3px solid currentColor; }
+[dir=rtl] .rn-sidebar { inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--rn-line); }
+[dir=rtl] .rn-sidebar .sb-link .sb-count { margin-left: 0; margin-right: auto; }
+[dir=rtl] .rn-main { margin-left: 0; margin-right: 252px; }
+[dir=rtl] .rn-topbar .tb-search .bi { left: auto; right: .75rem; }
+[dir=rtl] .rn-topbar .tb-search input { padding-left: .75rem; padding-right: 2.2rem; }
+[dir=rtl] .rn-topbar .tb-right { margin-left: 0; margin-right: auto; }
+[dir=rtl] .rn-topbar .tb-bell .dot { right: auto; left: 7px; }
+[dir=rtl] .rn-topbar .tb-user span { text-align: right; }
+[dir=rtl] .form-select { padding-right: .75rem; padding-left: 2.25rem; }
+[dir=rtl] .chat-list { border-right: 0; border-left: 1px solid var(--rn-line-2); }
+[dir=rtl] .earn-split > div { border-right: 0; border-left: 1px solid var(--rn-line-2); }
+[dir=rtl] .earn-split > div:last-child { border-left: 0; }
+[dir=rtl] .site-header .right { margin-left: 0; margin-right: auto; }
+[dir=rtl] .steps-row .step::before { left: auto; right: 0; }
+[dir=rtl] .steps-row .step::after { left: -1.2rem; right: 44px; }
+[dir=rtl] .site-footer .legal a { margin-left: 0; margin-right: 1rem; }
+[dir=rtl] .rate-grid > div { border-right: 0; border-left: 1px solid var(--rn-line-2); }
+[dir=rtl] .rate-grid > div:last-child { border-left: 0; }
+[dir=rtl] .doc-toc a { padding: .3rem .75rem .3rem 0; border-left: 0; border-right: 2px solid var(--rn-line); }
+[dir=rtl] .chat .msg.mine { align-self: flex-start; }
+[dir=rtl] .bi-arrow-left::before, [dir=rtl] .bi-arrow-right::before, [dir=rtl] .bi-chevron-left::before, [dir=rtl] .bi-chevron-right::before { display: inline-block; transform: scaleX(-1); }
+[dir=rtl] .money, [dir=rtl] .kpi-value, [dir=rtl] .ic-price, [dir=rtl] .held-amount, [dir=rtl] time, [dir=rtl] .ltr { direction: ltr; unicode-bidi: isolate; }
+[dir=rtl] .lang-switch { direction: ltr; }
+@media (max-width: 991.98px) {
+  [dir=rtl] .rn-sidebar { transform: translateX(100%); }
+  [dir=rtl] body.sb-open .rn-sidebar { transform: none; }
+  [dir=rtl] .rn-main { margin-right: 0; }
+}

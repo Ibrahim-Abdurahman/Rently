@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+Rently/App_Data/
+appsettings.Production.json
+*.bak
+Tests/Rently.Uat/img/
+Tests/Rently.Uat/results-*.json
+
+# Database backups are ignored except the checked-in snapshot in Database/Backup
+!Database/Backup/*.bak
+.testbuild/

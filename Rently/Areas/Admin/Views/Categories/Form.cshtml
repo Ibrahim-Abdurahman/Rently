@@ -1,0 +1,85 @@
+@model Rently.Areas.Admin.Controllers.CategoryPageModel
+@{
+    var f = Model.Form;
+    var isNew = f.CategoryId == 0;
+    ViewData["Title"] = isNew ? "New category" : f.Name;
+    var head = Rently.Areas.Admin.AdminOps.Head(isNew ? "New category" : f.Name, isNew ? null : $"{Model.ListingCount} listing(s)", "Categories", "/admin/categories");
+    string? Err(string k) => ViewData.ModelState.TryGetValue(k, out var s) && s.Errors.Count > 0 ? s.Errors[0].ErrorMessage : null;
+    string Inv(string k) => Err(k) is null ? "" : " is-invalid";
+}
+<partial name="_PageHead" model="head" />
+<form method="post" action="/admin/categories/save" enctype="multipart/form-data" class="panel mb-3" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="CategoryId" value="@f.CategoryId">
+    <div class="panel-head"><h2>Details</h2></div>
+    <div class="panel-body"><div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="Name">Name <span class="req">*</span></label><input class="form-control@(Inv("Name"))" id="Name" name="Name" value="@f.Name" maxlength="80" required><div class="invalid-feedback">@Err("Name")</div></div>
+        <div class="col-md-6"><label class="form-label" for="Slug">URL slug <span class="req">*</span></label><div class="input-group"><span class="input-group-text">/c/</span><input class="form-control@(Inv("Slug"))" id="Slug" name="Slug" value="@f.Slug" maxlength="60" pattern="[a-z0-9-]+" required><div class="invalid-feedback">@Err("Slug")</div></div></div>
+        <div class="col-12"><label class="form-label" for="Description">Description</label><textarea class="form-control" id="Description" name="Description" rows="2" maxlength="400">@f.Description</textarea></div>
+        <div class="col-md-6"><label class="form-label" for="NameAr">Name (Arabic)</label><input class="form-control" id="NameAr" name="NameAr" value="@f.NameAr" maxlength="80" dir="rtl" lang="ar"><div class="form-text">Shown on the Arabic site. Leave empty to show the English name.</div></div>
+        <div class="col-md-6"><label class="form-label" for="DescriptionAr">Description (Arabic)</label><textarea class="form-control" id="DescriptionAr" name="DescriptionAr" rows="2" maxlength="400" dir="rtl" lang="ar">@f.DescriptionAr</textarea></div>
+        <div class="col-md-4"><label class="form-label" for="Icon">Icon (Bootstrap Icons name)</label><div class="input-group"><span class="input-group-text"><i class="bi bi-@f.Icon"></i></span><input class="form-control@(Inv("Icon"))" id="Icon" name="Icon" value="@f.Icon" maxlength="40"><div class="invalid-feedback">@Err("Icon")</div></div></div>
+        <div class="col-md-4"><label class="form-label" for="SortOrder">Sort order</label><input class="form-control@(Inv("SortOrder"))" type="number" min="0" max="9999" id="SortOrder" name="SortOrder" value="@f.SortOrder"></div>
+        <div class="col-md-4"><label class="form-label" for="Status">Status</label><select class="form-select" id="Status" name="Status"><option selected="@(f.Status == "Active")">Active</option><option selected="@(f.Status == "Hidden")">Hidden</option></select></div>
+        <div class="col-md-4"><label class="form-label" for="MinDeposit">Minimum deposit</label><div class="input-group"><span class="input-group-text">@Settings.Get(SettingKeys.Currency)</span><input class="form-control@(Inv("MinDeposit"))" type="number" step="0.01" min="0" id="MinDeposit" name="MinDeposit" value="@f.MinDeposit"></div><div class="form-text">Listings in this category need at least this deposit.</div></div>
+        <div class="col-md-4 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="IsFeatured" name="IsFeatured" value="true" checked="@f.IsFeatured"><label class="form-check-label" for="IsFeatured">Feature on the homepage</label></div></div>
+        <div class="col-md-4"><label class="form-label" for="image">Image</label><input class="form-control@(Inv("image"))" type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" data-preview="#catprev"><div class="invalid-feedback">@Err("image")</div><div class="thumbs" id="catprev"></div>
+            @if (Model.Existing is { } ex && (ex.Has("ImageFileId") || ex.Has("ImagePath"))) { <img class="mt-2 rounded" style="max-height:60px" src="@(ex.Has("ImageFileId") ? "/files/" + ex.Guid("ImageFileId") : ex.Str("ImagePath"))" alt="Current image"> }</div>
+        <div class="col-md-6"><label class="form-label" for="MetaTitle">Meta title</label><input class="form-control" id="MetaTitle" name="MetaTitle" value="@f.MetaTitle" maxlength="120"></div>
+        <div class="col-md-6"><label class="form-label" for="MetaDescription">Meta description</label><input class="form-control" id="MetaDescription" name="MetaDescription" value="@f.MetaDescription" maxlength="300"></div>
+    </div></div>
+    <div class="panel-foot d-flex justify-content-end gap-2"><a class="btn btn-light" href="/admin/categories">Cancel</a><button class="btn btn-primary" type="submit">Save category</button></div>
+</form>
+@if (!isNew)
+{
+    <section class="panel mb-3" id="subs"><div class="panel-head"><h2>Subcategories</h2></div>
+        <div class="table-wrap"><table class="table table-rn align-middle"><thead><tr><th>Name</th><th>Name (Arabic)</th><th>Slug</th><th>Order</th><th>Status</th><th class="text-end">Listings</th><th></th></tr></thead><tbody>
+        @foreach (var s in Model.Subcategories)
+        {
+            var fid = "sub" + s.Int("SubcategoryId");
+            <tr>
+                <td><input form="@fid" class="form-control form-control-sm" name="name" value="@s.Str("Name")" maxlength="80" aria-label="Name"></td>
+                <td><input form="@fid" class="form-control form-control-sm" name="nameAr" value="@s.Str("NameAr")" maxlength="80" dir="rtl" lang="ar" aria-label="Name (Arabic)"></td>
+                <td><input form="@fid" class="form-control form-control-sm" name="slug" value="@s.Str("Slug")" maxlength="60" aria-label="Slug"></td>
+                <td style="width:90px"><input form="@fid" class="form-control form-control-sm" type="number" name="sortOrder" value="@s.Int("SortOrder")" aria-label="Order"></td>
+                <td><select form="@fid" class="form-select form-select-sm" name="status" aria-label="Status"><option selected="@(s.Str("Status") == "Active")">Active</option><option selected="@(s.Str("Status") == "Hidden")">Hidden</option></select></td>
+                <td class="text-end">@s.Int("Listings")</td>
+                <td class="text-end text-nowrap">
+                    <form id="@fid" method="post" action="/admin/categories/@f.CategoryId/subcategories" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="subcategoryId" value="@s.Int("SubcategoryId")"><button class="btn btn-light btn-sm" type="submit">Save</button></form>
+                    <form method="post" action="/admin/categories/@f.CategoryId/subcategories/@s.Int("SubcategoryId")/delete" class="d-inline" data-confirm="Delete this subcategory?" data-danger>@Html.AntiForgeryToken()<button class="btn btn-light btn-sm text-danger" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+                </td>
+            </tr>
+        }
+        <tr>
+            <td><input form="subnew" class="form-control form-control-sm" name="name" maxlength="80" placeholder="New subcategory" aria-label="New subcategory name" required></td>
+            <td><input form="subnew" class="form-control form-control-sm" name="nameAr" maxlength="80" dir="rtl" lang="ar" placeholder="الاسم" aria-label="New subcategory Arabic name"></td>
+            <td><input form="subnew" class="form-control form-control-sm" name="slug" maxlength="60" placeholder="slug" aria-label="Slug" required></td>
+            <td><input form="subnew" class="form-control form-control-sm" type="number" name="sortOrder" value="@(Model.Subcategories.Count + 1)" aria-label="Order"></td>
+            <td><select form="subnew" class="form-select form-select-sm" name="status" aria-label="Status"><option>Active</option><option>Hidden</option></select></td>
+            <td></td>
+            <td class="text-end"><form id="subnew" method="post" action="/admin/categories/@f.CategoryId/subcategories">@Html.AntiForgeryToken()<input type="hidden" name="subcategoryId" value="0"><button class="btn btn-primary btn-sm" type="submit">Add</button></form></td>
+        </tr>
+        </tbody></table></div>
+    </section>
+    <section class="panel mb-3" id="fields"><div class="panel-head"><h2>Category fields</h2><span class="small text-muted">Extra details members fill in for listings in this category</span></div>
+        @if (Model.Fields.Count > 0)
+        {
+            <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Label</th><th>Type</th><th>Options</th><th>Required</th><th>Filterable</th><th></th></tr></thead><tbody>
+            @foreach (var fl in Model.Fields)
+            {
+                <tr><td>@fl.Str("Label")</td><td>@fl.Str("FieldType")</td><td class="small">@fl.Str("Options")</td><td>@(fl.Bool("IsRequired") ? "Yes" : "No")</td><td>@(fl.Bool("IsFilterable") ? "Yes" : "No")</td>
+                    <td class="text-end"><form method="post" action="/admin/categories/@f.CategoryId/fields/@fl.Int("FieldId")/delete" data-confirm="Remove this field?" data-danger>@Html.AntiForgeryToken()<button class="btn btn-light btn-sm text-danger" type="submit" aria-label="Remove"><i class="bi bi-trash"></i></button></form></td></tr>
+            }
+            </tbody></table></div>
+        }
+        <form method="post" action="/admin/categories/@f.CategoryId/fields" class="panel-body row g-2 align-items-end">@Html.AntiForgeryToken()
+            <div class="col-md-3"><label class="form-label small" for="fl">Label</label><input class="form-control form-control-sm" id="fl" name="label" maxlength="80" required></div>
+            <div class="col-md-2"><label class="form-label small" for="ft">Type</label><select class="form-select form-select-sm" id="ft" name="fieldType">@foreach (var t in Rently.Areas.Admin.Controllers.CategoriesController.FieldTypes) { <option>@t</option> }</select></div>
+            <div class="col-md-3"><label class="form-label small" for="fo">Options (for Select, comma-separated)</label><input class="form-control form-control-sm" id="fo" name="options" maxlength="600"></div>
+            <div class="col-md-1"><label class="form-label small" for="fs">Order</label><input class="form-control form-control-sm" type="number" id="fs" name="sortOrder" value="@(Model.Fields.Count + 1)"></div>
+            <div class="col-md-2 small"><div class="form-check"><input class="form-check-input" type="checkbox" id="fr" name="isRequired" value="true"><label class="form-check-label" for="fr">Required</label></div><div class="form-check"><input class="form-check-input" type="checkbox" id="ff" name="isFilterable" value="true"><label class="form-check-label" for="ff">Filterable</label></div></div>
+            <div class="col-md-1"><button class="btn btn-primary btn-sm w-100" type="submit">Add</button></div>
+        </form>
+    </section>
+    <form method="post" action="/admin/categories/@f.CategoryId/delete" data-confirm="Delete this category? Only possible when it has no listings." data-danger>@Html.AntiForgeryToken()<button class="btn btn-link text-danger" type="submit">Delete category</button></form>
+}

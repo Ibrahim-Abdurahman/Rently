@@ -1,0 +1,6 @@
+@{ Layout = "_ErrorLayout"; ViewData["Title"] = "Your session has expired"; }
+<div class="empty-icon mx-auto mb-3"><i class="bi bi-hourglass-split"></i></div>
+<p class="text-muted small mb-1">@T["Signed out or form expired"]</p>
+<h1 class="h3">@T["Your session has expired"]</h1>
+<p class="mt-2">@T["For your security you've been signed out, or the form was open too long. Sign in again and retry."]</p>
+<div class="d-flex gap-2 justify-content-center mt-4 flex-wrap"><a class="btn btn-primary" href="/account/login">@T["Log in"]</a><a class="btn btn-light" href="/admin/login">@T["Staff log in"]</a></div>

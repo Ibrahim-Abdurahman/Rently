@@ -1,0 +1,10 @@
+@using Rently.Areas.Admin
+@model Row
+@{ ViewData["Title"] = "Audit entry " + Model.Long("AuditId"); }
+<partial name="_PageHead" model='new PageHead("Audit entry #" + Model.Long("AuditId"), Model.Str("Action"), new[] { Fin.Home, new Crumb("Audit log", "/admin/audit"), new Crumb("#" + Model.Long("AuditId")) })' />
+<section class="panel" style="max-width:900px"><div class="panel-head"><h2>@Model.Str("Module")</h2>@UI.Status(Model.Str("Outcome") == "Success" ? "Successful" : "Failed")</div><div class="panel-body">
+    @UI.Dl(("When", Fmt.DateTime(Model.Date("CreatedUtc")) + " (" + Model.Date("CreatedUtc").ToString("yyyy-MM-dd HH:mm:ss") + " UTC)"), ("Who", Model.Str("ActorName")), ("Actor type", Model.Str("ActorType")),
+        ("Actor id", Model.StrOrNull("ActorId")), ("Action", Model.Str("Action")), ("Record", Model.StrOrNull("RecordRef")), ("Previous value", Model.StrOrNull("OldValue")), ("New value", Model.StrOrNull("NewValue")),
+        ("IP address", Model.StrOrNull("Ip")), ("Browser", Model.StrOrNull("UserAgent")))
+    <p class="audit-note mt-3 mb-0"><i class="bi bi-lock"></i>Audit entries are append-only; the database rejects edits and deletions.</p>
+</div></section>

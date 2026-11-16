@@ -1,0 +1,16 @@
+@model PagedResult
+@{
+    ViewData["Table"] = new TableOptions
+    {
+        RowHref = "/customer/bookings/{BookingId}",
+        SearchPlaceholder = "Search by booking reference or item…",
+        EmptyTitle = "No bookings here",
+        EmptyText = "When you book an item it will appear here.",
+        EmptyIcon = "bag",
+        Actions = r => r.Str("Status") == BookingStatus.PendingPayment
+            ? new HtmlString($"<a class=\"btn btn-primary btn-sm\" href=\"/checkout/{r.Int("BookingId")}\">{System.Net.WebUtility.HtmlEncode(T["Complete payment"])}</a>")
+            : new HtmlString($"<a class=\"btn btn-light btn-sm\" href=\"/customer/bookings/{r.Int("BookingId")}\">{System.Net.WebUtility.HtmlEncode(T["View"])}</a>"),
+    };
+}
+<partial name="_PageHead" model='new PageHead("My bookings", "Every booking you’ve made, with pickup and return details.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Bookings") }, new HtmlString("<a class=\"btn btn-primary\" href=\"/browse\"><i class=\"bi bi-search\"></i> " + System.Net.WebUtility.HtmlEncode(T["Browse rentals"]) + "</a>"))' />
+<partial name="_DataTable" model="Model" />

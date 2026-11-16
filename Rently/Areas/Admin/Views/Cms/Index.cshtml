@@ -1,0 +1,18 @@
+@using Rently.Areas.Admin
+@model Row
+@{ ViewData["Title"] = "Website content"; }
+<partial name="_PageHead" model='new PageHead("Website content", "Pages, homepage, banners, featured items, promotions, FAQ and footer.", new[] { Fin.Home, new Crumb("Website content") })' />
+<div class="row g-3">
+@foreach (var (title, text, icon, href, key) in new[] {
+    ("Pages", "Policies and information pages.", "file-earmark-text", "/admin/cms/pages", "Pages"),
+    ("Homepage sections", "Titles, order and visibility.", "layout-text-window", "/admin/cms/homepage", "Sections"),
+    ("Banners", "Hero and promo banners with images.", "image", "/admin/cms/banners", "Banners"),
+    ("Featured", "Featured categories and listings.", "stars", "/admin/cms/featured", "Featured"),
+    ("Promotions", "Promo codes used at checkout.", "ticket-perforated", "/admin/cms/promotions", "Promotions"),
+    ("FAQ", "Questions on the help centre and homepage.", "question-circle", "/admin/cms/faq", "Faq"),
+    ("Footer links", "Links in the website footer.", "list-ul", "/admin/cms/footer", "Footer") })
+{
+    <div class="col-sm-6 col-xl-4"><a class="panel d-flex gap-3 p-3 text-decoration-none text-reset h-100" href="@href">
+        <i class="bi bi-@icon fs-3 text-primary"></i><div><div class="fw-600">@title <span class="text-muted fw-normal">(@Model.Int(key))</span></div><div class="small text-muted">@text</div></div></a></div>
+}
+</div>

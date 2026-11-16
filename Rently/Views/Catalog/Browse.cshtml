@@ -1,0 +1,6 @@
+@model BrowseVm
+@{
+    var head = new PageHead(ViewData["Title"] as string ?? "Browse rentals", T.F("{0} items from members and Rently across the UAE.", Model.Total.ToString("N0")), new[] { new Crumb("Home", "/"), new Crumb("Browse rentals") });
+}
+<section class="page-hero"><div class="container"><partial name="_PageHead" model="head" /></div></section>
+<partial name="_Results" model="Model" />

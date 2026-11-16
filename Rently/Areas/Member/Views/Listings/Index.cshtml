@@ -1,0 +1,7 @@
+@model PagedResult
+@{
+    ViewData["Title"] = "My listings";
+    ViewData["Table"] = new TableOptions { RowHref = "/member/listings/{ListingId}", SearchPlaceholder = "Search by name, brand or reference…", EmptyTitle = "No listings here", EmptyText = "Add your first item to start earning.", EmptyIcon = "grid" };
+}
+<partial name="_PageHead" model="@(new PageHead("My listings", "Everything you rent out on Rently.", new[] { new Crumb("Dashboard", "/member"), new Crumb("My listings") }, new HtmlString("<a class=\"btn btn-primary\" href=\"/member/listings/new\"><i class=\"bi bi-plus-lg\"></i> " + T["Add new listing"] + "</a>")))" />
+<partial name="_DataTable" model="Model" />

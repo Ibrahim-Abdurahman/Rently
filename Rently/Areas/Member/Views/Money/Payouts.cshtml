@@ -1,0 +1,54 @@
+@using Rently.Areas.Member
+@model List<Row>
+@{
+    var b = (MemberBalances)ViewData["Balances"]!;
+    var acct = ViewData["Account"] as Row;
+    var open = (int)ViewData["Open"]!;
+    var min = Settings.GetDec(SettingKeys.PayoutMin, 100);
+    var max = Settings.GetDec(SettingKeys.PayoutMax, 20000);
+    var holdDays = Settings.GetInt(SettingKeys.PayoutHoldDaysAfterIbanChange, 7);
+    DateTime? holdUntil = acct is null ? null : acct.Date("ActiveFromUtc").AddDays(holdDays);
+    var held = holdUntil is { } hu && hu > DateTime.UtcNow;
+    var canRequest = acct is not null && !held && open == 0 && b.Available >= min && b.Available <= max;
+}
+<partial name="_PageHead" model="@(new PageHead("Payouts", "Withdraw your available earnings to your UAE bank account.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Payouts") }))" />
+<div class="row g-3">
+    <div class="col-lg-5">
+        <section class="panel" id="request"><div class="panel-head"><h2>@T["Request a payout"]</h2></div><div class="panel-body">
+            <div class="kpi mb-3"><div class="kpi-label"><i class="bi bi-wallet2"></i>@T["Available to withdraw"]</div><div class="kpi-value">@Fmt.Money(b.Available)</div><div class="kpi-sub">@T.F("Pending {0} · in payout {1}", Fmt.Money(b.Pending), Fmt.Money(b.Requested))</div></div>
+            @if (acct is null) { @UI.Notice("Add your bank account before requesting a payout.", "warning") <a class="btn btn-primary btn-sm mt-2" href="/member/bank">@T["Add bank account"]</a> }
+            else
+            {
+                <p class="small">@T["Paid to"] <strong>@acct.Str("BankName")</strong> · @MemberSupport.MaskIban(acct.Str("IbanLast4")) · @acct.Str("AccountHolder") <a href="/member/bank">@T["Change"]</a></p>
+                @if (held) { @UI.Notice(T.F("Your bank account changed recently. For your security, payouts are paused until {0}.", Fmt.Date(holdUntil)), "warning") }
+                else if (open > 0) { @UI.Notice("You already have a payout in progress. You can request another once it's completed.", "info") }
+                else if (b.Available < min) { @UI.Notice(T.F("The minimum payout is {0}.", Fmt.Money(min)), "info") }
+                else if (b.Available > max) { @UI.Notice(T.F("Payouts above {0} are arranged with Rently finance. Contact support.", Fmt.Money(max)), "info") }
+                <form method="post" action="/member/payouts/request" class="mt-3" data-confirm="@T.F("Request a payout of {0}?", Fmt.Money(b.Available))">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid().ToString("N")">
+                    <label class="form-label small" for="note">@T["Note for Rently finance (optional)"]</label>
+                    <input class="form-control form-control-sm mb-2" id="note" name="note" maxlength="300">
+                    <p class="small text-muted">@T.F("A payout includes your whole available balance ({0}). Limits: {1}–{2}.", Fmt.Money(b.Available), Fmt.Money(min), Fmt.Money(max))</p>
+                    <button class="btn btn-primary" type="submit" disabled="@(!canRequest)">@T["Request payout"]</button>
+                </form>
+            }
+        </div></section>
+    </div>
+    <div class="col-lg-7">
+        <section class="panel"><div class="panel-head"><h2>@T["Payout history"]</h2></div>
+            @if (Model.Count == 0) { @UI.Empty("bank", "No payouts yet", "Your payouts and bank references appear here.") }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>@T["Payout"]</th><th>@T["Requested"]</th><th class="text-end">@T["Amount"]</th><th>@T["Bank"]</th><th>@T["Status"]</th><th>@T["Reference"]</th></tr></thead><tbody>
+                @foreach (var p in Model)
+                {
+                    <tr><td class="fw-600">@p.Str("PayoutRef")<div class="small text-muted">@T.F("{0} earning(s)", p.Int("Earnings"))</div></td><td>@Fmt.Date(p.Date("RequestedUtc"))</td><td class="text-end">@Fmt.Money(p.Dec("Amount"))</td>
+                        <td>@p.Str("BankName") ••@p.Str("IbanLast4")</td><td>@UI.Status(p.Str("Status"))@if (p.Has("DecisionReason")) {<div class="small text-muted">@p.Str("DecisionReason")</div>}</td>
+                        <td>@(p.Has("BankReference") ? p.Str("BankReference") : "—")@if (p.Has("CompletedUtc")) {<div class="small text-muted">@Fmt.Date(p.Date("CompletedUtc"))</div>}</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+    </div>
+</div>

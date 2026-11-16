@@ -1,0 +1,110 @@
+﻿@{
+    var siteName = Settings.Get(SettingKeys.SiteName);
+    var title = ViewData["Title"] as string;
+    var fullTitle = string.IsNullOrEmpty(title) ? T.Msg(Settings.Get(SettingKeys.SeoHomeTitle)) : $"{T.Msg(title)} | {siteName} — {T.Msg(Settings.Get(SettingKeys.Tagline))}";
+    var description = ViewData["Description"] as string ?? T.Msg(Settings.Get(SettingKeys.SiteDescription));
+    var path = Context.Request.Path.Value ?? "/";
+    var nav = new[] { ("Browse rentals", "/browse"), ("Categories", "/categories"), ("How it works", "/p/how-it-works"), ("Become a member", "/become-a-member"), ("Help centre", "/help") };
+    var loggedIn = User.IsUser();
+    // Customer options live in the profile menu, so renters stay inside the website.
+    var acct = new List<(string Label, string Icon, string Href)> {
+        ("My account", "grid", "/customer"), ("My bookings", "bag-check", "/customer/bookings"), ("Favourites", "heart", "/customer/favourites"),
+        ("Messages", "chat-dots", "/customer/messages"), ("Notifications", "bell", "/customer/notifications"), ("Payments", "credit-card", "/customer/payments"),
+        ("Profile", "person", "/customer/profile"), ("Security", "shield-lock", "/customer/security") };
+    var loginHref = path.StartsWith("/account", StringComparison.OrdinalIgnoreCase) ? "/account/login" : "/account/login?returnUrl=" + Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
+}
+<!doctype html>
+<html lang="@T.Lang" dir="@T.Dir">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if (ViewData["NoIndex"] is true) { <meta name="robots" content="noindex"> }
+    <title>@fullTitle</title>
+    <meta name="description" content="@description">
+    <meta property="og:title" content="@fullTitle">
+    <meta property="og:description" content="@description">
+    <meta property="og:type" content="website">
+    @if (ViewData["Canonical"] is string canonical) { <link rel="canonical" href="@canonical"> }
+    <link rel="icon" type="image/png" href="/images/logo/favicon.png">
+    <link rel="stylesheet" href="/vendor/bootstrap/bootstrap@(T.Dir == "rtl" ? ".rtl" : "").min.css">
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/main.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/public.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    @await RenderSectionAsync("Head", required: false)
+    @if (T.Dir == "rtl") { <link rel="stylesheet" href="/css/rtl.css" asp-append-version="true"> }
+    <style>:root{--rn-brand-custom:@Settings.Get(SettingKeys.PrimaryColor);}</style>
+</head>
+<body class="site">
+<a class="skip-link" href="#main">@T["Skip to content"]</a>
+<header class="site-header">
+    <div class="container"><div class="bar">
+        <a class="brand" href="/"><img src="/images/logo/rently-logo-transparent.png" alt="@siteName — @T.Msg(Settings.Get(SettingKeys.Tagline))"></a>
+        <nav class="site-nav" aria-label="Main">
+            @foreach (var (label, href) in nav)
+            {
+                var active = path.StartsWith(href, StringComparison.OrdinalIgnoreCase);
+                <a href="@href" class="@(active ? "active" : "")" aria-current="@(active ? "page" : null)">@T[label]</a>
+            }
+        </nav>
+        <div class="right">
+            @if (loggedIn)
+            {
+                <partial name="_LangSwitch" />
+                <a class="btn btn-light btn-sm d-desk" href="/customer/favourites" aria-label="@T["Favourites"]"><i class="bi bi-heart"></i></a>
+                @if (User.IsMember()) { <a class="btn btn-light btn-sm d-desk" href="/member"><i class="bi bi-shop"></i> @T["Member portal"]</a> }
+                <div class="dropdown d-desk">
+                    <button class="btn btn-light btn-sm acct-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">@UI.Avatar(User.DisplayName(), null, "avatar avatar-xs")<span>@User.DisplayName().Split(' ')[0]</span><i class="bi bi-chevron-down small"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end acct-menu">
+                        <li class="acct-menu-head"><strong>@User.DisplayName()</strong><small>@(User.IsMember() ? T["Verified member"] : T["Customer account"])</small></li>
+                        @foreach (var (label, icon, href) in acct) { <li><a class="dropdown-item" href="@href"><i class="bi bi-@icon"></i>@T[label]</a></li> }
+                        <li><hr class="dropdown-divider"></li>
+                        @if (User.IsMember()) { <li><a class="dropdown-item" href="/member"><i class="bi bi-shop"></i>@T["Member portal"]</a></li> }
+                        else { <li><a class="dropdown-item" href="/customer/become-member"><i class="bi bi-stars"></i>@T["Become a member"]</a></li> }
+                        <li><form method="post" action="/account/logout">@Html.AntiForgeryToken()<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i>@T["Log out"]</button></form></li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <partial name="_LangSwitch" />
+                <a class="btn btn-light btn-sm d-desk" href="@loginHref">@T["Log in"]</a>
+                <a class="btn btn-primary btn-sm d-desk" href="/account/register">@T["Register"]</a>
+            }
+            <button class="btn btn-light btn-icon burger" data-bs-toggle="offcanvas" data-bs-target="#mnav" aria-controls="mnav" aria-label="@T["Open menu"]"><i class="bi bi-list"></i></button>
+        </div>
+    </div></div>
+    <div class="flag-strip" aria-hidden="true"></div>
+</header>
+<div class="offcanvas offcanvas-end mobile-nav" tabindex="-1" id="mnav" aria-labelledby="mnavLabel">
+    <div class="offcanvas-header"><h2 class="offcanvas-title h5" id="mnavLabel">@T["Menu"]</h2><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@T["Close"]"></button></div>
+    <div class="offcanvas-body">
+        @foreach (var (label, href) in nav) { <a href="@href">@T[label]</a> }
+        <a href="/contact">@T["Contact us"]</a>
+        <div class="mt-3"><partial name="_LangSwitch" /></div>
+        <div class="d-grid gap-2 mt-4">
+            @if (loggedIn)
+            {
+                <div class="mobile-acct">@foreach (var (label, icon, href) in acct) { <a href="@href"><i class="bi bi-@icon"></i> @T[label]</a> }
+                    @if (User.IsMember()) { <a href="/member"><i class="bi bi-shop"></i> @T["Member portal"]</a> } else { <a href="/customer/become-member"><i class="bi bi-stars"></i> @T["Become a member"]</a> }</div>
+                <form method="post" action="/account/logout">@Html.AntiForgeryToken()<button class="btn btn-light w-100" type="submit">@T["Log out"]</button></form>
+            }
+            else
+            {
+                <a class="btn btn-light" href="/account/login">@T["Log in"]</a>
+                <a class="btn btn-primary" href="/account/register">@T["Register"]</a>
+            }
+        </div>
+    </div>
+</div>
+<main id="main">
+    <partial name="_Flash" />
+    @RenderBody()
+</main>
+@await Component.InvokeAsync("SiteFooter")
+<script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+@if (ViewData["Charts"] is true) { <script src="/vendor/chartjs/chart.umd.min.js"></script> }
+<script src="/js/site.js" asp-append-version="true"></script>
+<partial name="_EmbedScript" />
+</body>
+</html>

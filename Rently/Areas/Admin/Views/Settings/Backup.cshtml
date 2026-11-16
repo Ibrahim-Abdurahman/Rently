@@ -1,0 +1,27 @@
+@using Rently.Areas.Admin
+@model List<Row>
+@{ ViewData["Title"] = "Backup"; var path = ViewData["BackupPath"] as string; }
+<partial name="_PageHead" model='new PageHead("Backup and maintenance", "On-demand copy-only SQL Server backups. Schedule regular backups in SQL Server Agent as well (see DEPLOYMENT-IIS.md).", new[] { Fin.Home, new Crumb("Settings", "/admin/settings/general"), new Crumb("Backup") })' />
+<div class="row g-3">
+    <div class="col-lg-3 col-xl-2"><div class="sticky-side"><partial name="_SettingsNav" model='"backup"' /></div></div>
+    <div class="col-lg-9 col-xl-10">
+        <section class="panel mb-3"><div class="panel-head"><h2>Run a backup</h2></div><div class="panel-body">
+            @if (string.IsNullOrWhiteSpace(path)) { @UI.Notice("No backup folder is configured. Set Rently:BackupPath in appsettings or an environment variable to a folder the SQL Server service account can write to.", "warning") }
+            else
+            {
+                <p>Backups are written by SQL Server to <code>@path</code> on the database server. The folder is fixed in server configuration and can't be changed from this page.</p>
+                @if (ViewData["CanRun"] is true) { <form method="post" action="/admin/settings/backup/run" data-confirm="Start a full database backup now? This can take a few minutes on large databases.">@Html.AntiForgeryToken()<button class="btn btn-primary" type="submit"><i class="bi bi-database-down"></i> Back up now</button></form> }
+            }
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Maintenance mode</h2></div><div class="panel-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>Maintenance mode is <strong>@(Settings.GetBool(SettingKeys.MaintenanceMode) ? "on" : "off")</strong>. Visitors see a maintenance page; the admin area keeps working.</span>
+            <a class="btn btn-light" href="/admin/settings/general">Change in General settings</a>
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Backup history</h2></div>
+            @if (Model.Count == 0) { <div class="panel-body">@UI.Empty("database", "No backups yet", "Backups run from this page are listed here.")</div> }
+            else { <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Started</th><th>File</th><th>Type</th><th>Status</th><th>By</th><th>Details</th></tr></thead><tbody>
+            @foreach (var b in Model) { <tr><td>@Fmt.DateTime(b.Date("StartedUtc"))</td><td>@b.Str("BackupName")</td><td>@b.Str("BackupType")</td><td>@UI.Status(b.Str("Status") == "Completed" ? "Completed" : b.Str("Status") == "Failed" ? "Failed" : "Processing")</td><td>@b.Str("StaffName")</td><td class="small">@b.Str("Details")</td></tr> }
+            </tbody></table></div> }
+        </section>
+    </div>
+</div>

@@ -1,0 +1,28 @@
+@model PagedResult
+@{
+    ViewData["Title"] = "Earnings";
+    var b = (MemberBalances)ViewData["Balances"]!;
+    var months = (List<Row>)ViewData["Months"]!;
+    ViewData["Table"] = new TableOptions { SearchPlaceholder = "Search booking or item…", EmptyTitle = "No earnings yet", EmptyText = "Earnings appear once a booking for your item is paid.", EmptyIcon = "graph-up-arrow" };
+}
+<partial name="_PageHead" model="@(new PageHead("Earnings", T.F("Rental value minus Rently's commission. Earnings become available {0} hours after a successful return.", Settings.GetInt(SettingKeys.EarningAvailableAfterHours, 48)), new[] { new Crumb("Dashboard", "/member"), new Crumb("Earnings") }))" />
+<div class="kpi-strip">
+    @UI.Kpi("Pending", Fmt.Money(b.Pending), "Rentals not yet completed", "/member/earnings?status=pending", "hourglass-split")
+    @UI.Kpi("On hold", Fmt.Money(b.OnHold), "Open claims", null, "pause-circle")
+    @UI.Kpi("Available", Fmt.Money(b.Available), "Ready to withdraw", "/member/payouts", "wallet2")
+    @UI.Kpi("In payout", Fmt.Money(b.Requested), null, "/member/payouts", "bank")
+    @UI.Kpi("Paid out", Fmt.Money(b.Paid), null, "/member/earnings?status=paid", "check2-all")
+    @UI.Kpi("Lifetime commission", Fmt.Money(b.LifetimeCommission), T.F("Net lifetime {0}", Fmt.Money(b.LifetimeNet)), null, "percent")
+</div>
+<section class="panel my-3"><div class="panel-body d-flex flex-wrap gap-2 align-items-end">
+    <form method="get" action="/member/earnings/statement" class="d-flex gap-2 align-items-end flex-wrap">
+        <div><label class="form-label small" for="month">@T["Monthly statement (PDF)"]</label>
+            <select class="form-select form-select-sm" id="month" name="month">
+                @if (months.Count == 0) { <option value="@DateTime.UtcNow.ToString("yyyy-MM")">@DateTime.UtcNow.ToString("MMMM yyyy", T.Lang == "ar" ? Loc.Arabic : System.Globalization.CultureInfo.InvariantCulture)</option> }
+                @foreach (var m in months) { var d = DateTime.ParseExact(m.Str("Month"), "yyyy-MM", System.Globalization.CultureInfo.InvariantCulture); <option value="@m.Str("Month")">@d.ToString("MMMM yyyy", T.Lang == "ar" ? Loc.Arabic : System.Globalization.CultureInfo.InvariantCulture)</option> }
+            </select></div>
+        <button class="btn btn-light btn-sm" type="submit"><i class="bi bi-file-earmark-pdf"></i> @T["Download statement"]</button>
+    </form>
+    <a class="btn btn-primary btn-sm ms-auto" href="/member/payouts"><i class="bi bi-bank"></i> @T["Request payout"]</a>
+</div></section>
+<partial name="_DataTable" model="Model" />

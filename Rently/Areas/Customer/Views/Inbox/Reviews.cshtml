@@ -1,0 +1,47 @@
+@{
+    var written = (List<Row>)ViewData["Written"]!;
+    var about = (List<Row>)ViewData["About"]!;
+    var toReview = (List<Row>)ViewData["ToReview"]!;
+}
+<partial name="_PageHead" model='new PageHead("Reviews", "Reviews you’ve written and what owners said about you.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Reviews") })' />
+@if (toReview.Count > 0)
+{
+    <section class="panel mb-3">
+        <div class="panel-head"><h2>@T["Waiting for your review"]</h2></div>
+        <div class="panel-body">
+            @foreach (var b in toReview)
+            {
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2"><span>@b.Str("ListingName") <span class="small text-muted">· @b.Str("BookingRef")</span></span><a class="btn btn-primary btn-sm" href="/customer/bookings/@b.Int("BookingId")#review">@T["Write review"]</a></div>
+            }
+        </div>
+    </section>
+}
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T["Reviews you've written"]</h2></div>
+    <div class="panel-body">
+        @if (written.Count == 0) { <p class="text-muted mb-0">@T["You haven't written any reviews yet."]</p> }
+        @foreach (var r in written)
+        {
+            <div class="border-bottom py-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2"><div>@UI.Stars(r.Int("ItemRating")) <span class="fw-600 ms-1">@r.Str("Headline")</span></div>@UI.Status(r.Str("Status"))</div>
+                <div class="small text-muted"><a href="/customer/bookings/@r.Int("BookingId")">@r.Str("ListingName") · @r.Str("BookingRef")</a> · @Fmt.Date(r.Date("CreatedUtc"))</div>
+                <p class="mb-1 mt-1">@r.Str("Body")</p>
+                @if (r.Has("Response")) { <div class="small bg-light p-2 rounded"><strong>@T["Owner's response:"]</strong> @r.Str("Response")</div> }
+            </div>
+        }
+    </div>
+</section>
+<section class="panel">
+    <div class="panel-head"><h2>@T["Reviews about you"]</h2></div>
+    <div class="panel-body">
+        @if (about.Count == 0) { <p class="text-muted mb-0">@T["Owners haven't reviewed you yet."]</p> }
+        @foreach (var r in about)
+        {
+            <div class="border-bottom py-3">
+                <div>@UI.Stars(r.Int("ItemRating")) <span class="fw-600 ms-1">@r.Str("Headline")</span></div>
+                <div class="small text-muted">@r.Str("AuthorName") · @r.Str("ListingName") · @Fmt.Date(r.Date("CreatedUtc"))</div>
+                <p class="mb-0 mt-1">@r.Str("Body")</p>
+            </div>
+        }
+    </div>
+</section>

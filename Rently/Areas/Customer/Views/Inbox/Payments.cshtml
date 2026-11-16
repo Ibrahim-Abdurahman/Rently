@@ -1,0 +1,14 @@
+@model PagedResult
+@{
+    ViewData["Table"] = new TableOptions
+    {
+        SearchPlaceholder = "Search by payment, booking or item…",
+        EmptyTitle = "No payments yet",
+        EmptyText = "Payments for your bookings will appear here.",
+        EmptyIcon = "credit-card",
+        Actions = r => new HtmlString((r.Str("Provider") == "Sandbox" ? "<span class=\"status status-warning me-1\">" + System.Net.WebUtility.HtmlEncode(T["Sandbox"]) + "</span>" : "")
+            + (r.Str("Status") is "Successful" or "Refunded" or "Partially refunded" ? $"<a class=\"btn btn-light btn-sm\" href=\"/customer/bookings/{r.Int("BookingId")}/receipt\"><i class=\"bi bi-file-earmark-pdf\"></i> {System.Net.WebUtility.HtmlEncode(T["Receipt"])}</a>" : "")),
+    };
+}
+<partial name="_PageHead" model='new PageHead("Payments", "Card payments for bookings and extensions. Deposits are shown separately and returned after each rental.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Payments") })' />
+<partial name="_DataTable" model="Model" />

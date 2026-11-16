@@ -1,0 +1,44 @@
+﻿@{
+    var area = ViewData["Area"] as string ?? "customer";
+    var siteName = Settings.Get(SettingKeys.SiteName);
+    var home = area == "admin" ? "/admin" : area == "member" ? "/member" : "/customer";
+    var css = area == "admin" ? "admin" : area == "member" ? "member" : null;
+}
+<!doctype html>
+@{ var rtl = area != "admin" && T.Dir == "rtl"; }
+<html lang="@(area == "admin" ? "en" : T.Lang)" dir="@(rtl ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@(area == "admin" ? ViewData["Title"] : T.Msg(ViewData["Title"] as string)) | @siteName</title>
+    <link rel="icon" type="image/png" href="/images/logo/favicon.png">
+    <link rel="stylesheet" href="/vendor/bootstrap/bootstrap@(rtl ? ".rtl" : "").min.css">
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/main.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/customer.css" asp-append-version="true">
+    @if (css is not null) { <link rel="stylesheet" href="/css/@(css).css" asp-append-version="true"> }
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    @if (rtl) { <link rel="stylesheet" href="/css/rtl.css" asp-append-version="true"> }
+</head>
+<body class="rn-app@(area == "admin" ? " is-admin" : "")">
+<a class="skip-link" href="#main">@T["Skip to content"]</a>
+<aside class="rn-sidebar" aria-label="@(area) navigation">
+    <div class="sb-brand"><a href="@home"><img src="/images/logo/rently-logo-transparent.png" alt="@siteName"></a></div>
+    @await Component.InvokeAsync("PortalShell", new { area, part = "sidebar" })
+</aside>
+<div class="sb-backdrop" data-sb-toggle></div>
+<div class="rn-main">
+    @await Component.InvokeAsync("PortalShell", new { area, part = "topbar" })
+    <main class="rn-content" id="main">
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+    <footer class="rn-footer"><span>© @DateTime.UtcNow.Year @Settings.Get(SettingKeys.LegalName). @T.F("Amounts in {0}.", Settings.Get(SettingKeys.Currency)) @T.F("Times shown in {0}.", T.Msg(Settings.Zone.StandardName))</span><span><a href="/p/terms">@T["Terms"]</a> &nbsp; <a href="/p/privacy">@T["Privacy"]</a> &nbsp; <a href="/help">@T["Help centre"]</a></span></footer>
+</div>
+<script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+@if (ViewData["Charts"] is true) { <script src="/vendor/chartjs/chart.umd.min.js"></script> }
+<script src="/js/site.js" asp-append-version="true"></script>
+<partial name="_EmbedScript" />
+</body>
+</html>

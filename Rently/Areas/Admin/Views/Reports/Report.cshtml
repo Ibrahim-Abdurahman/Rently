@@ -1,0 +1,57 @@
+@using Rently.Areas.Admin
+@model ReportResult
+@{
+    var d = Model.Def; ViewData["Title"] = d.Title;
+    var from = (string)ViewData["From"]!; var to = (string)ViewData["To"]!;
+    string Q(string ex) => $"/admin/reports/{d.Slug}?from={from}&to={to}&export={ex}";
+    var labels = Model.Rows.Select(r => r.Str(d.LabelKey)).ToList();
+    var values = Model.Rows.Select(r => r.Dec(d.ValueKey)).ToList();
+    string Show(decimal v) => d.Money ? Fmt.Money(v) : v.ToString("N0");
+}
+<partial name="_PageHead" model='new PageHead(d.Title, d.Group.Replace("reports", "report") + " · " + Fmt.Date(Model.FromUtc) + " – " + Fmt.Date(Model.ToUtc.AddDays(-1)), new[] { Fin.Home, new Crumb("Reports", "/admin/reports"), new Crumb(d.Title) })' />
+<section class="panel p-3 mb-3 no-print">
+    <form method="get" action="/admin/reports/@d.Slug" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small" for="from">From</label><input class="form-control form-control-sm" type="date" id="from" name="from" value="@from"></div>
+        <div><label class="form-label small" for="to">To</label><input class="form-control form-control-sm" type="date" id="to" name="to" value="@to"></div>
+        <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+            @if (ViewData["CanExport"] is true)
+            {
+                <a class="btn btn-light btn-sm" href="@Q("csv")"><i class="bi bi-filetype-csv"></i> CSV</a>
+                <a class="btn btn-light btn-sm" href="@Q("xlsx")"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                <a class="btn btn-light btn-sm" href="@Q("pdf")"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            }
+            <button class="btn btn-light btn-sm" type="button" data-print><i class="bi bi-printer"></i> Print</button>
+        </div>
+    </form>
+</section>
+@if (d.Note is not null) { @UI.Notice(d.Note, "info") <div class="mb-3"></div> }
+<div class="kpi-strip mb-3">
+    @UI.Kpi(d.Chart == "doughnut" ? "Total" : "Total", Show(Model.Total), icon: "sigma")
+    @UI.Kpi("Average per row", Show(Model.Average), icon: "calculator")
+    @UI.Kpi("Rows", Model.Rows.Count.ToString(), icon: "list-ol")
+</div>
+@if (Model.Rows.Count == 0)
+{
+    <section class="panel">@UI.Empty("bar-chart", "No data for this period", "Try a wider date range.")</section>
+}
+else
+{
+    <section class="panel mb-3"><div class="panel-body">@UI.Chart(d.Chart, labels, new[] { (d.Columns.First(c => c.Key == d.ValueKey).Header, (IEnumerable<decimal>)values) }, d.Money, 300, d.Title)</div></section>
+    <section class="panel"><div class="table-wrap"><table class="table table-rn">
+        <thead><tr>@foreach (var c in d.Columns) { <th class="@(c.Kind is ColKind.Money or ColKind.Number ? "text-end" : "")">@c.Header</th> }@if (d.Chart != "line") {<th class="text-end">Share</th>}</tr></thead>
+        <tbody>
+        @foreach (var r in Model.Rows)
+        {
+            <tr>@foreach (var c in d.Columns)
+                {
+                    if (c.Kind == ColKind.Money) { <td class="text-end">@Fmt.Money(r.Dec(c.Key))</td> }
+                    else if (c.Kind == ColKind.Number) { <td class="text-end">@r.Dec(c.Key).ToString("#,##0.##")</td> }
+                    else { <td>@r.Str(c.Key)</td> }
+                }
+                @if (d.Chart != "line") { <td class="text-end">@(Model.Total == 0 ? "—" : (r.Dec(d.ValueKey) / Model.Total * 100).ToString("0.0") + "%")</td> }
+            </tr>
+        }
+        </tbody>
+    </table></div></section>
+}

@@ -1,0 +1,109 @@
+@model DashboardVm
+@{
+    var first = Model.User.Str("FullName").Split(' ')[0];
+    var hour = Fmt.Local(DateTime.UtcNow).Hour;
+    var greet = T[hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"];
+    var next = Model.NextBooking;
+    var checks = new List<(string Label, bool Done, string Href, string Hint)>
+    {
+        (T["Email address verified"], Model.User.Bool("EmailVerified"), "/customer/profile", T[Model.User.Bool("EmailVerified") ? "Verified" : "Check your inbox for the link"]),
+        (T["Identity document verified"], Model.HasVerifiedId, "/customer/verification", T[Model.HasVerifiedId ? "Verified" : Model.HasPendingDocument ? "Under review" : "Upload your Emirates ID or passport"]),
+        (T["Mobile number verified"], Model.User.Bool("MobileVerified"), "/customer/profile#mobile", T[Model.User.Bool("MobileVerified") ? "Verified" : "Verify with a code"]),
+    };
+}
+<div class="cust-hello mb-4">
+    <div><h1>@greet, @first</h1><p class="text-muted mb-0">@(Model.UpcomingPickups + Model.ActiveRentals == 0 ? T["You have no rentals in progress."] : T.F("You have {0} upcoming pickup(s) and {1} active rental(s).", Model.UpcomingPickups, Model.ActiveRentals))</p></div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" href="/browse"><i class="bi bi-search"></i> @T["Browse rentals"]</a>
+        <a class="btn btn-light" href="/customer/bookings">@T["My bookings"]</a>
+        @if (!User.IsMember()) { <a class="btn btn-light" href="/customer/become-member"><i class="bi bi-stars"></i> @T["Become a member"]</a> }
+    </div>
+</div>
+<div class="kpi-strip mb-4">
+    @UI.Kpi("Upcoming pickups", Model.UpcomingPickups.ToString(), null, "/customer/bookings?status=upcoming", "box-arrow-in-down")
+    @UI.Kpi("Active rentals", Model.ActiveRentals.ToString(), null, "/customer/bookings?status=active", "box-arrow-up")
+    @UI.Kpi("Deposits held", Fmt.Money(Model.DepositsHeld), "Returned after each rental", "/customer/refunds", "shield-lock")
+    @UI.Kpi("Unread messages", Model.UnreadMessages.ToString(), null, "/customer/messages", "chat-dots")
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T[next is null ? "Your next rental" : next.Str("Status") is "Overdue" or "Return Due" ? "Return due" : BookingStatus.IsInProgress(next.Str("Status")) ? "Rental in progress" : "Next pickup"]</h2></div>
+            <div class="panel-body">
+                @if (next is null)
+                {
+                    @UI.Empty("bag", "No upcoming rentals", "Find cameras, tools, camping kits and more near you.", "/browse", "Browse rentals")
+                }
+                else
+                {
+                    <div class="d-flex gap-3 align-items-center flex-wrap">
+                        <img src="@UI.ListingImage(next, "Img", "ImgPath")" alt="" style="width:96px;height:72px;object-fit:cover;border-radius:10px">
+                        <div class="flex-grow-1">
+                            <div class="fw-600">@next.Str("Item")</div>
+                            <div class="small text-muted">@next.Str("BookingRef") · @next.Str("PickupPublicArea")</div>
+                            <div class="small mt-1"><i class="bi bi-calendar-event"></i> @Fmt.DateTime(next.Date("StartUtc")) → @Fmt.DateTime(next.Date("EndUtc"))</div>
+                        </div>
+                        <div class="text-end">@UI.Status(next.Str("Status"))<div class="mt-2"><a class="btn btn-primary btn-sm" href="/customer/bookings/@next.Int("BookingId")">@T["View booking"]</a></div></div>
+                    </div>
+                }
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@T["Recent notifications"]</h2><div><a class="btn btn-light btn-sm" href="/customer/notifications">@T["View all"]</a></div></div>
+            <div class="panel-body">
+                @if (Model.Notifications.Count == 0) { <p class="text-muted mb-0">@T["No notifications yet."]</p> }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var n in Model.Notifications)
+                        {
+                            <li class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                                <div><div class="@(n.Bool("IsRead") ? "" : "fw-600")">@n.Str("Title")</div><div class="small text-muted">@n.Str("Body")</div></div>
+                                <span class="small text-muted text-nowrap">@Fmt.Ago(n.Date("CreatedUtc"))</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Ready to rent"]</h2></div>
+            <div class="panel-body">
+                <ul class="list-unstyled mb-0">
+                    @foreach (var c in checks)
+                    {
+                        <li class="d-flex gap-2 py-2 border-bottom">
+                            <i class="bi @(c.Done ? "bi-check-circle-fill text-success" : "bi-circle text-muted")"></i>
+                            <div class="flex-grow-1"><div class="fw-600 small">@c.Label</div><div class="small text-muted">@c.Hint</div></div>
+                            @if (!c.Done) { <a class="small" href="@c.Href">@T["Fix"]</a> }
+                        </li>
+                    }
+                </ul>
+                @if (!Model.User.Bool("EmailVerified"))
+                {
+                    <form method="post" action="/account/resend-verification" class="mt-3">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm w-100" type="submit"><i class="bi bi-envelope"></i> @T["Resend verification email"]</button></form>
+                }
+            </div>
+        </section>
+        @if (!User.IsMember())
+        {
+            <section class="panel">
+                <div class="panel-body">
+                    <h2 class="h6"><i class="bi bi-stars"></i> @T["Earn from what you own"]</h2>
+                    @if (Model.Application is not null)
+                    {
+                        <p class="small mb-2">@T["Your member application:"] @UI.Status(Model.Application.Str("Status"))</p>
+                        <a class="btn btn-outline-primary btn-sm" href="/customer/become-member">@T["View application"]</a>
+                    }
+                    else
+                    {
+                        <p class="small text-muted">@T["List your cameras, tools and gear and get paid to your UAE bank account."]</p>
+                        <a class="btn btn-outline-primary btn-sm" href="/customer/become-member">@T["Become a member"]</a>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

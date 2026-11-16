@@ -1,0 +1,13 @@
+@model Row
+<section class="section"><div class="container" style="max-width:640px">
+    <div class="sandbox-banner mb-3"><i class="bi bi-cone-striped"></i> @T["Sandbox – no real money. This page simulates a card payment for testing. It only works while the payment mode is set to Sandbox."]</div>
+    <div class="panel p-4">
+        <h1 class="h4">@T["Simulated payment"]</h1>
+        @UI.Dl(("Booking", Model.Str("BookingRef")), ("Item", Model.Str("ListingName")), ("Purpose", T[Model.Str("Purpose")]), ("Rental charges", Fmt.Money(Model.Dec("RentPortion"), Model.Str("Currency"))), ("Security deposit", Fmt.Money(Model.Dec("DepositPortion"), Model.Str("Currency"))), ("Amount", Fmt.Money(Model.Dec("Amount"), Model.Str("Currency"))), ("Payment reference", Model.Str("PaymentRef")))
+        <div class="d-flex gap-2 mt-4 flex-wrap">
+            <form method="post" action="/checkout/sandbox/@Model.Str("PaymentRef")">@Html.AntiForgeryToken()<input type="hidden" name="outcome" value="success"><button class="btn btn-primary" type="submit"><i class="bi bi-check-circle"></i> @T["Simulate successful payment"]</button></form>
+            <form method="post" action="/checkout/sandbox/@Model.Str("PaymentRef")">@Html.AntiForgeryToken()<input type="hidden" name="outcome" value="fail"><button class="btn btn-light" type="submit"><i class="bi bi-x-circle"></i> @T["Simulate declined payment"]</button></form>
+        </div>
+        <p class="small text-muted mt-3 mb-0">@T["Simulated payments are recorded as Provider \"Sandbox\", Mode \"Test\" and are labelled on receipts and in the admin panel."]</p>
+    </div>
+</div></section>

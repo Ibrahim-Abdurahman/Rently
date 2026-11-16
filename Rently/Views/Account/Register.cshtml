@@ -1,0 +1,45 @@
+@model RegisterInput
+@{
+    ViewData["Wide"] = true;
+    var emirates = ViewData["Emirates"] as string[] ?? Array.Empty<string>();
+    var ret = ViewData["ReturnUrl"] as string;
+    var applying = ret == "/customer/become-member";
+    var minLen = Settings.GetInt(SettingKeys.PwMinLength, 10);
+    var rules = new List<string> { T.F("at least {0} characters", minLen) };
+    if (Settings.GetBool(SettingKeys.PwUpperLower, true)) rules.Add(T["upper and lower case"]);
+    if (Settings.GetBool(SettingKeys.PwNumber, true)) rules.Add(T["a number"]);
+    if (Settings.GetBool(SettingKeys.PwSymbol)) rules.Add(T["a symbol"]);
+    string? Err(string key) => ViewContext.ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? T.Msg(e.Errors[0].ErrorMessage) : null;
+}
+<h1>@T["Create your account"]</h1>
+<p class="text-muted">@T.F("Rent from verified members and from {0}. It's free to join.", Settings.Get(SettingKeys.SiteName))</p>
+@if (applying) { <div class="notice info mb-3"><i class="bi bi-stars"></i><div>@T["Step 1 of 2: create your account. Next you'll fill in your member application."]</div></div> }
+@if (!Settings.GetBool(SettingKeys.RegEnabled, true))
+{
+    @UI.Notice("Registration is closed at the moment. Please check back soon.", "warning")
+}
+else
+{
+<form method="post" action="/account/register" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@ret">
+    <div class="row g-3">
+        <div class="col-12"><label class="form-label" for="fn">@T["Full name"] <span class="req">*</span></label><input class="form-control@(Err("FullName") is null ? "" : " is-invalid")" id="fn" name="FullName" value="@Model.FullName" maxlength="120" required autocomplete="name"><div class="invalid-feedback">@Err("FullName")</div></div>
+        <div class="col-md-6"><label class="form-label" for="em">@T["Email"] <span class="req">*</span></label><input class="form-control@(Err("Email") is null ? "" : " is-invalid")" type="email" id="em" name="Email" value="@Model.Email" maxlength="256" required autocomplete="email"><div class="invalid-feedback">@Err("Email")</div></div>
+        <div class="col-md-6"><label class="form-label" for="mo">@T["Mobile number"] <span class="req">*</span></label><input class="form-control@(Err("Mobile") is null ? "" : " is-invalid")" type="tel" id="mo" name="Mobile" value="@Model.Mobile" maxlength="20" placeholder="+971 50 123 4567" required autocomplete="tel"><div class="invalid-feedback">@Err("Mobile")</div></div>
+        <div class="col-md-6"><label class="form-label" for="co">@T["Country"] <span class="req">*</span></label><input class="form-control" id="co" name="Country" value="@Model.Country" maxlength="60" required autocomplete="country-name"></div>
+        <div class="col-md-6"><label class="form-label" for="emi">@T["Emirate"]</label><select class="form-select" id="emi" name="Emirate"><option value="">@T["Choose…"]</option>@foreach (var e in emirates) { <option value="@e" selected="@(Model.Emirate == e)">@T[e]</option> }</select></div>
+        <div class="col-md-6"><label class="form-label" for="pw">@T["Password"] <span class="req">*</span></label>
+            <div class="input-group"><input class="form-control@(Err("Password") is null ? "" : " is-invalid")" type="password" id="pw" name="Password" required maxlength="128" autocomplete="new-password" aria-describedby="pwhelp"><button class="btn btn-light border" type="button" data-toggle-password="pw" aria-label="@T["Show password"]" aria-pressed="false"><i class="bi bi-eye"></i></button><div class="invalid-feedback">@Err("Password")</div></div>
+            <div class="form-text" id="pwhelp">@T.F("Use {0}.", string.Join(T["list separator"] == "list separator" ? ", " : T["list separator"], rules))</div></div>
+        <div class="col-md-6"><label class="form-label" for="pw2">@T["Confirm password"] <span class="req">*</span></label><input class="form-control@(Err("ConfirmPassword") is null ? "" : " is-invalid")" type="password" id="pw2" name="ConfirmPassword" required maxlength="128" autocomplete="new-password"><div class="invalid-feedback">@Err("ConfirmPassword")</div></div>
+        <div class="col-12">
+            <div class="form-check"><input class="form-check-input@(Err("AcceptTerms") is null ? "" : " is-invalid")" type="checkbox" id="tc" name="AcceptTerms" value="true" checked="@Model.AcceptTerms" required><label class="form-check-label" for="tc">@T["I agree to the"] <a href="/p/terms" target="_blank" rel="noopener">@T["terms"]</a> @T["and"] <a href="/p/privacy" target="_blank" rel="noopener">@T["privacy policy"]</a>.</label></div>
+            <div class="form-check"><input class="form-check-input@(Err("Confirm18") is null ? "" : " is-invalid")" type="checkbox" id="c18" name="Confirm18" value="true" checked="@Model.Confirm18" required><label class="form-check-label" for="c18">@T["I'm 18 or older."]</label></div>
+        </div>
+    </div>
+    <button class="btn btn-primary btn-lg w-100 mt-4" type="submit">@T["Create account"]</button>
+    <p class="small text-muted mt-3 mb-0">@(Settings.GetBool(SettingKeys.RequireIdForBooking, true) ? T["Before your first booking you'll confirm your email and upload your Emirates ID or passport for verification."] : T["Before your first booking you'll confirm your email."])</p>
+</form>
+}
+<p class="text-center mt-4 small">@T["Already have an account?"] <a href="@(ret is null ? "/account/login" : "/account/login?returnUrl=" + Uri.EscapeDataString(ret))">@T["Log in"]</a></p>

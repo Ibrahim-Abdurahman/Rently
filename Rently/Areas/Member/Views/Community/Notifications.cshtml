@@ -1,0 +1,32 @@
+@using Rently.Areas.Member
+@model List<Row>
+@{
+    var total = (int)ViewData["Total"]!;
+    var pg = (int)ViewData["Page"]!;
+    var pages = Math.Max(1, (int)Math.Ceiling(total / 30.0));
+}
+<partial name="_PageHead" model="@(new PageHead("Notifications", $"{total} notification(s)", new[] { new Crumb("Dashboard", "/member"), new Crumb("Notifications") },
+    MemberSupport.PostButton(Html, "/member/notifications/read", "Mark all as read", "btn-light")))" />
+<section class="panel">
+    @if (Model.Count == 0) { @UI.Empty("bell", "No notifications", "Booking requests, payouts and reviews will appear here.") }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var n in Model)
+            {
+                <div class="list-group-item d-flex gap-3 align-items-start @(n.Bool("IsRead") ? "" : "bg-light")">
+                    <i class="bi bi-@(n.Bool("IsRead") ? "bell" : "bell-fill") mt-1"></i>
+                    <div class="flex-grow-1"><div class="@(n.Bool("IsRead") ? "" : "fw-600")">@T.Msg(n.Str("Title"))</div>@if (n.Has("Body")) {<div class="small">@T.Msg(n.Str("Body"))</div>}<div class="small text-muted">@Fmt.DateTime(n.Date("CreatedUtc"))</div></div>
+                    <form method="post" action="/member/notifications/read">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@n.Long("NotificationId")"><button class="btn btn-light btn-sm" type="submit">@T[n.Has("Link") ? "Open" : "Mark read"]</button></form>
+                </div>
+            }
+        </div>
+        @if (pages > 1)
+        {
+            <div class="table-foot"><span>@T.F("Page {0} of {1}", pg, pages)</span><nav aria-label="@T["Pagination"]"><ul class="pagination pagination-sm mb-0">
+                <li class="page-item@(pg <= 1 ? " disabled" : "")"><a class="page-link" href="/member/notifications?page=@(pg - 1)">‹</a></li>
+                <li class="page-item@(pg >= pages ? " disabled" : "")"><a class="page-link" href="/member/notifications?page=@(pg + 1)">›</a></li>
+            </ul></nav></div>
+        }
+    }
+</section>

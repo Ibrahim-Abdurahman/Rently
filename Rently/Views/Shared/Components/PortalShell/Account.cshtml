@@ -1,0 +1,35 @@
+@model ShellModel
+@{
+    // Account menu for the customer pages, shown beside the content inside the public website.
+    var path = Model.ActivePath;
+    string? active = null; var best = -1;
+    foreach (var g in Model.Nav) foreach (var i in g.Items)
+    {
+        var href = i.Href;
+        var isHome = !href.Contains('?') && href.Count(ch => ch == '/') == 1;
+        var matches = path == href || (!isHome && !href.Contains('?') && path.StartsWith(href + "/", StringComparison.OrdinalIgnoreCase)) || (!href.Contains('?') && path.Split('?')[0] == href);
+        if (matches && href.Length > best) { best = href.Length; active = href; }
+    }
+}
+<div class="acct-profile">
+    @UI.Avatar(User.DisplayName(), Model.PhotoId, "avatar avatar-md")
+    <div><strong>@User.DisplayName()</strong><small>@(User.IsMember() ? T["Verified member"] : T["Customer account"])</small></div>
+</div>
+<nav class="acct-nav" aria-label="@T["My account"]">
+    @foreach (var g in Model.Nav)
+    {
+        if (g.Title is not null) { <div class="acct-group">@T[g.Title]</div> }
+        foreach (var i in g.Items)
+        {
+            if (i.Href == "/browse") { continue; }
+            var isActive = i.Href == active;
+            var count = i.CountKey is not null && Model.Counts.TryGetValue(i.CountKey, out var c) && c > 0 ? c : 0;
+            <a class="acct-link@(isActive ? " active" : "")" href="@i.Href" aria-current="@(isActive ? "page" : null)"><i class="bi bi-@i.Icon"></i><span>@T[i.Label]</span>@if (count > 0) {<span class="acct-count">@count</span>}</a>
+        }
+    }
+</nav>
+<div class="acct-foot">
+    @if (User.IsMember()) { <a class="btn btn-outline-primary btn-sm w-100" href="/member"><i class="bi bi-shop"></i> @T["Member portal"]</a> }
+    else { <a class="btn btn-outline-primary btn-sm w-100" href="/customer/become-member"><i class="bi bi-stars"></i> @T["Become a member"]</a> }
+    <form method="post" action="/account/logout" class="mt-2">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm w-100" type="submit"><i class="bi bi-box-arrow-right"></i> @T["Log out"]</button></form>
+</div>

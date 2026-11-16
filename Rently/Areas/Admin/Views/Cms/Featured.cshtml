@@ -1,0 +1,38 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{ ViewData["Title"] = "Featured"; }
+<partial name="_PageHead" model='new PageHead("Featured on the homepage", "Categories and listings highlighted on the homepage.", new[] { Fin.Home, new Crumb("Website content", "/admin/cms"), new Crumb("Featured") })' />
+<div class="row g-3">
+    <div class="col-lg-6">
+        <section class="panel"><div class="panel-head"><h2>Featured categories</h2></div>
+            <div class="table-wrap"><table class="table table-rn align-middle"><tbody>
+            @foreach (var c in Model.L("cats")) { <tr><td class="fw-600">@c.Str("Name")</td><td>#@c.Int("SortOrder")</td><td class="small">@(c.Has("FeaturedUntil") ? "until " + Fmt.Date(c.Date("FeaturedUntil")) : "No end date")</td>
+                <td class="text-end"><form method="post" action="/admin/cms/featured/remove" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="Kind" value="category"><input type="hidden" name="Id" value="@c.Int("CategoryId")"><button class="btn btn-light btn-sm" type="submit">Remove</button></form></td></tr> }
+            @if (Model.L("cats").Count == 0) { <tr><td class="text-muted small">None.</td></tr> }
+            </tbody></table></div>
+            <div class="panel-foot"><form method="post" action="/admin/cms/featured/category" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <div class="col-sm-5"><label class="form-label small" for="CategoryId">Category</label><select class="form-select form-select-sm" id="CategoryId" name="CategoryId" required><option value="">Choose…</option>@foreach (var c in Model.L("allcats")) { <option value="@c.Int("CategoryId")">@c.Str("Name")</option> }</select></div>
+                <div class="col-sm-2"><label class="form-label small" for="cso">Order</label><input class="form-control form-control-sm" id="cso" type="number" name="SortOrder" min="0" max="99" value="10"></div>
+                <div class="col-sm-3"><label class="form-label small" for="cun">Until</label><input class="form-control form-control-sm" id="cun" type="date" name="FeaturedUntil"></div>
+                <div class="col-sm-2"><button class="btn btn-primary btn-sm w-100" type="submit">Add</button></div>
+            </form></div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel"><div class="panel-head"><h2>Featured listings</h2></div>
+            <div class="table-wrap"><table class="table table-rn align-middle"><tbody>
+            @foreach (var l in Model.L("listings")) { <tr><td><span class="fw-600">@l.Str("Name")</span><div class="small text-muted">@l.Str("PublicRef") · @l.Str("Status")</div></td><td>@UI.Owner(l.Str("OwnerType"))</td><td class="small">@(l.Has("FeaturedUntil") ? "until " + Fmt.Date(l.Date("FeaturedUntil")) : "")</td>
+                <td class="text-end"><form method="post" action="/admin/cms/featured/remove" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="Kind" value="listing"><input type="hidden" name="Id" value="@l.Int("ListingId")"><button class="btn btn-light btn-sm" type="submit">Remove</button></form></td></tr> }
+            @if (Model.L("listings").Count == 0) { <tr><td class="text-muted small">None.</td></tr> }
+            </tbody></table></div>
+            <div class="panel-foot"><form method="post" action="/admin/cms/featured/listing" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <div class="col-sm-5"><label class="form-label small" for="ListingRef">Listing reference</label><input class="form-control form-control-sm" id="ListingRef" name="ListingRef" placeholder="RN-1042" maxlength="20" required></div>
+                <div class="col-sm-2"><label class="form-label small" for="lso">Order</label><input class="form-control form-control-sm" id="lso" type="number" name="SortOrder" min="0" max="99" value="10"></div>
+                <div class="col-sm-3"><label class="form-label small" for="lun">Until</label><input class="form-control form-control-sm" id="lun" type="date" name="FeaturedUntil"></div>
+                <div class="col-sm-2"><button class="btn btn-primary btn-sm w-100" type="submit">Add</button></div>
+            </form></div>
+        </section>
+    </div>
+</div>

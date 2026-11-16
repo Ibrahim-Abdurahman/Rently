@@ -1,0 +1,51 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    var p = Model.Main;
+    ViewData["Title"] = "Payment " + p.Str("PaymentRef");
+    var sandbox = p.Str("Provider") == "Sandbox";
+}
+<partial name="_PageHead" model='new PageHead("Payment " + p.Str("PaymentRef"), p.Str("Purpose") + " payment for " + p.Str("BookingRef"), new[] { Fin.Home, new Crumb("Payments", "/admin/payments"), new Crumb(p.Str("PaymentRef")) }, Fin.Links(("Booking " + p.Str("BookingRef"), "/admin/bookings/" + p.Int("BookingId"), "light"), ("Receipt PDF", "/admin/payments/" + p.Int("PaymentId") + "/receipt", "light")))' />
+@if (sandbox) { <div class="sandbox-banner mb-3"><i class="bi bi-cone-striped"></i> Sandbox payment — simulated, no money moved. Not a real transaction.</div> }
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Payment</h2>@UI.Status(p.Str("Status"))</div><div class="panel-body">
+            @UI.Dl(("Reference", p.Str("PaymentRef")), ("Renter", p.Str("Renter") + " · " + p.Str("RenterEmail")), ("Item", p.Str("ListingName")),
+                ("Gateway", Fin.Gateway(p.Str("Provider"), p.Str("Mode"))), ("Gateway session", p.StrOrNull("ProviderSessionId")), ("Gateway payment id", p.StrOrNull("ProviderPaymentId")),
+                ("Method", p.Has("Method") ? p.Str("Method") + (p.Has("CardLast4") ? " •••• " + p.Str("CardLast4") : "") : null),
+                ("Created", Fmt.DateTime(p.Date("CreatedUtc"))), ("Paid", Fmt.DateTime(p.DateOrNull("PaidUtc"))), ("Failure reason", p.StrOrNull("FailureReason")))
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Gateway transactions</h2></div>
+            @if (Model.L("tx").Count == 0) { <div class="panel-body">@UI.Empty("receipt", "No transactions", "Captures and refunds confirmed by the gateway appear here.")</div> }
+            else {
+            <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Type</th><th>Gateway reference</th><th class="text-end">Amount</th><th>Source</th><th>When</th></tr></thead><tbody>
+            @foreach (var t in Model.L("tx")) { <tr><td>@t.Str("Type")</td><td class="small">@t.Str("ProviderRef")</td><td class="text-end">@Fmt.Money(t.Dec("Amount"))</td><td class="small">@t.Str("RawStatus")</td><td>@Fmt.DateTime(t.Date("CreatedUtc"))</td></tr> }
+            </tbody></table></div> }
+        </section>
+        <section class="panel"><div class="panel-head"><h2>Refunds</h2></div>
+            @if (Model.L("refunds").Count == 0) { <div class="panel-body text-muted small">No refunds against this payment.</div> }
+            else {
+            <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Refund</th><th>Kind</th><th class="text-end">Amount</th><th>Status</th><th>Created</th></tr></thead><tbody>
+            @foreach (var r in Model.L("refunds")) { <tr><td><a href="/admin/refunds/@r.Int("RefundId")">@r.Str("RefundRef")</a></td><td>@r.Str("Kind")</td><td class="text-end">@Fmt.Money(r.Dec("Amount"))</td><td>@UI.Status(r.Str("Status"))</td><td>@Fmt.DateTime(r.Date("CreatedUtc"))</td></tr> }
+            </tbody></table></div> }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Amounts</h2></div><div class="panel-body">
+            @UI.Ledger(new[] { ("Rental charges incl. VAT", Fmt.Money(p.Dec("RentPortion")), ""), ("Security deposit (held)", Fmt.Money(p.Dec("DepositPortion")), "muted"), ("Refunded so far", "−" + Fmt.Money(p.Dec("RefundedAmount")), "neg") }, ("Total charged", Fmt.Money(p.Dec("Amount"))))
+        </div></section>
+        @foreach (var i in Model.L("invoices"))
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Tax invoice</h2></div><div class="panel-body">@UI.Dl(("Invoice", i.Str("InvoiceNo")), ("Net", Fmt.Money(i.Dec("NetAmount"))), ("VAT", Fmt.Money(i.Dec("VatAmount"))), ("Total", Fmt.Money(i.Dec("TotalAmount"))), ("Issued", Fmt.Date(i.Date("IssuedUtc"))))</div></section>
+        }
+        <section class="panel"><div class="panel-head"><h2>Reconciliation</h2></div><div class="panel-body">
+            @if (p.Has("ReconciledUtc")) { <p class="small mb-2">Reconciled @Fmt.DateTime(p.Date("ReconciledUtc")) with reference <strong>@p.Str("SettlementRef")</strong>.</p> }
+            <form method="post" action="/admin/payments/@p.Int("PaymentId")/reconcile">
+                @Html.AntiForgeryToken()
+                <label class="form-label" for="settlementRef">Settlement reference</label>
+                <input class="form-control mb-2" id="settlementRef" name="settlementRef" maxlength="60" value="@p.Str("SettlementRef")" required>
+                <button class="btn btn-primary btn-sm" type="submit">Mark reconciled</button>
+            </form>
+        </div></section>
+    </div>
+</div>

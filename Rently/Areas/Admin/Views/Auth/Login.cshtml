@@ -1,0 +1,16 @@
+<h1>Staff log in</h1>
+<p class="text-muted">Back office for @Settings.Get(SettingKeys.SiteName) staff. All activity is recorded in the audit log.</p>
+@if (ViewData["Ended"] is true) { @UI.Notice("Your session ended. Please log in again.", "warning") }
+@await Html.PartialAsync("_DemoLogins", "staff")
+<form method="post" action="/admin/login" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]">
+    <div class="row g-3">
+        <div class="col-12"><label class="form-label" for="em">Work email <span class="req">*</span></label><input class="form-control" type="email" id="em" name="email" value="@ViewData["Email"]" maxlength="256" required autocomplete="username" autofocus></div>
+        <div class="col-12"><label class="form-label" for="pw">Password <span class="req">*</span></label>
+            <div class="input-group"><input class="form-control" type="password" id="pw" name="password" required maxlength="128" autocomplete="current-password"><button class="btn btn-light border" type="button" data-toggle-password="pw" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye"></i></button></div></div>
+        <div class="col-12 text-end"><a class="small" href="/admin/forgot-password">Forgot password?</a></div>
+    </div>
+    <button class="btn btn-primary btn-lg w-100 mt-4" type="submit">Log in</button>
+</form>
+<p class="text-center mt-4 small"><a href="/">Back to @Settings.Get(SettingKeys.SiteName)</a></p>

@@ -1,0 +1,18 @@
+@model List<Row>
+@{
+    ViewData["Title"] = "Roles and permissions";
+    var head = Rently.Areas.Admin.AdminOps.Head("Roles and permissions", "Each staff member has one role. Permissions are checked on the server for every action.", "Roles",
+        actions: new HtmlString("<a class=\"btn btn-primary\" href=\"/admin/roles/new\"><i class=\"bi bi-plus-lg\"></i> New role</a>"));
+}
+<partial name="_PageHead" model="head" />
+<section class="panel">
+    <div class="table-wrap"><table class="table table-rn table-hover"><thead><tr><th>Role</th><th>Description</th><th class="text-end">Staff</th><th class="text-end">Permissions</th><th>Restrictions</th></tr></thead><tbody>
+    @foreach (var r in Model)
+    {
+        <tr><td><a class="fw-600" href="/admin/roles/@r.Int("RoleId")">@r.Str("Name")</a>@if (r.Bool("IsSystem")) {<span class="status status-neutral ms-1">Built-in</span>}</td>
+            <td class="small">@r.Str("Description")</td><td class="text-end">@r.Int("StaffCount")</td>
+            <td class="text-end">@(r.Bool("IsSuperAdmin") ? "All" : r.Int("PermCount").ToString())</td>
+            <td class="small">@(string.Join(", ", new[] { r.Bool("RestrictFinancial") ? "Financial" : null, r.Bool("RestrictSensitive") ? "Sensitive" : null }.Where(x => x is not null)))</td></tr>
+    }
+    </tbody></table></div>
+</section>

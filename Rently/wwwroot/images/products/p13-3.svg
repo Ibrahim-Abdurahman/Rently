@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><radialGradient id="g" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#E7ECEF"/></radialGradient></defs>
+<rect width="800" height="600" fill="#E7ECEF"/><rect width="800" height="600" fill="url(#g)"/>
+<rect y="444.0" width="800" height="156.0" fill="#D3DCE2" opacity=".55"/>
+<ellipse cx="400.0" cy="388.15999999999997" rx="87.36" ry="12.48" fill="#0B2A24" opacity=".14"/><rect x="60" y="60" width="680" height="480" rx="18" fill="none" stroke="#D3DCE2" stroke-width="3" stroke-dasharray="10 10"/>
+<g transform="translate(296.0 176.0) rotate(0 104.0 104.0) scale(13)" fill="#1E3A3A"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/></g>
+</svg>

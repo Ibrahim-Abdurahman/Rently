@@ -1,0 +1,91 @@
+@using Rently.Areas.Admin
+@model SettingsPageModel
+@{
+    var pg = Model.Page;
+    ViewData["Title"] = "Settings: " + pg.Title;
+    var canEdit = ViewData["CanEdit"] is true;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    string? Val(string k) => Model.Values.TryGetValue(k, out var v) ? v : null;
+}
+<partial name="_PageHead" model='new PageHead(pg.Title + " settings", pg.Subtitle, new[] { Fin.Home, new Crumb("Settings", "/admin/settings/general"), new Crumb(pg.Title) })' />
+<div class="row g-3">
+    <div class="col-lg-3 col-xl-2"><div class="sticky-side"><partial name="_SettingsNav" model="pg.Key" /></div></div>
+    <div class="col-lg-9 col-xl-10">
+        @if (!canEdit) { @UI.Notice("You can view these settings but not change them.", "private") <div class="mb-3"></div> }
+        <form method="post" action="/admin/settings/@pg.Key" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <fieldset disabled="@(!canEdit)">
+            @foreach (var sec in pg.Sections)
+            {
+                <section class="panel mb-3"><div class="panel-head"><h2>@sec.Title</h2></div><div class="panel-body">
+                    @if (sec.Description.Length > 0) { <p class="small text-muted">@sec.Description</p> }
+                    @foreach (var f in sec.Fields)
+                    {
+                        var v = Val(f.Key);
+                        var err = Model.Errors.TryGetValue(f.Key, out var e) ? e : null;
+                        var id = "s_" + f.Key.Replace('.', '_');
+                        <div class="setting-row">
+                            <div class="setting-text"><strong><label for="@id">@f.Label</label></strong>@if (f.Help.Length > 0) {<span>@f.Help</span>}</div>
+                            <div class="setting-control flex-column align-items-stretch">
+                                @switch (f.Type)
+                                {
+                                    case FieldType.Bool:
+                                        <div class="form-check form-switch m-0 align-self-end"><input class="form-check-input" type="checkbox" role="switch" id="@id" name="@f.Key" value="true" checked="@(v == "true")"></div>
+                                        break;
+                                    case FieldType.Int:
+                                    case FieldType.Decimal:
+                                        <div class="input-group"><input class="form-control @(err is null ? "" : "is-invalid")" type="number" id="@id" name="@f.Key" value="@v" step="@(f.Type == FieldType.Int ? "1" : "0.01")" min="@f.Min?.ToString(inv)" max="@f.Max?.ToString(inv)" required>@if (f.Suffix is not null) {<span class="input-group-text">@f.Suffix</span>}</div>
+                                        break;
+                                    case FieldType.Select:
+                                        <select class="form-select @(err is null ? "" : "is-invalid")" id="@id" name="@f.Key">@foreach (var o in f.Options ?? Array.Empty<string>()) { <option selected="@(v == o)">@o</option> }</select>
+                                        break;
+                                    case FieldType.Multi:
+                                        var chosen = (v ?? "").Split('|');
+                                        <div class="d-flex flex-wrap gap-3" id="@id">@foreach (var o in f.Options ?? Array.Empty<string>()) { var cid = id + "_" + o.Replace(' ', '_'); <div class="form-check"><input class="form-check-input" type="checkbox" id="@cid" name="@f.Key" value="@o" checked="@chosen.Contains(o)"><label class="form-check-label" for="@cid">@o</label></div> }</div>
+                                        break;
+                                    case FieldType.TextArea:
+                                        <textarea class="form-control @(err is null ? "" : "is-invalid")" id="@id" name="@f.Key" rows="4" maxlength="@f.MaxLength">@v</textarea>
+                                        break;
+                                    case FieldType.Color:
+                                        <input class="form-control form-control-color @(err is null ? "" : "is-invalid")" type="color" id="@id" name="@f.Key" value="@v">
+                                        break;
+                                    case FieldType.Secret:
+                                        <div class="small mb-1">@if (v == "set") {<span class="secret-mask">•••••••• set</span>} else {<span class="text-muted">Not set</span>}</div>
+                                        <input class="form-control @(err is null ? "" : "is-invalid")" type="password" id="@id" name="@f.Key" maxlength="@f.MaxLength" autocomplete="new-password" placeholder="@(v == "set" ? "Leave blank to keep the saved value" : "Enter value")">
+                                        break;
+                                    default:
+                                        <div class="input-group"><input class="form-control @(err is null ? "" : "is-invalid")" type="@(f.Type == FieldType.Email ? "email" : f.Type == FieldType.Url ? "url" : "text")" id="@id" name="@f.Key" value="@v" maxlength="@f.MaxLength" required="@f.Required">@if (f.Suffix is not null) {<span class="input-group-text">@f.Suffix</span>}</div>
+                                        break;
+                                }
+                                @if (err is not null) { <div class="text-danger small mt-1">@err</div> }
+                            </div>
+                        </div>
+                    }
+                </div></section>
+            }
+            @if (canEdit) { <div class="d-flex justify-content-end gap-2 mb-3"><a class="btn btn-light" href="/admin/settings/@pg.Key">Reset changes</a><button type="submit" class="btn btn-primary">Save settings</button></div> }
+            </fieldset>
+        </form>
+        @if (canEdit && pg.Key == "payment-gateway")
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Connection test</h2></div><div class="panel-body">
+                <p class="small">Checks the saved secret key against Stripe. Webhook endpoint for Stripe: <code>@(Context.Request.Scheme)://@(Context.Request.Host)/payments/webhook/stripe</code> — events: checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, charge.refunded, refund.updated.</p>
+                <form method="post" action="/admin/settings/payment-gateway/test">@Html.AntiForgeryToken()<button class="btn btn-light" type="submit">Test connection</button></form>
+            </div></section>
+        }
+        @if (canEdit && pg.Key is "email" or "sms")
+        {
+            var sms = pg.Key == "sms";
+            <section class="panel mb-3"><div class="panel-head"><h2>Send a test @(sms ? "SMS" : "email")</h2></div><div class="panel-body">
+                <p class="small text-muted">Save your settings first. The test is sent immediately using the saved settings, even if sending is switched off.</p>
+                <form method="post" action="/admin/notifications/test" class="row g-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="channel" value="@(sms ? "SMS" : "Email")"><input type="hidden" name="returnUrl" value="/admin/settings/@pg.Key">
+                    <div class="col-md-6"><label class="form-label" for="testTo">@(sms ? "Mobile number" : "Email address")</label><input class="form-control" id="testTo" name="to" type="@(sms ? "tel" : "email")" required></div>
+                    <div class="col-md-3"><button class="btn btn-light w-100" type="submit">Send test</button></div>
+                </form>
+            </div></section>
+        }
+        <p class="audit-note mb-0"><i class="bi bi-shield-check"></i>Changes on this page are recorded in the audit log with your name, time and IP address. Secret values are encrypted and never shown again.</p>
+    </div>
+</div>

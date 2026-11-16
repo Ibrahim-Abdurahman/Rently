@@ -1,0 +1,61 @@
+@model Rently.Areas.Admin.Controllers.StaffFormModel
+@{
+    var f = Model.Form;
+    var isNew = f.StaffId == 0;
+    var e = Model.Existing;
+    ViewData["Title"] = isNew ? "Add staff member" : f.FullName;
+    var head = Rently.Areas.Admin.AdminOps.Head(isNew ? "Add staff member" : f.FullName, isNew ? "They receive an email link to set their own password. No default password is ever used." : $"S-{f.StaffId} · {e?.Str("RoleName")}", "Staff", "/admin/staff");
+    string? Err(string k) => ViewData.ModelState.TryGetValue(k, out var s) && s.Errors.Count > 0 ? s.Errors[0].ErrorMessage : null;
+}
+<partial name="_PageHead" model="head" />
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form method="post" action="@(isNew ? "/admin/staff/new" : $"/admin/staff/{f.StaffId}")" class="panel" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="panel-body"><div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="FullName">Full name <span class="req">*</span></label><input class="form-control @(Err("FullName") is null ? "" : "is-invalid")" id="FullName" name="FullName" value="@f.FullName" maxlength="120" required><div class="invalid-feedback">@Err("FullName")</div></div>
+                <div class="col-md-6"><label class="form-label" for="Email">Work email <span class="req">*</span></label><input class="form-control @(Err("Email") is null ? "" : "is-invalid")" type="email" id="Email" name="Email" value="@f.Email" maxlength="256" required><div class="invalid-feedback">@Err("Email")</div></div>
+                <div class="col-md-6"><label class="form-label" for="Mobile">Mobile</label><input class="form-control" id="Mobile" name="Mobile" value="@f.Mobile" maxlength="30"></div>
+                <div class="col-md-6"><label class="form-label" for="JobTitle">Job title</label><input class="form-control" id="JobTitle" name="JobTitle" value="@f.JobTitle" maxlength="120"></div>
+                <div class="col-md-6"><label class="form-label" for="RoleId">Role <span class="req">*</span></label>
+                    <select class="form-select @(Err("RoleId") is null ? "" : "is-invalid")" id="RoleId" name="RoleId" required><option value="">Choose…</option>@foreach (var r in Model.Roles) { <option value="@r.Int("RoleId")" selected="@(r.Int("RoleId") == f.RoleId)">@r.Str("Name")</option> }</select><div class="invalid-feedback">@Err("RoleId")</div></div>
+                <div class="col-md-6"><label class="form-label" for="LocationId">Rently location</label>
+                    <select class="form-select" id="LocationId" name="LocationId"><option value="">Not assigned</option>@foreach (var l in Model.Locations) { <option value="@l.Int("LocationId")" selected="@(l.Int("LocationId") == f.LocationId)">@l.Str("Name")</option> }</select></div>
+                <div class="col-12">
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="rf" name="RestrictFinancial" value="true" checked="@f.RestrictFinancial"><label class="form-check-label" for="rf">Restrict financial data (payments, refunds, payouts, commission)</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="rs" name="RestrictSensitive" value="true" checked="@f.RestrictSensitive"><label class="form-check-label" for="rs">Restrict sensitive data (users, ID documents, messages, audit)</label></div>
+                    <p class="small text-muted mt-1 mb-0">Restrictions apply on top of the role's permissions.</p>
+                </div>
+            </div></div>
+            <div class="panel-foot d-flex justify-content-end gap-2"><a class="btn btn-light" href="/admin/staff">Cancel</a><button class="btn btn-primary" type="submit">@(isNew ? "Create and send invitation" : "Save changes")</button></div>
+        </form>
+    </div>
+    @if (e is not null)
+    {
+        <div class="col-lg-4">
+            <section class="panel mb-3"><div class="panel-head"><h2>Account</h2>@UI.Status(e.Str("Status"))</div><div class="panel-body">
+                @UI.Dl(("Last login", Fmt.DateTime(e.DateOrNull("LastLoginUtc"))), ("Password changed", Fmt.DateTime(e.DateOrNull("PasswordChangedUtc"))), ("Must change password", e.Bool("MustChangePassword") ? "Yes" : "No"),
+                    ("Locked until", e.DateOrNull("LockoutEndUtc") is { } lo && lo > DateTime.UtcNow ? Fmt.DateTime(lo) : null), ("Created", Fmt.Date(e.Date("CreatedUtc"))))
+                <div class="d-grid gap-2 mt-3">
+                    <form method="post" action="/admin/staff/@f.StaffId/invite" data-confirm="Email a password set-up link to @f.Email?">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm w-100" type="submit">Send password link</button></form>
+                    @if (e.Str("Status") == "Active")
+                    {
+                        <form method="post" action="/admin/staff/@f.StaffId/disable" data-confirm="Disable this account? They are signed out immediately." data-reason="Reason" data-danger>@Html.AntiForgeryToken()<button class="btn btn-outline-danger btn-sm w-100" type="submit">Disable account</button></form>
+                    }
+                    else
+                    {
+                        <form method="post" action="/admin/staff/@f.StaffId/enable" data-confirm="Enable this account?">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm w-100" type="submit">Enable account</button></form>
+                    }
+                    <form method="post" action="/admin/staff/@f.StaffId/delete" data-confirm="Delete this staff account? This can't be undone; audit history is kept." data-danger>@Html.AntiForgeryToken()<button class="btn btn-link text-danger btn-sm w-100" type="submit">Delete account</button></form>
+                </div>
+            </div></section>
+            <section class="panel"><div class="panel-head"><h2>Recent sessions</h2></div>
+                @if (Model.Sessions.Count == 0) { <p class="p-3 small text-muted mb-0">Never signed in.</p> }
+                else
+                {
+                    <div class="list-group list-group-flush">@foreach (var s in Model.Sessions) { <div class="list-group-item small">@Fmt.DateTime(s.Date("CreatedUtc")) · @s.Str("Ip") <span class="float-end">@(s.Has("RevokedUtc") ? "ended" : "active")</span></div> }</div>
+                }
+            </section>
+        </div>
+    }
+</div>

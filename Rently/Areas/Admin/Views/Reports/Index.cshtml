@@ -1,0 +1,15 @@
+@using Rently.Areas.Admin
+@model IReadOnlyList<ReportDef>
+@{ ViewData["Title"] = "Reports and analytics"; }
+<partial name="_PageHead" model='new PageHead("Reports and analytics", Model.Count + " reports from live data. Each has a date range, chart, table and CSV, Excel and PDF export.", new[] { Fin.Home, new Crumb("Reports") })' />
+@foreach (var g in Model.GroupBy(r => r.Group))
+{
+    <h2 class="kpi-group-title">@g.Key</h2>
+    <div class="row g-2 mb-3">
+    @foreach (var r in g)
+    {
+        var icon = r.Chart switch { "line" => "graph-up", "doughnut" => "pie-chart", _ => "bar-chart" };
+        <div class="col-sm-6 col-lg-4 col-xl-3"><a class="panel d-flex gap-2 align-items-center p-3 text-decoration-none text-reset h-100" href="/admin/reports/@r.Slug"><i class="bi bi-@icon text-primary fs-5"></i><span class="fw-600 small">@r.Title</span></a></div>
+    }
+    </div>
+}

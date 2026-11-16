@@ -1,0 +1,15 @@
+@model BrowseVm
+@{
+    var c = Model.Category!;
+    var head = new PageHead(T.Pick(c, "Name"), T.Pick(c, "Description") is { Length: > 0 } d ? d : null, new[] { new Crumb("Home", "/"), new Crumb("Categories", "/categories"), new Crumb(T.Pick(c, "Name")) });
+}
+<section class="page-hero"><div class="container"><partial name="_PageHead" model="head" />
+    @if (Model.Subcategories.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-2 pb-3">
+            <a class="chip@(string.IsNullOrEmpty(Model.Filter.Sub) ? " active" : "")" href="/c/@c.Str("Slug")">@T["All"]</a>
+            @foreach (var s in Model.Subcategories) { <a class="chip@(Model.Filter.Sub == s.Str("Slug") ? " active" : "")" href="/c/@c.Str("Slug")?sub=@Uri.EscapeDataString(s.Str("Slug"))">@T.Pick(s, "Name")</a> }
+        </div>
+    }
+</div></section>
+<partial name="_Results" model="Model" />

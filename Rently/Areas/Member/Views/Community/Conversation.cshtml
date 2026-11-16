@@ -1,0 +1,40 @@
+@using Rently.Areas.Member
+@model Row
+@{
+    var msgs = (List<Row>)ViewData["Messages"]!;
+    var me = User.UserId();
+    var c = Model;
+}
+<partial name="_PageHead" model="@(new PageHead(MemberSupport.FirstName(c.Str("RenterName")), $"{c.Str("ListingName")}{(c.Has("BookingRef") ? " · " + c.Str("BookingRef") : "")}", new[] { new Crumb("Messages", "/member/messages"), new Crumb("Conversation") },
+    c.Has("BookingId") ? new HtmlString($"<a class=\"btn btn-light\" href=\"/member/bookings/{c.Int("BookingId")}\">{T["View booking"]}</a>") : null))" />
+@if (Settings.GetBool(SettingKeys.BlockContacts, true)) { @UI.Notice("Phone numbers and emails are hidden until a booking is confirmed. Keep payments on Rently – deposits and claims only protect bookings paid through Rently.", "private") <div class="mb-3"></div> }
+<section class="panel">
+    <div class="chat">
+        @if (msgs.Count == 0) { <p class="text-muted small text-center my-4">@T["No messages yet. Say hello."]</p> }
+        @foreach (var m in msgs)
+        {
+            var mine = m.IntOrNull("SenderUserId") == me;
+            var cls = m.Bool("IsSystem") ? "system" : mine ? "mine" : "";
+            <div class="msg @cls">
+                @if (m.Bool("IsRemoved")) { <em>@T["Message removed by Rently"]</em> } else { <span style="white-space:pre-line">@m.Str("Body")</span> }
+                <time>@(mine ? T["You"] : m.Str("SenderName")) · @Fmt.DateTime(m.Date("CreatedUtc"))</time>
+                @if (!mine && !m.Bool("IsSystem") && !m.Bool("IsRemoved") && !m.Bool("IsReported"))
+                {
+                    @MemberSupport.PostButton(Html, $"/member/messages/{c.Int("ConversationId")}/report/{m.Long("MessageId")}", "Report", "btn-link btn-sm p-0 small", "Report this message to Rently?", true, "What's wrong with it?")
+                }
+            </div>
+        }
+        <span id="end"></span>
+    </div>
+    <div class="panel-foot">
+        @if (c.Str("Status") == "Closed") { <p class="small text-muted mb-0">@T["This conversation was closed by Rently."]</p> }
+        else
+        {
+            <form method="post" action="/member/messages/@c.Int("ConversationId")" class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <textarea class="form-control" name="body" rows="2" maxlength="2000" required placeholder="@T["Write a message…"]" aria-label="@T["Message"]"></textarea>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i><span class="visually-hidden">@T["Send"]</span></button>
+            </form>
+        }
+    </div>
+</section>

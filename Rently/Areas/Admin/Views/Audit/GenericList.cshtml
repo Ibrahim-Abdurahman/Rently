@@ -1,0 +1,9 @@
+@model PagedResult
+@{
+    var head = ViewData["Head"] as PageHead ?? new PageHead(Model.Def.Name);
+    ViewData["Title"] = head.Title;
+}
+<partial name="_PageHead" model="head" />
+@(ViewData["Above"] as IHtmlContent)
+<partial name="_DataTable" model="Model" />
+@(ViewData["Below"] as IHtmlContent)

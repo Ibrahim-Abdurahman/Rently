@@ -1,0 +1,39 @@
+@using Rently.Areas.Member
+@{
+    var about = (List<Row>)ViewData["About"]!;
+    var written = (List<Row>)ViewData["Written"]!;
+    var p = ViewData["Profile"] as Row;
+}
+<partial name="_PageHead" model="@(new PageHead("Reviews", "What renters say about you, and your reviews of renters.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Reviews") }))" />
+<div class="kpi-strip mb-3">
+    @UI.Kpi("Your rating", p is not null && p.Int("RatingCount") > 0 ? p.Dec("Rating").ToString("0.0") + " ★" : "—", $"{p?.Int("RatingCount") ?? 0} review(s)", null, "star")
+    @UI.Kpi("Reviews you wrote", written.Count.ToString(), null, null, "pencil")
+</div>
+<section class="panel mb-3"><div class="panel-head"><h2>@T["Reviews from renters"]</h2></div><div class="panel-body">
+    @if (about.Count == 0) { @UI.Empty("star", "No reviews yet", "Renters can review you after returning an item.") }
+    @foreach (var r in about)
+    {
+        <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between flex-wrap gap-2"><span>@UI.Stars(r.Int("ItemRating")) <strong class="ms-1">@r.Str("Headline")</strong></span><span class="small text-muted">@Fmt.Date(r.Date("CreatedUtc"))</span></div>
+            <div class="small text-muted">@MemberSupport.FirstName(r.Str("AuthorName")) · @r.Str("ListingName") · <a href="/member/bookings/@r.Int("BookingId")">@r.Str("BookingRef")</a>@if (r.Str("Status") == "Reported") {<span> · @UI.Status("Reported")</span>}</div>
+            <p class="mt-2 mb-2">@r.Str("Body")</p>
+            @if (r.Has("Response")) { <div class="notice info"><i class="bi bi-reply"></i><div><strong>@T["Your response"]</strong> · @Fmt.Date(r.Date("ResponseUtc"))<br>@r.Str("Response")</div></div> }
+            else
+            {
+                <form method="post" action="/member/reviews/@r.Int("ReviewId")/respond" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input class="form-control form-control-sm" name="body" maxlength="1000" placeholder="@T["Respond publicly (once)"]" aria-label="@T["Response"]" required>
+                    <button class="btn btn-light btn-sm" type="submit">@T["Respond"]</button>
+                </form>
+            }
+        </div>
+    }
+</div></section>
+<section class="panel"><div class="panel-head"><h2>@T["Your reviews of renters"]</h2></div><div class="panel-body">
+    @if (written.Count == 0) { <p class="small text-muted mb-0">@T["You can review renters from a returned booking."]</p> }
+    @foreach (var r in written)
+    {
+        <div class="border-bottom pb-2 mb-2"><span>@UI.Stars(r.Int("ItemRating")) <strong class="ms-1">@r.Str("Headline")</strong></span>
+            <div class="small text-muted">@MemberSupport.FirstName(r.Str("SubjectName")) · <a href="/member/bookings/@r.Int("BookingId")">@r.Str("BookingRef")</a> · @Fmt.Date(r.Date("CreatedUtc")) · @T[r.Str("Status")]</div><p class="mb-0 mt-1">@r.Str("Body")</p></div>
+    }
+</div></section>

@@ -1,0 +1,17 @@
+@model Row
+@{
+    var related = ViewData["Related"] as List<Row> ?? new();
+    var head = new PageHead(T.Pick(Model, "Title"), T.Pick(Model, "Intro") is { Length: > 0 } pi ? pi : null, new[] { new Crumb("Home", "/"), new Crumb(T.Pick(Model, "Title")) });
+}
+<section class="page-hero"><div class="container"><partial name="_PageHead" model="head" /></div></section>
+<section class="section-tight"><div class="container"><div class="row g-4">
+    <div class="col-lg-8"><article class="panel"><div class="panel-body prose">@Html.Raw(HtmlSanitizer.Sanitize(T.Pick(Model, "Body")))</div></article>
+        <p class="small text-muted mt-2">@T.F("Last updated {0}.", Fmt.Date(Model.Date("UpdatedUtc")))</p></div>
+    <div class="col-lg-4">
+        @if (related.Count > 0)
+        {
+            <section class="panel"><div class="panel-head"><h2>@T["Related pages"]</h2></div><div class="panel-body"><ul class="list-unstyled mb-0">@foreach (var r in related) { <li class="mb-2"><a href="/p/@r.Str("Slug")">@T.Pick(r, "Title")</a></li> }</ul></div></section>
+        }
+        <section class="panel mt-3"><div class="panel-body"><strong>@T["Need help?"]</strong><p class="small text-muted mb-2">@T["Our team answers every message."]</p><a class="btn btn-light btn-sm" href="/contact">@T["Contact us"]</a></div></section>
+    </div>
+</div></div></section>

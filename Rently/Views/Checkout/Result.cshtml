@@ -1,0 +1,31 @@
+@model Row?
+@{
+    var status = ViewData["Status"] as string ?? "Pending";
+    var ok = status is "Successful";
+    var failed = status is "Failed" or "Cancelled";
+}
+<section class="section"><div class="container" style="max-width:640px"><div class="panel p-4 p-md-5 text-center">
+    @if (ok)
+    {
+        <div class="empty-icon mx-auto mb-3"><i class="bi bi-check-circle"></i></div>
+        <h1 class="h3">@T["Payment received"]</h1>
+        <p>@T.F("Your payment for booking {0} has been confirmed by the payment provider.", Model?.Str("BookingRef"))@(Model?.Str("Status") == BookingStatus.PendingOwnerApproval ? " " + T["The owner now has to accept your request – if they don't, you'll get a full refund automatically."] : "")</p>
+    }
+    else if (failed)
+    {
+        <div class="empty-icon mx-auto mb-3"><i class="bi bi-x-octagon"></i></div>
+        <h1 class="h3">@T["Payment not completed"]</h1>
+        <p>@T["The payment was declined or cancelled. No booking was confirmed."]</p>
+    }
+    else
+    {
+        <div class="empty-icon mx-auto mb-3"><i class="bi bi-hourglass-split"></i></div>
+        <h1 class="h3">@T["We're confirming your payment"]</h1>
+        <p>@T["This usually takes a few seconds. Refresh this page, or check your booking – it updates automatically when the payment provider confirms."]</p>
+    }
+    <div class="d-flex gap-2 justify-content-center mt-4 flex-wrap">
+        @if (Model is not null) { <a class="btn btn-primary" href="/customer/bookings/@Model.Int("BookingId")">@T["View booking"]</a> }
+        @if (!ok && !failed) { <a class="btn btn-light" href="@(Context.Request.Path + Context.Request.QueryString)">@T["Refresh"]</a> }
+        @if (failed && Model?.Str("Status") == BookingStatus.PendingPayment) { <a class="btn btn-light" href="/checkout/@Model.Int("BookingId")">@T["Try again"]</a> }
+    </div>
+</div></div></section>

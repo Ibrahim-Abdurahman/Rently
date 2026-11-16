@@ -1,0 +1,7 @@
+@model PagedResult
+@{
+    ViewData["Title"] = "Bookings";
+    ViewData["Table"] = new TableOptions { RowHref = "/member/bookings/{BookingId}", SearchPlaceholder = "Search by booking, item or renter…", EmptyTitle = "No bookings here", EmptyText = "Bookings for your listings appear here.", EmptyIcon = "journal-check" };
+}
+<partial name="_PageHead" model="@(new PageHead("Bookings", "Requests, handovers and rentals of your items.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Bookings") }))" />
+<partial name="_DataTable" model="Model" />

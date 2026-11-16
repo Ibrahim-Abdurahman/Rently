@@ -1,0 +1,49 @@
+@model Rently.Areas.Admin.Controllers.CaseDetailModel
+@{
+    var c = Model.Case;
+    var id = c.Int("CaseId");
+    ViewData["Title"] = c.Str("CaseRef");
+    var head = Rently.Areas.Admin.AdminOps.Head(c.Str("CaseRef"), $"{c.Str("Kind")} · {c.Str("IssueType")} · opened {Fmt.DateTime(c.Date("CreatedUtc"))}", "Support cases", "/admin/cases");
+}
+<partial name="_PageHead" model="head" />
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Case</h2><div>@UI.Status(c.Str("Urgency")) @UI.Status(c.Str("Status"))</div></div><div class="panel-body">
+            <p style="white-space:pre-line">@c.Str("Description")</p>
+            @UI.Dl(("Raised by", c.StrOrNull("FromName") ?? "System (automatic)"), ("Contact", c.Has("FromEmail") ? c.Str("FromEmail") + " · " + c.Str("FromMobile") : null), ("About", c.StrOrNull("AgainstName")),
+                ("Booking", c.StrOrNull("BookingRef")), ("Resolution", c.StrOrNull("Resolution")), ("Resolved", c.Has("ResolvedUtc") ? Fmt.DateTime(c.Date("ResolvedUtc")) + " by " + c.Str("ResolverName") : null))
+            @if (c.Has("BookingId")) { <a class="btn btn-light btn-sm" href="/admin/bookings/@c.Int("BookingId")">Open booking</a> }
+            @if (Model.Files.Count > 0)
+            {
+                <h3 class="h6 mt-3">Attachments</h3>
+                <div class="thumbs">@foreach (var f in Model.Files) { <a class="thumb" href="/admin/files/@f.Guid("FileId")" target="_blank" rel="noopener">@if (f.Str("ContentType").StartsWith("image/")) {<img src="/admin/files/@f.Guid("FileId")" alt="">} else {<i class="bi bi-file-earmark-pdf fs-3"></i>}<small>@f.Str("OriginalName")</small></a> }</div>
+            }
+        </div></section>
+        @if (c.Has("FromUserId"))
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Replies to the customer</h2></div><div class="panel-body">
+                @foreach (var n in Model.Notes.Where(n => n.Str("TargetType") == "CaseReply").Reverse()) { <div class="mb-2"><div class="small text-muted">@n.Str("FullName") · @Fmt.DateTime(n.Date("CreatedUtc"))</div><div style="white-space:pre-line">@n.Str("Body")</div></div> }
+                <form method="post" action="/admin/cases/@id/reply">@Html.AntiForgeryToken()<textarea class="form-control" name="body" rows="3" maxlength="2000" required aria-label="Reply to the customer" placeholder="The customer sees this on their Claims and issues page and gets a notification."></textarea><button class="btn btn-primary btn-sm mt-2" type="submit">Send reply</button></form>
+            </div></section>
+        }
+        <section class="panel"><div class="panel-head"><h2>Internal notes</h2></div><div class="panel-body">
+            @foreach (var n in Model.Notes.Where(n => n.Str("TargetType") == "Case")) { <div class="mb-2"><div class="small text-muted">@n.Str("FullName") · @Fmt.DateTime(n.Date("CreatedUtc"))</div><div style="white-space:pre-line">@n.Str("Body")</div></div> }
+            <form method="post" action="/admin/cases/@id/note">@Html.AntiForgeryToken()<textarea class="form-control" name="body" rows="3" maxlength="2000" required aria-label="Note"></textarea><button class="btn btn-light btn-sm mt-2" type="submit">Add note</button></form>
+        </div></section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel"><div class="panel-head"><h2>Resolve</h2></div><div class="panel-body">
+            @if (c.Str("Status") != "Resolved")
+            {
+                <form method="post" action="/admin/cases/@id/resolve">@Html.AntiForgeryToken()
+                    <label class="form-label" for="res">Resolution</label><textarea class="form-control" id="res" name="resolution" rows="4" maxlength="1000" required></textarea>
+                    <button class="btn btn-primary w-100 mt-2" type="submit">Mark resolved</button></form>
+                <p class="small text-muted mt-2 mb-0">For money matters, use the booking's refund, deposit or dispute screens – this case only records the outcome.</p>
+            }
+            else
+            {
+                <form method="post" action="/admin/cases/@id/reopen" data-confirm="Reopen this case?">@Html.AntiForgeryToken()<button class="btn btn-light w-100" type="submit">Reopen case</button></form>
+            }
+        </div></section>
+    </div>
+</div>

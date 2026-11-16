@@ -1,0 +1,96 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    var d = Model.Main; ViewData["Title"] = "Claim " + d.Str("DisputeRef");
+    var open = d.Str("Status") is "Open" or "Under Review";
+    var overdue = open && d.Date("DecisionDueUtc") < DateTime.UtcNow;
+    var photos = Model.L("photos");
+}
+<partial name="_PageHead" model='new PageHead("Claim " + d.Str("DisputeRef"), d.Str("DisputeType") + " · " + d.Str("Item"), new[] { Fin.Home, new Crumb("Disputes and claims", "/admin/disputes"), new Crumb(d.Str("DisputeRef")) }, Fin.Links(("Booking " + d.Str("BookingRef"), "/admin/bookings/" + d.Int("BookingId"), "light")))' />
+@if (overdue) { @UI.Notice("The decision deadline (" + Fmt.DateTime(d.Date("DecisionDueUtc")) + ") has passed.", "warning") <div class="mb-3"></div> }
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Claim</h2>@UI.Status(d.Str("Status"))</div><div class="panel-body">
+            @UI.Dl(("Raised by", d.Str("RaisedByType")), ("Type", d.Str("DisputeType")), ("Amount claimed", Fmt.Money(d.Dec("ClaimAmount"))), ("Opened", Fmt.DateTime(d.Date("CreatedUtc"))),
+                ("Decide by", Fmt.DateTime(d.Date("DecisionDueUtc"))), ("Closed", Fmt.DateTime(d.DateOrNull("ClosedUtc"))))
+            <h3 class="h6 mt-3">Description</h3>
+            <p style="white-space:pre-line">@d.Str("Description")</p>
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Evidence and notes</h2></div><div class="panel-body">
+            @if (Model.L("evidence").Count == 0) { <p class="small text-muted mb-0">No evidence yet.</p> }
+            <ol class="timeline">
+            @foreach (var e in Model.L("evidence"))
+            {
+                <li><strong>@e.Str("ByName") <span class="text-muted fw-normal">(@e.Str("ByType"))</span></strong><time>@Fmt.DateTime(e.Date("CreatedUtc"))</time>
+                    @if (e.Has("Note")) { <div style="white-space:pre-line">@e.Str("Note")</div> }
+                    @if (e.Has("FileId")) { <div><a href="/admin/files/@e.Guid("FileId")" target="_blank" rel="noopener"><i class="bi bi-@(e.Str("ContentType") == "application/pdf" ? "file-earmark-pdf" : "image")"></i> @e.Str("OriginalName")</a></div> }
+                </li>
+            }
+            </ol>
+            @if (open && ViewData["CanEdit"] is true)
+            {
+                <form method="post" action="/admin/disputes/@d.Int("DisputeId")/evidence" enctype="multipart/form-data" class="mt-3">
+                    @Html.AntiForgeryToken()
+                    <label class="form-label" for="note">Add a staff note</label>
+                    <textarea class="form-control mb-2" id="note" name="note" rows="2" maxlength="2000"></textarea>
+                    <input class="form-control mb-2" type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,application/pdf" data-preview="#evPrev"><div class="thumbs" id="evPrev"></div>
+                    <button class="btn btn-light btn-sm" type="submit">Add to claim</button>
+                </form>
+            }
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Condition reports</h2></div><div class="panel-body">
+            @if (Model.L("conditions").Count == 0) { <p class="small text-muted mb-0">No condition reports recorded for this booking.</p> }
+            <div class="row g-3">
+            @foreach (var c in Model.L("conditions"))
+            {
+                <div class="col-md-6"><div class="border rounded p-2 h-100"><div class="d-flex justify-content-between"><strong>@c.Str("Stage")</strong><span class="small text-muted">@Fmt.DateTime(c.Date("CreatedUtc"))</span></div>
+                    <div>@c.Str("Condition")@(c.Has("EstimatedCost") ? " · est. " + Fmt.Money(c.Dec("EstimatedCost")) : "")</div><div class="small" style="white-space:pre-line">@c.Str("Notes")</div>
+                    <div class="thumbs">@foreach (var ph in photos.Where(x => x.Int("ReportId") == c.Int("ReportId"))) { <a class="thumb" href="/admin/files/@ph.Guid("FileId")" target="_blank" rel="noopener"><img src="/admin/files/@ph.Guid("FileId")" alt="Condition photo"></a> }</div></div></div>
+            }
+            </div>
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Handover confirmations</h2></div>
+            @if (Model.L("handover").Count == 0) { <div class="panel-body small text-muted">No handovers recorded.</div> }
+            else { <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Stage</th><th>Party</th><th>Who</th><th>When</th><th>Condition</th><th>Notes</th></tr></thead><tbody>
+            @foreach (var h in Model.L("handover")) { <tr><td>@h.Str("Stage")</td><td>@h.Str("Party")</td><td>@h.Str("ActorName")</td><td>@Fmt.DateTime(h.Date("ConfirmedUtc"))</td><td>@h.Str("Condition")</td><td class="small">@h.Str("Accessories") @h.Str("Notes")</td></tr> }
+            </tbody></table></div> }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Booking</h2>@UI.Status(d.Str("BookingStatus"))</div><div class="panel-body">
+            @UI.Dl(("Booking", d.Str("BookingRef")), ("Item", d.Str("Item") + " (" + d.Str("PublicRef") + ")"), ("Rental", Fmt.DateTime(d.Date("StartUtc")) + " → " + Fmt.DateTime(d.Date("EndUtc"))),
+                ("Returned", Fmt.DateTime(d.DateOrNull("ReturnedUtc"))), ("Renter", d.Str("Renter") + " · " + d.Str("RenterEmail")), ("Owner", d.Str("Owner") + (d.Has("OwnerEmail") ? " · " + d.Str("OwnerEmail") : "")),
+                ("Rental paid", Fmt.Money(d.Dec("TotalAmount"))))
+            @if (d.Has("DepositAmount")) { @UI.Held(Fmt.Money(d.Dec("DepositRemaining")), "Deposit status: " + d.Str("DepositStatus") + ". Deductions are limited to this amount.", "Deposit available") }
+        </div></section>
+        @foreach (var r in Model.L("resolution"))
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Decision</h2></div><div class="panel-body">
+                @UI.Dl(("Decision", r.Str("Decision")), ("Deducted", Fmt.Money(r.Dec("DeductAmount"))), ("By", r.Str("StaffName")), ("When", Fmt.DateTime(r.Date("CreatedUtc"))))
+                <p class="small mb-0" style="white-space:pre-line">@r.Str("Reason")</p>
+            </div></section>
+        }
+        @if (open)
+        {
+            <section class="panel"><div class="panel-head"><h2>Decide</h2></div><div class="panel-body">
+                @if (d.Str("Status") == "Open" && ViewData["CanEdit"] is true)
+                {
+                    <form method="post" action="/admin/disputes/@d.Int("DisputeId")/review" class="mb-3">@Html.AntiForgeryToken()<button class="btn btn-light w-100" type="submit">Start review</button></form>
+                }
+                @if (ViewData["CanApprove"] is true)
+                {
+                    <form method="post" action="/admin/disputes/@d.Int("DisputeId")/resolve" data-confirm="Record this decision? Money moves immediately and both parties are notified." data-confirm-button="Record decision">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-2"><label class="form-label" for="decision">Decision <span class="req">*</span></label>
+                            <select class="form-select" id="decision" name="decision" required><option value="">Choose…</option>@foreach (var o in DisputeService.Decisions) { <option>@o</option> }</select></div>
+                        <div class="mb-2"><label class="form-label" for="deduct">Deduct from deposit</label><input class="form-control" type="number" id="deduct" name="deduct" min="0" max="@d.Dec("DepositRemaining").ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" value="0"></div>
+                        <div class="mb-2"><label class="form-label" for="refund">Refund to renter (from rental)</label><input class="form-control" type="number" id="refund" name="refund" min="0" step="0.01" value="0"></div>
+                        <div class="mb-3"><label class="form-label" for="reason">Reasoning <span class="req">*</span></label><textarea class="form-control" id="reason" name="reason" rows="4" minlength="20" maxlength="2000" required></textarea><div class="form-text">Shared with both parties.</div></div>
+                        <button class="btn btn-primary w-100" type="submit">Record decision</button>
+                    </form>
+                }
+                else { <p class="small text-muted mb-0">You can't decide claims.</p> }
+            </div></section>
+        }
+    </div>
+</div>

@@ -1,0 +1,25 @@
+@{
+    var policy = ViewData["Policy"] as Row;
+    var rate = Settings.CurrentCommissionRate();
+    var head = new PageHead("Earn from what you own", "List items you don't use every day. Verified renters, secure payments and held deposits.", new[] { new Crumb("Home", "/"), new Crumb("Become a member") });
+    var applyHref = User.IsUser() ? "/customer/become-member" : "/account/register?returnUrl=%2Fcustomer%2Fbecome-member";
+}
+<section class="page-hero"><div class="container"><partial name="_PageHead" model="head" /></div></section>
+<section class="section-tight"><div class="container"><div class="row g-4">
+    <div class="col-lg-7">
+        <div class="steps-row">
+            <div class="step"><h3>@T["Apply"]</h3><p>@T["Tell us your display name, pickup area and bank account (UAE IBAN), and verify your Emirates ID or passport."]</p></div>
+            <div class="step"><h3>@T["Get approved"]</h3><p>@(Settings.GetInt(SettingKeys.MemberApprovalSlaHours, 24) <= 48 ? T.F("Our team checks your application, usually within {0} hours.", Settings.GetInt(SettingKeys.MemberApprovalSlaHours, 24)) : T["Our team checks your application."])</p></div>
+            <div class="step"><h3>@T["List items"]</h3><p>@T["Add photos, prices, deposit and pickup times."] @(Settings.GetBool(SettingKeys.ListingRequireApproval, true) ? T["Listings are reviewed before they go live."] : T["Listings go live straight away."])</p></div>
+            <div class="step"><h3>@T["Get paid"]</h3><p>@T["Earnings become available after the item is returned. Then request a payout to your bank account."]</p></div>
+        </div>
+        @if (policy is not null) { <p class="mt-4">@T.Pick(policy, "Intro") <a href="/p/member-listing-policy">@T["Read the member listing policy"]</a>.</p> }
+        @if (!Settings.GetBool(SettingKeys.MemberApplicationsEnabled, true)) { @UI.Notice("Member applications are paused at the moment. Please check back soon.", "warning") }
+        else { <a class="btn btn-primary btn-lg mt-3" href="@applyHref">@(User.IsUser() ? T["Start your application"] : T["Create an account to apply"])</a> }
+    </div>
+    <div class="col-lg-5"><section class="panel"><div class="panel-head"><h2>@T["What you earn"]</h2></div><div class="panel-body">
+        <p class="small text-muted">@T["Rently keeps a commission on the rental value of member-owned items. Service fees, VAT and deposits are never part of your commission."]</p>
+        @UI.Ledger(new[] { ("Example rental", Fmt.Money(500), ""), (T.F("Commission ({0})", Fmt.Percent(rate)), "−" + Fmt.Money(Pricing.R(500 * rate / 100)), "minus") }, ("You earn", Fmt.Money(500 - Pricing.R(500 * rate / 100))))
+        <ul class="small mt-3 mb-0"><li>@T.F("Payout minimum {0}", Fmt.MoneyShort(Settings.GetDec(SettingKeys.PayoutMin, 100)))</li><li>@T.F("Deposits up to {0} protect your items", Fmt.MoneyShort(Settings.GetDec(SettingKeys.DepositMax, 10000)))</li><li>@T["Claims are decided by Rently with evidence from both sides"]</li></ul>
+    </div></section></div>
+</div></div></section>

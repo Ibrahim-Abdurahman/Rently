@@ -1,0 +1,44 @@
+@model Rently.Areas.Admin.Controllers.OpsModel
+@{
+    var (title, sub, icon) = Model.Kind switch
+    {
+        "pickups" => ("Pickups", "Rently-owned items to hand over in the next 7 days, grouped by day and location.", "box-arrow-up-right"),
+        "returns" => ("Returns", "Rently-owned items due back in the next 7 days.", "box-arrow-in-down-left"),
+        _ => ("Late returns", "Every overdue rental on the marketplace (member and Rently items). Late fees accrue until the return is confirmed.", "alarm"),
+    };
+    ViewData["Title"] = title;
+    var head = Rently.Areas.Admin.AdminOps.Head(title, sub, "Operations");
+    var groups = Model.Kind == "late"
+        ? Model.Rows.GroupBy(r => "Overdue")
+        : Model.Rows.GroupBy(r => Fmt.Date(Model.Kind == "pickups" ? r.Date("StartUtc") : r.Date("EndUtc")) + (r.Str("LocationName").Length > 0 ? " · " + r.Str("LocationName") : ""));
+}
+<partial name="_PageHead" model="head" />
+<ul class="nav nav-tabs-rn mb-3">
+    <li class="nav-item"><a class="nav-link@(Model.Kind == "pickups" ? " active" : "")" href="/admin/operations/pickups">Pickups</a></li>
+    <li class="nav-item"><a class="nav-link@(Model.Kind == "returns" ? " active" : "")" href="/admin/operations/returns">Returns</a></li>
+    <li class="nav-item"><a class="nav-link@(Model.Kind == "late" ? " active" : "")" href="/admin/operations/late">Late returns</a></li>
+</ul>
+@if (Model.Rows.Count == 0) { <section class="panel">@UI.Empty(icon, "Nothing in this queue", "Bookings appear here automatically when they're due.")</section> }
+@foreach (var g in groups)
+{
+    <h2 class="kpi-group-title">@g.Key <span class="text-muted">(@g.Count())</span></h2>
+    <section class="panel mb-3">
+        <div class="table-wrap"><table class="table table-rn table-hover"><thead><tr><th>Booking</th><th>Item</th><th>Renter</th>@if (Model.Kind == "late") {<th>Owner</th>}<th>@(Model.Kind == "pickups" ? "Pickup" : "Due back")</th><th>@(Model.Kind == "late" ? "Late fee so far" : "Progress")</th><th>Status</th><th></th></tr></thead><tbody>
+        @foreach (var r in g)
+        {
+            <tr>
+                <td><a class="fw-600" href="/admin/bookings/@r.Int("BookingId")">@r.Str("BookingRef")</a></td>
+                <td>@r.Str("ListingName")<div class="small text-muted">@r.Str("PublicRef")@(r.Has("AssetTag") ? " · " + r.Str("AssetTag") : "")</div></td>
+                <td>@r.Str("RenterName")<div class="small"><a href="tel:@r.Str("RenterMobile")">@r.Str("RenterMobile")</a> · <a href="mailto:@r.Str("RenterEmail")">email</a></div></td>
+                @if (Model.Kind == "late") { <td>@(r.Str("OwnerType") == "R" ? "Rently" : r.Str("OwnerName"))@if (r.Has("OwnerMobile")) {<div class="small"><a href="tel:@r.Str("OwnerMobile")">@r.Str("OwnerMobile")</a></div>}</td> }
+                <td class="text-nowrap">@Fmt.DateTime(Model.Kind == "pickups" ? r.Date("StartUtc") : r.Date("EndUtc"))@if (Model.Kind == "late") {<div class="small text-danger">@Math.Floor((DateTime.UtcNow - r.Date("EndUtc")).TotalHours) h late</div>}</td>
+                <td>@if (Model.Kind == "late") { @Fmt.Money(r.Dec("LateFeeAmount"))<div class="small text-muted">deposit @Fmt.Money(r.Dec("DepositAmount"))</div> }
+                    else if (Model.Kind == "pickups") { <span class="small">Staff @(r.Int("StaffConfirmed") > 0 ? "✓" : "–") · Renter @(r.Int("RenterConfirmed") > 0 ? "✓" : "–")</span> }
+                    else { <span class="small">Deposit @Fmt.Money(r.Dec("DepositAmount"))</span> }</td>
+                <td>@UI.Status(r.Str("Status"))</td>
+                <td class="text-end"><a class="btn btn-light btn-sm" href="/admin/bookings/@r.Int("BookingId")">Open</a></td>
+            </tr>
+        }
+        </tbody></table></div>
+    </section>
+}

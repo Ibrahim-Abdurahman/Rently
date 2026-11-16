@@ -1,0 +1,106 @@
+@model HomeVm
+@{
+    string ST(string key, string fallback) => Model.Sections.FirstOrDefault(s => s.Str("SectionKey") == key) is { } r && T.Pick(r, "Title") is { Length: > 0 } t ? t : T[fallback];
+    string? Sub(string key) => Model.Sections.FirstOrDefault(s => s.Str("SectionKey") == key) is { } r && T.Pick(r, "Subtitle") is { Length: > 0 } st ? st : null;
+    var commission = Settings.CurrentCommissionRate();
+}
+@foreach (var section in Model.Sections)
+{
+    var key = section.Str("SectionKey");
+    switch (key)
+    {
+        case "hero":
+            <section class="hero"><div class="container"><div class="row g-5 align-items-center">
+                <div class="col-lg-7">
+                    <h1>@ST("hero", "Rent it. Use it. Return it.")</h1>
+                    @if (Sub("hero") is { } hs) { <p class="lede">@hs</p> }
+                    <form class="sentence-search" action="/browse" method="get" role="search" aria-label="@T["Search rentals"]">
+                        <div class="ss-line"><span>@T["I need"]</span><input class="ss-field ss-what" name="q" maxlength="100" placeholder="@T["a camera, a drill, a tent…"]" aria-label="@T["What do you need?"]">
+                            <span>@T["in"]</span><select class="ss-field" name="emirate" aria-label="@T["Emirate"]"><option value="">@T["any emirate"]</option>@foreach (var e in Model.Emirates) { <option value="@e">@T[e]</option> }</select>
+                            <span>@T["from"]</span><input class="ss-field" type="date" name="from" aria-label="@T["Start date"]">
+                            <span>@T["to"]</span><input class="ss-field" type="date" name="to" aria-label="@T["End date"]"></div>
+                        <div class="ss-foot"><span><a href="/categories">@T["See all categories"]</a></span>
+                            <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search"></i> @T["Search rentals"]</button></div>
+                    </form>
+                    <div class="trust-row"><span><i class="bi bi-patch-check-fill"></i>@T["Verified members"]</span><span><i class="bi bi-shield-lock-fill"></i>@T["Deposits held, not spent"]</span><span><i class="bi bi-credit-card-fill"></i>@T["Secure online payment"]</span></div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block"><div class="hero-art"><img src="/images/banners/hero-shelf.svg" alt="@T["Rentable items: camera, bicycle, speaker, tools and more"]"></div></div>
+            </div></div></section>
+            @if (Model.Banners.Count > 0)
+            {
+                <section class="section-tight"><div class="container"><div class="row g-3">
+                    @foreach (var b in Model.Banners)
+                    {
+                        var img = b.Has("FileId") ? "/files/" + b.Guid("FileId") : b.StrOrNull("StaticPath");
+                        <div class="col-lg-6"><div class="promo"><div class="p-body">
+                            <h3 class="h4 mt-1">@T.Pick(b, "Title")</h3>
+                            @if (b.Has("Subtitle")) { <p class="text-muted small mb-3">@T.Pick(b, "Subtitle")</p> }
+                            @if (b.Has("PromoCode")) { <div><span class="code">@b.Str("PromoCode")</span></div> }
+                            <a class="btn btn-primary mt-3 align-self-start" href="@(HtmlSanitizer.IsSafeUrl(b.Str("LinkUrl")) ? b.Str("LinkUrl") : "/browse")">@T["Explore"]</a>
+                        </div>@if (img is not null) {<img src="@img" alt="">}</div></div>
+                    }
+                </div></div></section>
+            }
+            break;
+        case "categories":
+            if (Model.Categories.Count == 0) break;
+            <section class="section-tight"><div class="container"><div class="section-head"><div><h2>@ST("categories", "Browse by category")</h2>@if (Sub("categories") is { Length: > 0 } cs) {<p>@cs</p>}</div><a href="/categories" class="fw-600 text-decoration-none">@T["All categories"] <i class="bi bi-arrow-right-short"></i></a></div>
+                <div class="row g-3">
+                    @foreach (var c in Model.Categories)
+                    {
+                        <div class="col-6 col-md-4 col-lg-3"><a class="cat-tile" href="/c/@c.Str("Slug")"><img src="@(c.Has("ImageFileId") ? "/files/" + c.Guid("ImageFileId") + "?w=480" : c.StrOrNull("ImagePath") ?? "/images/categories/other.svg")" alt=""><div><strong>@T.Pick(c, "Name")</strong><small>@(c.Int("Listings") == 1 ? T["1 listing"] : T.F("{0} listings", c.Int("Listings")))</small></div></a></div>
+                    }
+                </div></div></section>
+            break;
+        case "featured":
+            if (Model.Featured.Count == 0 && Model.Popular.Count == 0) break;
+            var featuredList = Model.Featured.Count > 0 ? Model.Featured : Model.Popular;
+            <section class="section-tight"><div class="container"><div class="section-head"><div><h2>@(Model.Featured.Count > 0 ? ST("featured", "Featured rentals") : T["Popular rentals"])</h2>@if (Model.Featured.Count > 0 && Sub("featured") is { Length: > 0 } fs) {<p>@fs</p>}</div><a href="/browse" class="fw-600 text-decoration-none">@T["Browse all"] <i class="bi bi-arrow-right-short"></i></a></div>
+                <partial name="~/Views/Catalog/_Grid.cshtml" model="(featuredList, Model.Favourites)" />
+            </div></section>
+            break;
+        case "rently":
+            if (Model.Rently.Count == 0) break;
+            <section class="section-tight"><div class="container"><div class="section-head"><div><h2>@ST("rently", "Rently-owned items")</h2>@if (Sub("rently") is { Length: > 0 } rs) {<p>@rs</p>}</div><a href="/browse?owner=R" class="fw-600 text-decoration-none">@T["See all"] <i class="bi bi-arrow-right-short"></i></a></div>
+                <partial name="~/Views/Catalog/_Grid.cshtml" model="(Model.Rently, Model.Favourites)" />
+            </div></section>
+            break;
+        case "how":
+            <section class="section bg-mist"><div class="container"><div class="section-head"><div><h2>@ST("how", "How Rently works")</h2>@if (Sub("how") is { Length: > 0 } hw) {<p>@hw</p>}</div><a href="/p/how-it-works" class="fw-600 text-decoration-none">@T["Full guide"] <i class="bi bi-arrow-right-short"></i></a></div>
+                <div class="steps-row">
+                    <div class="step"><h3>@T["Find it"]</h3><p>@T["Search by item, emirate and dates. Every listing shows the price, deposit and general pickup area."]</p></div>
+                    <div class="step"><h3>@T["Book and pay"]</h3><p>@T["Pay online. The deposit is held separately and released after return."]</p></div>
+                    <div class="step"><h3>@T["Collect"]</h3><p>@T["Get the pickup details after confirmation and collect at your chosen time."]</p></div>
+                    <div class="step"><h3>@T["Return"]</h3><p>@T["Hand it back, both sides confirm, and your deposit is released after the claim window."]</p></div>
+                </div></div></section>
+            break;
+        case "members":
+            <section class="section-tight"><div class="container"><div class="member-band"><div class="row g-4 align-items-center">
+                <div class="col-lg-7"><h2>@ST("members", "Earn from what you own")</h2><p>@(Sub("members") ?? T["List items you don't use every day."]) @T.F("You set the price and pickup times. Rently handles payments, deposits and verified renters for a {0} commission on member-owned rentals.", Fmt.Percent(commission))</p>
+                    <ul class="list-unstyled small mt-3" style="color:#CBE5DB"><li class="mb-2"><i class="bi bi-check2 me-2"></i>@T["Renters verify their ID before they can book"]</li><li class="mb-2"><i class="bi bi-check2 me-2"></i>@T["Deposits are held by Rently until the item is back"]</li><li><i class="bi bi-check2 me-2"></i>@T["Payouts to your UAE bank account"]</li></ul>
+                    <a class="btn btn-gold btn-lg mt-3" href="/become-a-member">@T["Become a member"]</a></div>
+                <div class="col-lg-5"><div class="calc">
+                    <div class="small mb-2" style="color:#CBE5DB">@T.F("Example: a rental worth {0}", Fmt.MoneyShort(200))</div>
+                    @UI.Ledger(new[] { ("Rental amount", Fmt.Money(200), ""), (T.F("Rently commission ({0})", Fmt.Percent(commission)), "−" + Fmt.Money(Pricing.R(200 * commission / 100)), "minus") }, ("You earn", Fmt.Money(200 - Pricing.R(200 * commission / 100))))
+                </div></div>
+            </div></div></div></section>
+            break;
+        case "faq":
+            if (Model.Faq.Count == 0) break;
+            <section class="section"><div class="container" style="max-width:860px"><div class="section-head"><div><h2>@ST("faq", "Questions")</h2></div><a href="/help" class="fw-600 text-decoration-none">@T["Help centre"] <i class="bi bi-arrow-right-short"></i></a></div>
+                <div class="accordion" id="homeFaq">
+                    @{ var i = 0; }
+                    @foreach (var f in Model.Faq)
+                    {
+                        i++;
+                        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#hf@(i)" aria-expanded="false" aria-controls="hf@(i)">@T.Pick(f, "Question")</button></h3>
+                            <div id="hf@(i)" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">@T.Pick(f, "Answer")</div></div></div>
+                    }
+                </div></div></section>
+            break;
+    }
+}
+@if (Model.Sections.Count == 0)
+{
+    <section class="section"><div class="container">@UI.Empty("shop", T.F("Welcome to {0}", Settings.Get(SettingKeys.SiteName)), "Start browsing rentals.", "/browse", "Browse rentals")</div></section>
+}

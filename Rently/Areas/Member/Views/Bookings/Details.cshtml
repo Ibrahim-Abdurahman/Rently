@@ -1,0 +1,209 @@
+@using Rently.Areas.Member
+@model MemberBookingPage
+@{
+    var b = Model.Booking;
+    var id = b.Int("BookingId");
+    var status = b.Str("Status");
+    var renterFirst = MemberSupport.FirstName(b.Str("RenterName"));
+    var pickupParties = Model.Handovers.Where(h => h.Str("Stage") == "Pickup").Select(h => h.Str("Party")).ToHashSet();
+    var openDispute = Model.Disputes.FirstOrDefault(d => d.Str("Status") is "Open" or "Under Review");
+    var depRemaining = Model.Deposit is { } dp ? dp.Dec("Amount") - dp.Dec("DeductedAmount") - dp.Dec("ReleasedAmount") : 0m;
+    var canClaim = openDispute is null && (status is BookingStatus.Returned or BookingStatus.ActiveRental or BookingStatus.Overdue or BookingStatus.ReturnDue or BookingStatus.ExtensionRequested
+        || (status == BookingStatus.Completed && b.DateOrNull("ReturnedUtc") is { } ret && ret.AddHours(Settings.GetInt(SettingKeys.DepositClaimWindowHours, 48)) > DateTime.UtcNow));
+    var canReview = status is BookingStatus.Returned or BookingStatus.Completed && Model.MyReview is null && Settings.GetBool(SettingKeys.MemberOwnerReviews, true);
+    var commissionBase = b.Dec("CommissionBase");
+}
+<partial name="_PageHead" model="@(new PageHead($"Booking {b.Str("BookingRef")}", $"{b.Str("ListingName")} · {renterFirst}", new[] { new Crumb("Bookings", "/member/bookings"), new Crumb(b.Str("BookingRef")) },
+    new HtmlString((b.Str("PaymentStatus") != "Pending" ? $"<a class=\"btn btn-light\" href=\"/member/bookings/{id}/receipt\"><i class=\"bi bi-file-earmark-pdf\"></i> {T["Receipt"]}</a>" : ""))))" />
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    @UI.Status(status)
+    @if (status == BookingStatus.PendingOwnerApproval && b.DateOrNull("OwnerResponseDueUtc") is { } due) { <span class="small text-muted">@T.F("Respond by {0} or the request expires and the renter is refunded.", Fmt.DateTime(due))</span> }
+    <span class="ms-auto">@MemberSupport.PostButton(Html, $"/member/bookings/{id}/message", Model.ConversationId is null ? "Message renter" : "Open conversation", "btn-light btn-sm", icon: "chat-dots")</span>
+</div>
+@if (Model.Suspended && status == BookingStatus.PendingOwnerApproval) { @UI.Notice("Your member account is suspended, so you can't accept new requests. Declining is still possible.", "warning") <div class="mb-3"></div> }
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        @* ---------- Actions for the current stage ---------- *@
+        @if (status == BookingStatus.PendingOwnerApproval)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["Booking request"]</h2></div><div class="panel-body">
+                <p>@T.F("{0} wants to rent {1} from {2} to {3}. Payment is already held.", renterFirst, b.Str("ListingName"), Fmt.DateTime(b.Date("StartUtc")), Fmt.DateTime(b.Date("EndUtc")))</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    @if (!Model.Suspended) { @MemberSupport.PostButton(Html, $"/member/bookings/{id}/approve", "Accept request", "btn-primary", "Accept this booking request?", icon: "check2") }
+                    @MemberSupport.PostButton(Html, $"/member/bookings/{id}/decline", "Decline", "btn-light", "Decline this request? The renter is refunded in full.", true, "Reason shared with the renter")
+                </div>
+            </div></section>
+        }
+        @if (status is BookingStatus.Confirmed or BookingStatus.ReadyForPickup)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["Pickup"]</h2>@if (status == BookingStatus.Confirmed) {<div>@MemberSupport.PostButton(Html, $"/member/bookings/{id}/ready", "Mark ready for pickup", "btn-light btn-sm")</div>}</div><div class="panel-body">
+                <p class="small text-muted">@T.F("Check the renter's Emirates ID or passport against the name on the booking ({0}), agree the item's condition together, then confirm. The rental starts when you and the renter have both confirmed.", b.Str("RenterName"))</p>
+                @if (pickupParties.Contains("Owner")) { @UI.Notice(pickupParties.Contains("Renter") ? "Pickup confirmed by both sides." : "You've confirmed the handover. Waiting for the renter to confirm in their account.", "success") }
+                else
+                {
+                    <form method="post" action="/member/bookings/@id/pickup" class="row g-2" data-confirm="@T["Confirm that you handed over the item?"]">
+                        @Html.AntiForgeryToken()
+                        <div class="col-md-6"><label class="form-label small" for="idCheck">@T["ID check"] <span class="req">*</span></label><select class="form-select form-select-sm" id="idCheck" name="idCheck" required><option value="">@T["Choose…"]</option><option value="Emirates ID checked">@T["Emirates ID checked"]</option><option value="Passport checked">@T["Passport checked"]</option></select></div>
+                        <div class="col-md-6"><label class="form-label small" for="pcond">@T["Condition at handover"]</label><select class="form-select form-select-sm" id="pcond" name="condition"><option value="Like new">@T["Like new"]</option><option value="Excellent">@T["Excellent"]</option><option value="Good" selected>@T["Good"]</option><option value="Fair – noted below">@T["Fair – noted below"]</option></select></div>
+                        <div class="col-md-6"><label class="form-label small" for="acc">@T["Accessories handed over"]</label><input class="form-control form-control-sm" id="acc" name="accessories" maxlength="600" placeholder="@T["Charger, 2 batteries, case"]"></div>
+                        <div class="col-md-6"><label class="form-label small" for="pnotes">@T["Notes (existing marks, fuel, etc.)"]</label><input class="form-control form-control-sm" id="pnotes" name="notes" maxlength="1000"></div>
+                        <div class="col-12"><button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-box-arrow-up-right"></i> @T["Confirm handover"]</button></div>
+                    </form>
+                }
+            </div></section>
+        }
+        @if (BookingStatus.IsInProgress(status))
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["Return"]</h2></div><div class="panel-body">
+                <p class="small text-muted">@T.F("Due back {0} (grace {1} min). Inspect the item when it comes back, then confirm. Late fees are calculated automatically and taken from the deposit.", Fmt.DateTime(b.Date("EndUtc")), b.Int("GraceMinutes"))</p>
+                @if (status == BookingStatus.Overdue) { @UI.Notice(T.F("This rental is overdue. Running late fee: {0}. Rently has reminded the renter.", Fmt.Money(b.Dec("LateFeeAmount"))), "danger") <div class="mb-2"></div> }
+                <form method="post" action="/member/bookings/@id/return" class="row g-2" data-confirm="@T["Confirm that the item has been returned to you?"]">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-5"><label class="form-label small" for="rcond">@T["Condition on return"] <span class="req">*</span></label><select class="form-select form-select-sm" id="rcond" name="condition" required>@foreach (var c in MemberSupport.ReturnConditions) { <option value="@c">@T[c]</option> }</select></div>
+                    <div class="col-md-7"><label class="form-label small" for="rnotes">@T["Inspection notes"]</label><input class="form-control form-control-sm" id="rnotes" name="notes" maxlength="1000" placeholder="@T["Required if damaged or parts are missing"]"></div>
+                    <div class="col-12"><button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-box-arrow-in-down-left"></i> @T["Confirm return"]</button></div>
+                </form>
+            </div></section>
+        }
+
+        @* ---------- Claims ---------- *@
+        @if (Model.Disputes.Count > 0 || canClaim)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["Claims"]</h2></div><div class="panel-body">
+                @foreach (var d in Model.Disputes)
+                {
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between flex-wrap gap-2"><strong>@d.Str("DisputeRef") · @T[d.Str("DisputeType")]</strong>@UI.Status(d.Str("Status"))</div>
+                        <div class="small text-muted">@T.F(d.Str("RaisedByType") == "Owner" ? "Opened by you on {0}" : "Opened by the renter on {0}", Fmt.Date(d.Date("CreatedUtc"))) · @T.F("claim {0}", Fmt.Money(d.Dec("ClaimAmount"))) · @T.F("decision due {0}", Fmt.Date(d.Date("DecisionDueUtc")))</div>
+                        <p class="mt-2 mb-2" style="white-space:pre-line">@d.Str("Description")</p>
+                        @if (d.Has("Decision")) { @UI.Notice(T.F("Decision: {0} – deducted {1}.", T[d.Str("Decision")], Fmt.Money(d.Dec("DeductAmount"))) + " " + d.Str("DecisionReason"), "info") }
+                        <ul class="list-unstyled small mb-2">
+                            @foreach (var e in Model.Evidence.Where(e => e.Int("DisputeId") == d.Int("DisputeId")))
+                            {
+                                <li class="border-top py-1"><span class="text-muted">@Fmt.DateTime(e.Date("CreatedUtc")) · @T[e.Str("ByType") == "Owner" ? "You" : e.Str("ByType") == "Admin" ? "Rently" : "Renter"]:</span> @e.Str("Note") @if (e.Has("FileId")) {<a href="/files/@e.Guid("FileId")" target="_blank" rel="noopener"><i class="bi bi-paperclip"></i> @T["file"]</a>}</li>
+                            }
+                        </ul>
+                        @if (d.Str("Status") is "Open" or "Under Review")
+                        {
+                            <form method="post" action="/member/bookings/@id/claims/@d.Int("DisputeId")/evidence" enctype="multipart/form-data" class="row g-2">
+                                @Html.AntiForgeryToken()
+                                <div class="col-md-7"><input class="form-control form-control-sm" name="note" maxlength="2000" placeholder="@T["Add a note for Rently"]" aria-label="@T["Evidence note"]"></div>
+                                <div class="col-md-3"><input class="form-control form-control-sm" type="file" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple aria-label="@T["Evidence files"]"></div>
+                                <div class="col-md-2"><button class="btn btn-light btn-sm w-100" type="submit">@T["Add"]</button></div>
+                            </form>
+                        }
+                    </div>
+                }
+                @if (canClaim)
+                {
+                    <p class="small text-muted">@T.F("Open a claim if the item was damaged, incomplete or returned late. Claims are settled from the deposit (remaining {0}); Rently reviews evidence from both sides.", Fmt.Money(depRemaining))</p>
+                    <form method="post" action="/member/bookings/@id/claim" enctype="multipart/form-data" class="row g-2" data-confirm="@T["Open a claim? The deposit stays on hold until Rently decides."]">
+                        @Html.AntiForgeryToken()
+                        <div class="col-md-6"><label class="form-label small" for="dtype">@T["What happened"] <span class="req">*</span></label><select class="form-select form-select-sm" id="dtype" name="disputeType" required>@foreach (var dt in DisputeService.Types) { <option value="@dt">@T[dt]</option> }</select></div>
+                        <div class="col-md-6"><label class="form-label small" for="damt">@T["Amount claimed (AED)"]</label><input class="form-control form-control-sm" type="number" step="0.01" min="0" max="@depRemaining" id="damt" name="claimAmount" value="0"></div>
+                        <div class="col-12"><label class="form-label small" for="ddesc">@T["Description"] <span class="req">*</span></label><textarea class="form-control form-control-sm" id="ddesc" name="description" rows="3" minlength="20" maxlength="2000" required></textarea></div>
+                        <div class="col-md-8"><label class="form-label small" for="dfiles">@T["Photos or repair quotes"]</label><input class="form-control form-control-sm" type="file" id="dfiles" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></div>
+                        <div class="col-md-4 d-flex align-items-end"><button class="btn btn-outline-danger btn-sm w-100" type="submit">@T["Open claim"]</button></div>
+                    </form>
+                }
+            </div></section>
+        }
+
+        @* ---------- Extensions ---------- *@
+        @if (Model.Extensions.Count > 0)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["Extensions"]</h2></div><div class="panel-body">
+                @foreach (var e in Model.Extensions)
+                {
+                    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center border-top py-2">
+                        <span>@T.F("Until {0} (+{1} d)", Fmt.DateTime(e.Date("RequestedEndUtc")), e.Int("ExtraDays")) · @Fmt.Money(e.Dec("ExtraAmount")) @UI.Status(e.Str("Status"))</span>
+                        @if (e.Str("Status") == "Pending")
+                        {
+                            <span>@MemberSupport.PostButton(Html, $"/member/extensions/{e.Int("ExtensionId")}/approve", "Approve", "btn-primary btn-sm", "Approve this extension?")
+                                @MemberSupport.PostButton(Html, $"/member/extensions/{e.Int("ExtensionId")}/decline", "Decline", "btn-light btn-sm", "Decline this extension?", true, "Reason shared with the renter")</span>
+                        }
+                    </div>
+                }
+            </div></section>
+        }
+
+        @* ---------- Reviews ---------- *@
+        @if (Model.RenterReview is { } rr)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T["Renter's review of you"]</h2></div><div class="panel-body">
+                @UI.Stars(rr.Int("ItemRating")) <strong class="ms-1">@rr.Str("Headline")</strong><p class="mt-1 mb-0">@rr.Str("Body")</p><a class="small" href="/member/reviews">@T["Respond on the reviews page"]</a>
+            </div></section>
+        }
+        @if (canReview)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T.F("Review {0}", renterFirst)</h2></div><div class="panel-body">
+                <form method="post" action="/member/bookings/@id/review" class="row g-2">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-3"><label class="form-label small" for="rating">@T["Rating"]</label><select class="form-select form-select-sm" id="rating" name="rating">@for (var i = 5; i >= 1; i--) { <option value="@i">@T.F("{0} star(s)", i)</option> }</select></div>
+                    <div class="col-md-9"><label class="form-label small" for="headline">@T["Headline"]</label><input class="form-control form-control-sm" id="headline" name="headline" maxlength="80" required></div>
+                    <div class="col-12"><label class="form-label small" for="body">@T["Your review"]</label><textarea class="form-control form-control-sm" id="body" name="body" rows="3" minlength="20" maxlength="2000" required></textarea></div>
+                    <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">@T["Post review"]</button></div>
+                </form>
+            </div></section>
+        }
+        else if (Model.MyReview is { } mr)
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>@T.F("Your review of {0}", renterFirst)</h2></div><div class="panel-body">@UI.Stars(mr.Int("ItemRating")) <strong class="ms-1">@mr.Str("Headline")</strong><p class="mt-1 mb-0">@mr.Str("Body")</p></div></section>
+        }
+
+        <section class="panel"><div class="panel-head"><h2>@T["Timeline"]</h2></div><div class="panel-body">
+            @UI.Timeline(Model.History.Select(h => ($"{T[h.Str("ToStatus")]}{(h.Has("Reason") ? " – " + T.Msg(h.Str("Reason")) : "")}", $"{Fmt.DateTime(h.Date("CreatedUtc"))} · {(h.Str("ActorType") == "User" ? h.Str("ActorName") : h.Str("ActorType") == "Admin" ? "Rently" : T["System"])}", true)))
+            @if (Model.Handovers.Count > 0 || Model.Conditions.Count > 0)
+            {
+                <h3 class="h6 mt-3">@T["Handover records"]</h3>
+                <ul class="list-unstyled small mb-0">
+                    @foreach (var h in Model.Handovers) { <li class="border-top py-1"><strong>@T[h.Str("Stage")]</strong> @T.F("confirmed by {0}", T[h.Str("Party")]) · @Fmt.DateTime(h.Date("ConfirmedUtc")) @(string.Join(" · ", new[] { h.StrOrNull("IdCheck") is { } ic ? T[ic] : null, h.StrOrNull("Condition") is { } hc ? T[hc] : null, h.StrOrNull("Accessories"), h.StrOrNull("Notes") }.Where(x => x is not null)))</li> }
+                    @foreach (var c in Model.Conditions) { <li class="border-top py-1"><strong>@T.F("{0} condition:", T[c.Str("Stage")])</strong> @T[c.Str("Condition")] @c.Str("Notes")</li> }
+                </ul>
+            }
+        </div></section>
+    </div>
+
+    <div class="col-xl-4">
+        <section class="panel mb-3"><div class="panel-body">
+            <div class="cell-item mb-3"><img src="@UI.ListingImage(b, "Img", "ImgPath")" alt=""><div><a class="fw-600" href="/member/listings/@b.Int("ListingId")">@b.Str("ListingName")</a><div class="small text-muted">@b.Str("PublicRef")</div></div></div>
+            @UI.Dl(("Pickup", Fmt.DateTime(b.Date("StartUtc"))), ("Return", Fmt.DateTime(b.Date("EndUtc"))), ("Duration", $"{T.F("{0} day(s)", b.Int("Days"))} – {b.Str("PriceBasis")}"),
+                ("Pickup location", b.Str("PickupLocationText")), ("Return location", b.Str("ReturnLocationText")))
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>@T["Renter"]</h2></div><div class="panel-body">
+            <div class="cell-person mb-2">@UI.Avatar(renterFirst, b.Has("RenterPhoto") ? b.Guid("RenterPhoto") : null)<div><span class="fw-600">@renterFirst</span>
+                <div class="small">@if (b.Bool("IdentityVerified")) {<span class="status status-success">@T["ID verified"]</span>} else {<span class="status status-warning">@T["ID not verified"]</span>}</div></div></div>
+            <p class="small text-muted mb-0">@T.F("Member since {0}", Fmt.Date(b.Date("RenterSince"))) · @T.F("{0} completed rental(s)", b.Int("RenterCompleted"))</p>
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>@T["Your money"]</h2></div><div class="panel-body">
+            @UI.Ledger(new List<(string, string, string)>
+            {
+                (T["Rental"] + " (" + b.Str("PriceBasis") + ")", Fmt.Money(b.Dec("RentalAmount")), ""),
+                ("Discounts", "− " + Fmt.Money(b.Dec("DiscountAmount")), b.Dec("DiscountAmount") > 0 ? "" : "muted"),
+                ("Extra charges", Fmt.Money(b.Dec("AdditionalFees")), b.Dec("AdditionalFees") > 0 ? "" : "muted"),
+                ("Rental value", Fmt.Money(commissionBase), ""),
+                (T.F("Rently commission ({0}%)", b.Dec("CommissionRate").ToString("0.##")), "− " + Fmt.Money(b.Dec("CommissionAmount")), "neg"),
+            }, ("Your earning", Fmt.Money(b.Dec("MemberEarningAmount"))))
+            @if (Model.Earning is { } earn)
+            {
+                <p class="small mt-2 mb-0">@T["Earning status:"] @UI.Status(earn.Str("Status")) @if (earn.Dec("Adjustments") != 0) {<span>· @T.F("adjustments {0}", Fmt.Money(earn.Dec("Adjustments"))) · @T.F("net {0}", Fmt.Money(earn.Dec("NetAmount")))</span>} @if (earn.Has("AvailableFromUtc") && earn.Str("Status") == "Pending") {<span>· @T.F("available from {0}", Fmt.DateTime(earn.Date("AvailableFromUtc")))</span>}</p>
+            }
+            @if (b.Dec("LateFeeAmount") > 0) { <p class="small mt-2 mb-0">@T.F("Late fee: {0} (credited to you, less commission, from the deposit).", Fmt.Money(b.Dec("LateFeeAmount")))</p> }
+            <p class="small text-muted mt-2 mb-0">@T["The renter's service fee and VAT go to Rently and are not part of your earning."]</p>
+        </div></section>
+        @if (Model.Deposit is { } dep)
+        {
+            @UI.Held(Fmt.Money(dep.Dec("Amount")), T.F("Status: {0}. Deducted {1}, released {2}.", T[dep.Str("Status")], Fmt.Money(dep.Dec("DeductedAmount")), Fmt.Money(dep.Dec("ReleasedAmount"))) + (dep.Has("ReleaseDueUtc") && dep.Str("Status") == "Refundable" ? " " + T.F("Released automatically on {0} unless you open a claim.", Fmt.DateTime(dep.Date("ReleaseDueUtc"))) : ""))
+            <div class="mb-3"></div>
+        }
+        else if (b.Dec("DepositAmount") > 0) { @UI.Held(Fmt.Money(b.Dec("DepositAmount")), "Held by Rently once the booking is paid.") <div class="mb-3"></div> }
+        @if (BookingStatus.IsCancellable(status))
+        {
+            <section class="panel"><div class="panel-body">
+                <p class="small text-muted mb-2">@T.F("Cancelling refunds the renter in full and may count towards a member penalty. You can't cancel within {0} hours of pickup.", Settings.GetInt(SettingKeys.CancelMemberCutoffHours, 24))</p>
+                @MemberSupport.PostButton(Html, $"/member/bookings/{id}/cancel", "Cancel booking", "btn-outline-danger btn-sm w-100", "Cancel this booking? The renter receives a full refund.", true, "Reason shared with the renter")
+            </div></section>
+        }
+    </div>
+</div>

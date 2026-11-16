@@ -1,0 +1,73 @@
+@model Rently.Areas.Admin.Controllers.MemberDetailModel
+@{
+    var m = Model.Member;
+    var id = m.Int("UserId");
+    var b = Model.Balances;
+    ViewData["Title"] = m.Str("DisplayName");
+    var head = Rently.Areas.Admin.AdminOps.Head(m.Str("DisplayName"), $"{m.Str("FullName")} · {m.Str("Email")} · member since {Fmt.Date(m.Date("ApprovedUtc"))}", "Members", "/admin/members",
+        new HtmlString($"<a class=\"btn btn-light\" href=\"/admin/users/{id}\">User account</a>"));
+}
+<partial name="_PageHead" model="head" />
+<div class="kpi-strip">
+    @UI.Kpi("Pending earnings", Fmt.Money(b.Pending), "Waiting for return + claim window")
+    @UI.Kpi("Available", Fmt.Money(b.Available))
+    @UI.Kpi("In payout", Fmt.Money(b.Requested))
+    @UI.Kpi("Paid out", Fmt.Money(b.Paid))
+    @UI.Kpi("Commission earned", Fmt.Money(b.LifetimeCommission))
+    @UI.Kpi("Rating", m.Dec("Rating") > 0 ? m.Dec("Rating").ToString("0.0") + " (" + m.Int("RatingCount") + ")" : "—")
+</div>
+<div class="row g-3 mt-1">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Listings (@Model.Listings.Count)</h2></div>
+            @if (Model.Listings.Count == 0) { @UI.Empty("grid", "No listings", "This member hasn't listed anything yet.") }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn table-hover"><thead><tr><th>Item</th><th class="text-end">Daily</th><th class="text-end">Bookings</th><th>Status</th></tr></thead><tbody>
+                @foreach (var l in Model.Listings) { <tr><td><div class="cell-item"><img src="@UI.ListingImage(l, "Img", "ImgPath")" alt=""><div><a class="fw-600 text-reset" href="/admin/listings/@l.Int("ListingId")">@l.Str("Name")</a><div class="small text-muted">@l.Str("PublicRef")</div></div></div></td><td class="text-end">@Fmt.Money(l.Dec("DailyPrice"))</td><td class="text-end">@l.Int("BookingCount")</td><td>@UI.Status(l.Str("Status"))</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Recent bookings</h2></div>
+            @if (Model.Bookings.Count == 0) { @UI.Empty("journal", "No bookings", "") }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Booking</th><th>Item</th><th>Pickup</th><th class="text-end">Rental</th><th class="text-end">Member earning</th><th>Status</th></tr></thead><tbody>
+                @foreach (var r in Model.Bookings) { <tr><td><a href="/admin/bookings/@r.Int("BookingId")">@r.Str("BookingRef")</a></td><td>@r.Str("Name")</td><td>@Fmt.Date(r.Date("StartUtc"))</td><td class="text-end">@Fmt.Money(r.Dec("CommissionBase"))</td><td class="text-end">@Fmt.Money(r.Dec("MemberEarningAmount"))</td><td>@UI.Status(r.Str("Status"))</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="panel"><div class="panel-head"><h2>Payouts</h2></div>
+            @if (Model.Payouts.Count == 0) { @UI.Empty("bank", "No payouts", "") }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Payout</th><th>Requested</th><th class="text-end">Amount</th><th>Bank ref</th><th>Status</th></tr></thead><tbody>
+                @foreach (var p in Model.Payouts) { <tr><td><a href="/admin/payouts/@p.Int("PayoutId")">@p.Str("PayoutRef")</a></td><td>@Fmt.Date(p.Date("RequestedUtc"))</td><td class="text-end">@Fmt.Money(p.Dec("Amount"))</td><td>@p.Str("BankReference")</td><td>@UI.Status(p.Str("Status"))</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Profile</h2>@UI.Status(m.Str("Status"))</div><div class="panel-body">
+            @UI.Dl(("Public area", m.Str("PublicArea") + ", " + m.Str("Emirate")), ("Tier", m.Str("Tier")), ("Completed rentals", m.Int("CompletedRentals").ToString()), ("Bio", m.StrOrNull("Bio")),
+                ("Payout bank", Model.Account is null ? null : $"{Model.Account.Str("BankName")} · •••• {Model.Account.Str("IbanLast4")}"), ("IBAN active from", Model.Account is null ? null : Fmt.Date(Model.Account.Date("ActiveFromUtc"))))
+            <form method="post" action="/admin/members/@id/tier" class="mt-3">@Html.AntiForgeryToken()
+                <label class="form-label small" for="tier">Tier</label>
+                <div class="input-group input-group-sm"><select class="form-select" id="tier" name="tier">@foreach (var t in Rently.Areas.Admin.Controllers.MembersController.Tiers) { <option selected="@(t == m.Str("Tier"))">@t</option> }</select><button class="btn btn-light" type="submit">Save</button></div>
+            </form>
+            <div class="mt-3">
+            @if (m.Str("Status") == "Suspended")
+            {
+                <form method="post" action="/admin/members/@id/reinstate" data-confirm="Reinstate this member? Listings hidden by the suspension are published again." data-reason="Reason">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm w-100" type="submit">Reinstate member</button></form>
+            }
+            else
+            {
+                <form method="post" action="/admin/members/@id/suspend" data-confirm="Suspend this member? Their published listings are hidden. Existing bookings continue." data-reason="Reason (shared with the member)" data-reason-min="10" data-danger>@Html.AntiForgeryToken()<button class="btn btn-outline-danger btn-sm w-100" type="submit">Suspend member</button></form>
+            }
+            </div>
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Status history</h2></div><div class="panel-body">
+            @if (Model.History.Count == 0) { <p class="text-muted small mb-0">No changes.</p> }
+            else { @UI.Timeline(Model.History.Select(h => ($"{h.Str("NewStatus")}{(h.Has("Reason") ? " – " + h.Str("Reason") : "")}", Fmt.DateTime(h.Date("CreatedUtc")) + (h.Has("StaffName") ? " · " + h.Str("StaffName") : ""), true))) }
+        </div></section>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+@{
+    var refunds = (List<Row>)ViewData["Refunds"]!;
+    var deposits = (List<Row>)ViewData["Deposits"]!;
+    var rental = refunds.Where(r => r.Str("Kind") != "Deposit").ToList();
+    var depReturns = refunds.Where(r => r.Str("Kind") == "Deposit").ToList();
+}
+<partial name="_PageHead" model='new PageHead("Refunds and deposits", "Refunds go back to the card you paid with. Typical time: " + ViewData["ProcessingText"] + ".", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Refunds and deposits") })' />
+<div class="kpi-strip mb-3">
+    @UI.Kpi("Deposits held now", Fmt.Money(deposits.Where(d => d.Str("Status") is "Held" or "Refundable" or "Disputed").Sum(d => d.Dec("Amount") - d.Dec("ReleasedAmount") - d.Dec("DeductedAmount"))), null, null, "shield-lock")
+    @UI.Kpi("Refunds in progress", Fmt.Money(refunds.Where(r => r.Str("Status") is "Pending" or "Requested").Sum(r => r.Dec("Amount"))), null, null, "hourglass-split")
+    @UI.Kpi("Refunded to date", Fmt.Money(refunds.Where(r => r.Str("Status") == "Completed").Sum(r => r.Dec("Amount"))), null, null, "arrow-counterclockwise")
+</div>
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T["Security deposits"]</h2></div>
+    @if (deposits.Count == 0) { @UI.Empty("shield-lock", "No deposits", "Deposits you pay with bookings will appear here.") }
+    else
+    {
+        <div class="table-wrap"><table class="table table-rn">
+            <thead><tr><th>@T["Booking"]</th><th>@T["Item"]</th><th class="text-end">@T["Deposit"]</th><th class="text-end">@T["Deducted"]</th><th class="text-end">@T["Returned"]</th><th>@T["Status"]</th><th>@T["Release"]</th></tr></thead>
+            <tbody>
+            @foreach (var d in deposits)
+            {
+                <tr><td><a href="/customer/bookings/@d.Int("BookingId")">@d.Str("BookingRef")</a></td><td>@d.Str("ListingName")</td>
+                    <td class="text-end">@Fmt.Money(d.Dec("Amount"))</td><td class="text-end">@Fmt.Money(d.Dec("DeductedAmount"))</td><td class="text-end">@Fmt.Money(d.Dec("ReleasedAmount"))</td>
+                    <td>@UI.Status(d.Str("Status"))</td>
+                    <td class="small">@(d.Has("ReleasedUtc") ? T.F("Released {0}", Fmt.Date(d.Date("ReleasedUtc"))) : d.Has("ReleaseDueUtc") ? T.F("Due {0}", Fmt.DateTime(d.Date("ReleaseDueUtc"))) : T["After return"])</td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+@foreach (var (title, list, empty) in new[] { ("Rental refunds", rental, "Refunds from cancellations or decisions appear here."), ("Deposit returns", depReturns, "Money sent back from your deposits appears here.") })
+{
+    <section class="panel mb-3">
+        <div class="panel-head"><h2>@T[title]</h2></div>
+        @if (list.Count == 0) { @UI.Empty("arrow-counterclockwise", "Nothing yet", empty) }
+        else
+        {
+            <div class="table-wrap"><table class="table table-rn">
+                <thead><tr><th>@T["Refund"]</th><th>@T["Booking"]</th><th>@T["Reason"]</th><th class="text-end">@T["Amount"]</th><th>@T["Status"]</th><th>@T["Date"]</th></tr></thead>
+                <tbody>
+                @foreach (var r in list)
+                {
+                    <tr><td>@r.Str("RefundRef")</td><td><a href="/customer/bookings/@r.Int("BookingId")">@r.Str("BookingRef")</a><div class="small text-muted">@r.Str("ListingName")</div></td>
+                        <td class="small">@T.Msg(r.Str("Reason"))</td><td class="text-end">@Fmt.Money(r.Dec("Amount"))</td><td>@UI.Status(r.Str("Status"))</td>
+                        <td class="small text-nowrap">@Fmt.Date(r.DateOrNull("CompletedUtc") ?? r.Date("CreatedUtc"))</td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </section>
+}

@@ -1,0 +1,109 @@
+@model Rently.Areas.Admin.Controllers.InventoryFormModel
+@{
+    var f = Model.Form;
+    var isNew = f.ListingId == 0;
+    ViewData["Title"] = isNew ? "Add Rently-owned item" : "Edit " + f.Name;
+    var head = Rently.Areas.Admin.AdminOps.Head(isNew ? "Add Rently-owned item" : "Edit " + f.Name, "Rently-owned items carry no member commission; revenue is allocated to Rently.", "Rently inventory", "/admin/inventory");
+    var cur = Settings.Get(SettingKeys.Currency);
+    string? Err(string k) => ViewData.ModelState.TryGetValue(k, out var s) && s.Errors.Count > 0 ? s.Errors[0].ErrorMessage : null;
+    string Inv(string k) => Err(k) is null ? "" : " is-invalid";
+    var specs = Enumerable.Range(0, Math.Max(f.SpecName.Length, 0) + 3).ToList();
+}
+<partial name="_PageHead" model="head" />
+<form method="post" action="/admin/inventory/save" enctype="multipart/form-data" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ListingId" value="@f.ListingId">
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <section class="panel mb-3"><div class="panel-head"><h2>Item</h2></div><div class="panel-body"><div class="row g-3">
+                <div class="col-md-8"><label class="form-label" for="Name">Name <span class="req">*</span></label><input class="form-control@(Inv("Name"))" id="Name" name="Name" value="@f.Name" maxlength="80" required><div class="invalid-feedback">@Err("Name")</div></div>
+                <div class="col-md-4"><label class="form-label" for="AssetTag">Asset tag</label><input class="form-control" id="AssetTag" name="AssetTag" value="@f.AssetTag" maxlength="40"></div>
+                <div class="col-md-6"><label class="form-label" for="CategoryId">Category <span class="req">*</span></label><select class="form-select@(Inv("CategoryId"))" id="CategoryId" name="CategoryId" required><option value="">Choose…</option>@foreach (var c in Model.Categories) { <option value="@c.Int("CategoryId")" selected="@(c.Int("CategoryId") == f.CategoryId)">@c.Str("Name")</option> }</select><div class="invalid-feedback">@Err("CategoryId")</div></div>
+                <div class="col-md-6"><label class="form-label" for="SubcategoryId">Subcategory</label><select class="form-select@(Inv("SubcategoryId"))" id="SubcategoryId" name="SubcategoryId"><option value="">None</option>
+                    @foreach (var g in Model.Subcategories.GroupBy(s => s.Int("CategoryId"))) { <optgroup label="@(Model.Categories.FirstOrDefault(c => c.Int("CategoryId") == g.Key)?.Str("Name"))">@foreach (var s in g) { <option value="@s.Int("SubcategoryId")" selected="@(s.Int("SubcategoryId") == f.SubcategoryId)">@s.Str("Name")</option> }</optgroup> }</select><div class="invalid-feedback">@Err("SubcategoryId")</div></div>
+                <div class="col-md-4"><label class="form-label" for="Brand">Brand</label><input class="form-control" id="Brand" name="Brand" value="@f.Brand" maxlength="60"></div>
+                <div class="col-md-4"><label class="form-label" for="Model">Model</label><input class="form-control" id="Model" name="Model" value="@f.Model" maxlength="60"></div>
+                <div class="col-md-4"><label class="form-label" for="Condition">Condition</label><select class="form-select" id="Condition" name="Condition">@foreach (var c in Rently.Areas.Admin.Controllers.InventoryController.Conditions) { <option selected="@(c == f.Condition)">@c</option> }</select></div>
+                <div class="col-12"><label class="form-label" for="Description">Description <span class="req">*</span></label><textarea class="form-control@(Inv("Description"))" id="Description" name="Description" rows="5" maxlength="4000" required data-count="#dcount">@f.Description</textarea><div class="invalid-feedback">@Err("Description")</div><div class="form-text" id="dcount"></div></div>
+            </div></div></section>
+            <section class="panel mb-3"><div class="panel-head"><h2>Photos</h2></div><div class="panel-body">
+                @if (Model.Images.Count > 0)
+                {
+                    <div class="thumbs mb-2">
+                        @foreach (var i in Model.Images)
+                        {
+                            var src = i.Has("FileId") ? "/files/" + i.Guid("FileId") : i.Str("StaticPath");
+                            <div class="thumb"><img src="@src" alt="Item photo">
+                                <div class="d-flex gap-1 justify-content-center mt-1">
+                                    <button class="btn btn-light btn-sm p-0 px-1" type="submit" form="pp@(i.Int("ImageId"))" title="Make main photo" aria-label="Make main photo"><i class="bi bi-star"></i></button>
+                                    <button class="btn btn-light btn-sm p-0 px-1 text-danger" type="submit" form="pd@(i.Int("ImageId"))" title="Remove" aria-label="Remove photo"><i class="bi bi-trash"></i></button>
+                                </div></div>
+                        }
+                    </div>
+                }
+                <label class="form-label" for="photos">Add photos</label>
+                <input class="form-control@(Inv("photos"))" type="file" id="photos" name="photos" multiple accept="image/jpeg,image/png,image/webp" data-preview="#newphotos"><div class="invalid-feedback">@Err("photos")</div>
+                <div class="form-text">JPG, PNG or WEBP. Up to @Settings.GetInt(SettingKeys.ListingMaxImages, 10) photos, @Settings.GetInt(SettingKeys.UploadMaxMb, 8) MB each.</div>
+                <div class="thumbs" id="newphotos"></div>
+            </div></section>
+            <section class="panel mb-3"><div class="panel-head"><h2>Specifications</h2></div><div class="panel-body">
+                @foreach (var i in specs)
+                {
+                    <div class="row g-2 mb-2"><div class="col-5"><input class="form-control form-control-sm" name="SpecName" value="@(i < f.SpecName.Length ? f.SpecName[i] : "")" maxlength="60" placeholder="e.g. Sensor" aria-label="Specification name"></div>
+                        <div class="col-7"><input class="form-control form-control-sm" name="SpecValue" value="@(i < f.SpecValue.Length ? f.SpecValue[i] : "")" maxlength="200" placeholder="e.g. 33 MP full frame" aria-label="Specification value"></div></div>
+                }
+            </div></section>
+            <section class="panel mb-3"><div class="panel-head"><h2>Terms and instructions</h2></div><div class="panel-body"><div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="PickupInstructions">Pickup instructions</label><textarea class="form-control" id="PickupInstructions" name="PickupInstructions" rows="3" maxlength="1000">@f.PickupInstructions</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="ReturnInstructions">Return instructions</label><textarea class="form-control" id="ReturnInstructions" name="ReturnInstructions" rows="3" maxlength="1000">@f.ReturnInstructions</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="RentalTerms">Rental terms</label><textarea class="form-control" id="RentalTerms" name="RentalTerms" rows="3" maxlength="2000">@f.RentalTerms</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="DamageTerms">Damage terms</label><textarea class="form-control" id="DamageTerms" name="DamageTerms" rows="3" maxlength="1000">@f.DamageTerms</textarea></div>
+                <div class="col-md-4"><label class="form-label" for="CancellationPolicy">Cancellation policy</label><select class="form-select" id="CancellationPolicy" name="CancellationPolicy">@foreach (var p in Rently.Areas.Admin.Controllers.InventoryController.Policies) { <option selected="@(p == f.CancellationPolicy)">@p</option> }</select></div>
+                <div class="col-md-4"><label class="form-label" for="GraceMinutes">Late grace period</label><div class="input-group"><input class="form-control" type="number" min="0" max="600" id="GraceMinutes" name="GraceMinutes" value="@f.GraceMinutes"><span class="input-group-text">min</span></div></div>
+                <div class="col-md-2"><label class="form-label" for="LateFeeHourly">Late fee / h</label><input class="form-control@(Inv("LateFeeHourly"))" type="number" step="0.01" min="0" id="LateFeeHourly" name="LateFeeHourly" value="@f.LateFeeHourly"></div>
+                <div class="col-md-2"><label class="form-label" for="LateFeeDailyMax">Daily cap</label><input class="form-control" type="number" step="0.01" min="0" id="LateFeeDailyMax" name="LateFeeDailyMax" value="@f.LateFeeDailyMax"></div>
+            </div></div></section>
+        </div>
+        <div class="col-lg-4">
+            <section class="panel mb-3"><div class="panel-head"><h2>Status</h2></div><div class="panel-body">
+                <select class="form-select@(Inv("Status"))" name="Status" aria-label="Status">@foreach (var s in Rently.Areas.Admin.Controllers.InventoryController.Statuses) { <option selected="@(s == f.Status)">@s</option> }</select>
+                <div class="form-text">Rently items are published directly; no approval step.</div>
+                <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="InstantBooking" name="InstantBooking" value="true" checked="@f.InstantBooking"><label class="form-check-label" for="InstantBooking">Instant booking</label></div>
+            </div></section>
+            <section class="panel mb-3"><div class="panel-head"><h2>Pricing</h2></div><div class="panel-body"><div class="row g-2">
+                <div class="col-12"><label class="form-label" for="DailyPrice">Per day <span class="req">*</span></label><div class="input-group"><span class="input-group-text">@cur</span><input class="form-control@(Inv("DailyPrice"))" type="number" step="0.01" min="1" id="DailyPrice" name="DailyPrice" value="@(f.DailyPrice > 0 ? f.DailyPrice : null)" required><div class="invalid-feedback">@Err("DailyPrice")</div></div></div>
+                <div class="col-6"><label class="form-label" for="WeeklyPrice">Per week</label><input class="form-control@(Inv("WeeklyPrice"))" type="number" step="0.01" min="0" id="WeeklyPrice" name="WeeklyPrice" value="@f.WeeklyPrice"></div>
+                <div class="col-6"><label class="form-label" for="MonthlyPrice">Per month</label><input class="form-control" type="number" step="0.01" min="0" id="MonthlyPrice" name="MonthlyPrice" value="@f.MonthlyPrice"></div>
+                <div class="col-4"><label class="form-label small" for="d3">3+ days %</label><input class="form-control@(Inv("Discount3Days"))" type="number" step="0.01" min="0" id="d3" name="Discount3Days" value="@f.Discount3Days"></div>
+                <div class="col-4"><label class="form-label small" for="d7">7+ days %</label><input class="form-control@(Inv("Discount7Days"))" type="number" step="0.01" min="0" id="d7" name="Discount7Days" value="@f.Discount7Days"></div>
+                <div class="col-4"><label class="form-label small" for="d28">28+ days %</label><input class="form-control@(Inv("Discount28Days"))" type="number" step="0.01" min="0" id="d28" name="Discount28Days" value="@f.Discount28Days"></div>
+                <div class="col-6"><label class="form-label" for="Deposit">Deposit <span class="req">*</span></label><input class="form-control@(Inv("Deposit"))" type="number" step="0.01" min="0" id="Deposit" name="Deposit" value="@f.Deposit" required><div class="invalid-feedback">@Err("Deposit")</div></div>
+                <div class="col-6"><label class="form-label" for="ReplacementValue">Replacement value</label><input class="form-control" type="number" step="0.01" min="0" id="ReplacementValue" name="ReplacementValue" value="@f.ReplacementValue"></div>
+            </div></div></section>
+            <section class="panel mb-3"><div class="panel-head"><h2>Location and timing</h2></div><div class="panel-body"><div class="row g-2">
+                <div class="col-12"><label class="form-label" for="RentlyLocationId">Stored at / pickup <span class="req">*</span></label><select class="form-select@(Inv("RentlyLocationId"))" id="RentlyLocationId" name="RentlyLocationId" required><option value="">Choose…</option>@foreach (var l in Model.Locations) { <option value="@l.Int("LocationId")" selected="@(l.Int("LocationId") == f.RentlyLocationId)">@l.Str("Name") (@l.Str("Emirate"))</option> }</select><div class="invalid-feedback">@Err("RentlyLocationId")</div>
+                    @if (Model.Locations.Count == 0) { <div class="form-text text-danger">Add a Rently location first.</div> }</div>
+                <div class="col-12"><label class="form-label" for="ReturnRentlyLocationId">Return to</label><select class="form-select" id="ReturnRentlyLocationId" name="ReturnRentlyLocationId"><option value="">Same as pickup</option>@foreach (var l in Model.Locations) { <option value="@l.Int("LocationId")" selected="@(l.Int("LocationId") == f.ReturnRentlyLocationId)">@l.Str("Name")</option> }</select></div>
+                <div class="col-6"><label class="form-label small" for="MinDays">Min days</label><input class="form-control@(Inv("MaxDays"))" type="number" min="1" id="MinDays" name="MinDays" value="@f.MinDays"></div>
+                <div class="col-6"><label class="form-label small" for="MaxDays">Max days</label><input class="form-control@(Inv("MaxDays"))" type="number" min="1" id="MaxDays" name="MaxDays" value="@f.MaxDays"><div class="invalid-feedback">@Err("MaxDays")</div></div>
+                <div class="col-6"><label class="form-label small" for="MinNoticeHours">Notice (hours)</label><input class="form-control@(Inv("MinNoticeHours"))" type="number" min="0" id="MinNoticeHours" name="MinNoticeHours" value="@f.MinNoticeHours"></div>
+                <div class="col-6"><label class="form-label small" for="BufferHours">Buffer (hours)</label><input class="form-control" type="number" min="0" id="BufferHours" name="BufferHours" value="@f.BufferHours"></div>
+                <div class="col-6"><label class="form-label small" for="PickupFrom">Pickup from</label><input class="form-control@(Inv("PickupFrom"))" type="time" id="PickupFrom" name="PickupFrom" value="@f.PickupFrom"></div>
+                <div class="col-6"><label class="form-label small" for="PickupTo">Pickup until</label><input class="form-control" type="time" id="PickupTo" name="PickupTo" value="@f.PickupTo"></div>
+                <div class="col-6"><label class="form-label small" for="ReturnFrom">Return from</label><input class="form-control" type="time" id="ReturnFrom" name="ReturnFrom" value="@f.ReturnFrom"></div>
+                <div class="col-6"><label class="form-label small" for="ReturnTo">Return until</label><input class="form-control" type="time" id="ReturnTo" name="ReturnTo" value="@f.ReturnTo"></div>
+                @if (Err("PickupFrom") is { } pe) { <div class="col-12 small text-danger">@pe</div> }
+            </div></div></section>
+            <section class="panel mb-3"><div class="panel-head"><h2>Asset</h2></div><div class="panel-body"><div class="row g-2">
+                <div class="col-6"><label class="form-label small" for="PurchasePrice">Purchase price</label><input class="form-control@(Inv("PurchasePrice"))" type="number" step="0.01" min="0" id="PurchasePrice" name="PurchasePrice" value="@f.PurchasePrice"></div>
+                <div class="col-6"><label class="form-label small" for="PurchaseDate">Purchase date</label><input class="form-control" type="date" id="PurchaseDate" name="PurchaseDate" value="@f.PurchaseDate?.ToString("yyyy-MM-dd")"></div>
+            </div></div></section>
+            <div class="d-grid gap-2"><button class="btn btn-primary" type="submit">Save item</button><a class="btn btn-light" href="@(isNew ? "/admin/inventory" : $"/admin/inventory/{f.ListingId}")">Cancel</a></div>
+        </div>
+    </div>
+</form>
+@foreach (var i in Model.Images)
+{
+    <form id="pp@(i.Int("ImageId"))" method="post" action="/admin/inventory/@f.ListingId/photos/@i.Int("ImageId")/primary" class="d-none">@Html.AntiForgeryToken()</form>
+    <form id="pd@(i.Int("ImageId"))" method="post" action="/admin/inventory/@f.ListingId/photos/@i.Int("ImageId")/delete" class="d-none" data-confirm="Remove this photo?" data-danger>@Html.AntiForgeryToken()</form>
+}

@@ -1,0 +1,21 @@
+@using Rently.Areas.Admin
+@model List<Row>
+@{ ViewData["Title"] = "My notifications"; }
+<partial name="_PageHead" model='new PageHead("My notifications", "Alerts for staff: new claims, payouts, overdue rentals and more.", new[] { Fin.Home, new Crumb("My notifications") }, Model.Any(n => !n.Bool("IsRead")) ? Fin.PostButton(Context, "/admin/notifications/inbox/read", "Mark all as read") : null)' />
+<section class="panel">
+    @if (Model.Count == 0) { @UI.Empty("bell", "No notifications", "You're all caught up.") }
+    else
+    {
+        <div class="list-group list-group-flush">
+        @foreach (var n in Model)
+        {
+            <form method="post" action="/admin/notifications/inbox/read" class="list-group-item d-flex gap-3 align-items-start @(n.Bool("IsRead") ? "" : "bg-light")">
+                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@n.Long("NotificationId")">
+                <i class="bi bi-@(n.Bool("IsRead") ? "bell" : "bell-fill text-primary") mt-1"></i>
+                <div class="flex-grow-1"><div class="@(n.Bool("IsRead") ? "" : "fw-600")">@n.Str("Title")</div><div class="small text-muted">@n.Str("Body")</div><div class="small text-muted">@Fmt.Ago(n.Date("CreatedUtc"))</div></div>
+                <button class="btn btn-light btn-sm" type="submit">@(n.Has("Link") ? "Open" : "Mark read")</button>
+            </form>
+        }
+        </div>
+    }
+</section>

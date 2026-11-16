@@ -1,0 +1,13 @@
+@{
+    // Log in, register, password reset and email verification sit inside the public website (same header and footer),
+    // so a customer or member never feels sent to a back office. The admin login keeps its own _AuthLayout.
+    Layout = "_Layout";
+    ViewData["NoIndex"] = true;
+}
+<section class="acct-auth">
+    <div class="container">
+        <div class="acct-auth-card@(ViewData["Wide"] is true ? " wide" : "")">
+            @RenderBody()
+        </div>
+    </div>
+</section>

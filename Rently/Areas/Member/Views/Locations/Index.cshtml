@@ -1,0 +1,45 @@
+@using Rently.Areas.Member
+@model List<Row>
+@{
+    ViewData["Title"] = "Pickup locations";
+    var f = (LocationForm)ViewData["Form"]!;
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+    string Inv(string key) => Err(key) is null ? "" : " is-invalid";
+}
+<partial name="_PageHead" model="@(new PageHead("Pickup locations", "Where renters collect and return your items. Only the area is shown until a booking is confirmed.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Pickup locations") }))" />
+<div class="row g-3">
+    <div class="col-lg-7">
+        <section class="panel"><div class="panel-head"><h2>@T["Your locations"]</h2></div>
+            @if (Model.Count == 0) { @UI.Empty("geo-alt", "No pickup locations yet", "Add one to start listing items.") }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>@T["Name"]</th><th>@T["Area"]</th><th>@T["Listings"]</th><th></th></tr></thead><tbody>
+                @foreach (var r in Model)
+                {
+                    <tr><td><span class="fw-600">@r.Str("Name")</span>@if (r.Bool("IsDefault")) {<span class="status status-info ms-1">@T["Default"]</span>}<div class="small text-muted">@r.Str("Address")</div></td>
+                        <td>@r.Str("PublicArea"), @T[r.Str("Emirate")]</td><td>@r.Int("Listings")</td>
+                        <td class="text-end text-nowrap"><a class="btn btn-light btn-sm" href="/member/locations?edit=@r.Int("MemberLocationId")">@T["Edit"]</a>
+                            @MemberSupport.PostButton(Html, $"/member/locations/{r.Int("MemberLocationId")}/delete", "Remove", "btn-light btn-sm", "Remove this location?", true)</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="panel"><div class="panel-head"><h2>@T[f.MemberLocationId > 0 ? "Edit location" : "Add a location"]</h2></div><div class="panel-body">
+            <form method="post" action="/member/locations/save" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MemberLocationId" value="@f.MemberLocationId">
+                <div class="mb-3"><label class="form-label" for="Name">@T["Name"] <span class="req">*</span></label><input class="form-control@(Inv("Name"))" id="Name" name="Name" value="@f.Name" maxlength="60" placeholder="@T["Home"]"><div class="invalid-feedback">@Err("Name")</div></div>
+                <div class="mb-3"><label class="form-label" for="Address">@T["Full address"] <span class="req">*</span></label><textarea class="form-control@(Inv("Address"))" id="Address" name="Address" rows="2" maxlength="300">@f.Address</textarea><div class="invalid-feedback">@Err("Address")</div><div class="form-text">@T["Shared with the renter only after the booking is confirmed."]</div></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label" for="PublicArea">@T["Public area"] <span class="req">*</span></label><input class="form-control@(Inv("PublicArea"))" id="PublicArea" name="PublicArea" value="@f.PublicArea" maxlength="80" placeholder="JLT"><div class="invalid-feedback">@Err("PublicArea")</div></div>
+                    <div class="col-6"><label class="form-label" for="Emirate">@T["Emirate"] <span class="req">*</span></label><select class="form-select@(Inv("Emirate"))" id="Emirate" name="Emirate"><option value="">@T["Choose…"]</option>@foreach (var e in Settings.GetList(SettingKeys.Emirates)) { <option value="@e" selected="@(e == f.Emirate)">@T[e]</option> }</select><div class="invalid-feedback">@Err("Emirate")</div></div>
+                </div>
+                <div class="mb-3"><label class="form-label" for="Instructions">@T["Directions and instructions"]</label><textarea class="form-control" id="Instructions" name="Instructions" rows="2" maxlength="600">@f.Instructions</textarea></div>
+                <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="IsDefault" name="IsDefault" value="true" checked="@f.IsDefault"><label class="form-check-label" for="IsDefault">@T["Use as my default location"]</label></div>
+                <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">@T["Save location"]</button>@if (f.MemberLocationId > 0) { <a class="btn btn-light" href="/member/locations">@T["Cancel"]</a> }</div>
+            </form>
+        </div></section>
+    </div>
+</div>

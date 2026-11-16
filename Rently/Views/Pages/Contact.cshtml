@@ -1,0 +1,26 @@
+@model ContactInput
+@{
+    var head = new PageHead("Contact us", "We usually reply within one working day.", new[] { new Crumb("Home", "/"), new Crumb("Contact us") });
+}
+<section class="page-hero"><div class="container"><partial name="_PageHead" model="head" /></div></section>
+<section class="section-tight"><div class="container"><div class="row g-4">
+    <div class="col-lg-7"><section class="panel"><div class="panel-body">
+        <form method="post" action="/contact" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="cn">@T["Your name"] <span class="req">*</span></label><input class="form-control" id="cn" name="Name" value="@Model.Name" maxlength="120" required autocomplete="name"></div>
+                <div class="col-md-6"><label class="form-label" for="ce">@T["Email"] <span class="req">*</span></label><input class="form-control" id="ce" type="email" name="Email" value="@Model.Email" maxlength="256" required autocomplete="email"></div>
+                <div class="col-md-6"><label class="form-label" for="cm">@T["Mobile"]</label><input class="form-control" id="cm" type="tel" name="Mobile" value="@Model.Mobile" maxlength="30" autocomplete="tel"></div>
+                <div class="col-md-6"><label class="form-label" for="ct">@T["Topic"] <span class="req">*</span></label><select class="form-select" id="ct" name="Topic" required><option value="">@T["Choose…"]</option>@foreach (var t in PagesController.Topics) { <option value="@t" selected="@(Model.Topic == t)">@T[t]</option> }</select></div>
+                <div class="col-md-6"><label class="form-label" for="cb">@T["Booking reference"]</label><input class="form-control" id="cb" name="BookingRef" value="@Model.BookingRef" maxlength="20" placeholder="BK-260123"></div>
+                <div class="col-12"><label class="form-label" for="cbody">@T["Message"] <span class="req">*</span></label><textarea class="form-control" id="cbody" name="Body" rows="6" maxlength="2000" required data-count="#cbc">@Model.Body</textarea><div class="form-text" id="cbc"></div></div>
+            </div>
+            <div class="d-flex justify-content-end mt-3"><button class="btn btn-primary" type="submit">@T["Send message"]</button></div>
+        </form>
+    </div></section></div>
+    <div class="col-lg-5"><section class="panel"><div class="panel-body">
+        <h2 class="h5">@T["Other ways to reach us"]</h2>
+        <dl class="dl-grid mb-0"><dt>@T["Email"]</dt><dd><a href="mailto:@Settings.Get(SettingKeys.SupportEmail)">@Settings.Get(SettingKeys.SupportEmail)</a></dd><dt>@T["Phone"]</dt><dd class="ltr">@Settings.Get(SettingKeys.SupportPhone)</dd><dt>@T["Address"]</dt><dd>@T.Msg(Settings.Get(SettingKeys.Address))</dd></dl>
+        <p class="small text-muted mt-3 mb-0">@T["For an issue with a rental, use Report an issue on the booking so we have all the details."]</p>
+    </div></section></div>
+</div></div></section>

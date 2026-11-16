@@ -1,0 +1,6 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@* Optional third-party demo script (Rently:Embed:DemoScript, e.g. Vibe96 demo insights). Only https URLs; the CSP allows its origin. *@
+@if (Uri.TryCreate(Config["Rently:Embed:DemoScript"], UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps)
+{
+    <script src="@u.AbsoluteUri" defer></script>
+}

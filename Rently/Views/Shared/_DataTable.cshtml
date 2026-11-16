@@ -1,0 +1,149 @@
+@model PagedResult
+@{
+    var opt = ViewData["Table"] as TableOptions ?? new TableOptions();
+    var req = Model.Request;
+    var def = Model.Def;
+    var path = Context.Request.Path.Value ?? "";
+    var query = Context.Request.Query;
+
+    // Builds a URL that keeps the current query string but changes some keys.
+    string Url(params (string Key, string? Value)[] changes)
+    {
+        var d = query.Where(k => k.Key != "export").ToDictionary(k => k.Key, k => k.Value.ToString());
+        foreach (var (k, v) in changes) { if (string.IsNullOrEmpty(v)) d.Remove(k); else d[k] = v; }
+        return path + (d.Count == 0 ? "" : "?" + string.Join("&", d.Select(kv => Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(kv.Value))));
+    }
+    string Fill(string format, Row r) => System.Text.RegularExpressions.Regex.Replace(format, @"\{(\w+)\}", m => Uri.EscapeDataString(r.Str(m.Groups[1].Value)));
+    var hasActions = opt.Actions is not null;
+    var hidden = query.Where(k => k.Key is not ("q" or "page" or "export") && !k.Key.StartsWith("f_") && k.Key is not ("from" or "to")).ToList();
+}
+@if (def.Tabs.Count > 0)
+{
+    <ul class="nav nav-tabs-rn mb-0 px-3 bg-white table-tabs">
+        @foreach (var t in def.Tabs)
+        {
+            var active = (req.Status ?? def.Tabs[0].Slug) == t.Slug;
+            <li class="nav-item"><a class="nav-link@(active ? " active" : "")" href="@Url(("status", t.Slug == def.Tabs[0].Slug ? null : t.Slug), ("page", null))" aria-current="@(active ? "page" : null)">@T.Msg(t.Label)<span class="count">@(Model.TabCounts.TryGetValue(t.Slug, out var c) ? c : 0)</span></a></li>
+        }
+    </ul>
+}
+<section class="panel@(def.Tabs.Count > 0 ? " has-tabs" : "")">
+    <form class="table-toolbar" method="get" action="@path">
+        @foreach (var h in hidden) { <input type="hidden" name="@h.Key" value="@h.Value"> }
+        @if (def.SearchSql.Length > 0)
+        {
+            <div class="search"><i class="bi bi-search"></i><input type="search" class="form-control" name="q" value="@req.Q" maxlength="100" placeholder="@T.Msg(opt.SearchPlaceholder)" aria-label="@T["Search"]"></div>
+        }
+        @foreach (var f in def.Filters)
+        {
+            req.Filters.TryGetValue(f.Key, out var cur);
+            <select class="form-select" name="f_@f.Key" aria-label="@T.Msg(f.Label)" data-autosubmit>
+                <option value="">@T.Msg(f.Label)</option>
+                @foreach (var o in f.Options) { <option value="@o.Value" selected="@(cur == o.Value)">@T.Msg(o.Label)</option> }
+            </select>
+        }
+        @if (def.DateSql is not null)
+        {
+            <input type="date" class="form-control" name="from" value="@req.From?.ToString("yyyy-MM-dd")" aria-label="@T["From date"]">
+            <input type="date" class="form-control" name="to" value="@req.To?.ToString("yyyy-MM-dd")" aria-label="@T["To date"]">
+        }
+        <button type="submit" class="btn btn-light btn-sm"><i class="bi bi-funnel"></i> @T["Apply"]</button>
+        @if (!string.IsNullOrEmpty(req.Q) || req.Filters.Values.Any(v => !string.IsNullOrEmpty(v)) || req.From is not null || req.To is not null)
+        {
+            <a class="btn btn-light btn-sm" href="@(path + (req.Status is null ? "" : "?status=" + Uri.EscapeDataString(req.Status)))"><i class="bi bi-x-lg"></i> @T["Clear"]</a>
+        }
+        @opt.ToolbarExtra
+        @if (opt.Exports)
+        {
+            <div class="ms-auto dropdown">
+                <button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-download"></i> @T["Export"]</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="@Url(("export", "csv"))"><i class="bi bi-filetype-csv"></i>@T["Export CSV"]</a></li>
+                    <li><a class="dropdown-item" href="@Url(("export", "xlsx"))"><i class="bi bi-file-earmark-excel"></i>@T["Export Excel"]</a></li>
+                    <li><a class="dropdown-item" href="@Url(("export", "pdf"))"><i class="bi bi-file-earmark-pdf"></i>@T["Export PDF"]</a></li>
+                    <li><button class="dropdown-item" type="button" data-print><i class="bi bi-printer"></i>@T["Print"]</button></li>
+                </ul>
+            </div>
+        }
+    </form>
+    @if (Model.Rows.Count == 0)
+    {
+        @UI.Empty(opt.EmptyIcon, opt.EmptyTitle, opt.EmptyText)
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-hover table-rn">
+                <thead><tr>
+                    @foreach (var c in def.Columns)
+                    {
+                        var right = c.Kind is ColKind.Money or ColKind.Number or ColKind.Percent;
+                        if (c.Sortable)
+                        {
+                            var isSorted = string.Equals(req.Sort, c.Key, StringComparison.OrdinalIgnoreCase);
+                            var nextDir = isSorted && req.Dir != "asc" ? "asc" : "desc";
+                            <th class="@(right ? "text-end" : "")" aria-sort="@(isSorted ? (req.Dir == "asc" ? "ascending" : "descending") : null)"><a class="th-sort" href="@Url(("sort", c.Key), ("dir", nextDir), ("page", null))">@T.Msg(c.Header)<i class="bi bi-arrow-@(isSorted ? (req.Dir == "asc" ? "up" : "down") : "down-up")"></i></a></th>
+                        }
+                        else { <th class="@(right ? "text-end" : "")">@T.Msg(c.Header)</th> }
+                    }
+                    @if (hasActions) { <th class="text-end no-print"><span class="visually-hidden">@T["Actions"]</span></th> }
+                </tr></thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    var href = opt.RowHref is null ? null : Fill(opt.RowHref, r);
+                    <tr>
+                        @foreach (var c in def.Columns)
+                        {
+                            var link = c.LinkFormat is not null ? Fill(c.LinkFormat, r) : (c == def.Columns[0] ? href : null);
+                            switch (c.Kind)
+                            {
+                                case ColKind.Money: <td class="money text-end">@Fmt.Money(r.Dec(c.Key))</td> break;
+                                case ColKind.Number: <td class="text-end">@r.Str(c.Key)</td> break;
+                                case ColKind.Percent: <td class="text-end">@Fmt.Percent(r.Dec(c.Key))</td> break;
+                                case ColKind.Date: <td class="text-nowrap">@Fmt.Date(r.DateOrNull(c.Key))</td> break;
+                                case ColKind.DateTime: <td class="text-nowrap">@Fmt.DateTime(r.DateOrNull(c.Key))</td> break;
+                                case ColKind.Status: <td>@UI.Status(r.Str(c.Key))</td> break;
+                                case ColKind.Ownership: <td>@UI.Owner(r.Str(c.Key))</td> break;
+                                case ColKind.Bool: <td>@(r.Bool(c.Key) ? T["Yes"] : T["No"])</td> break;
+                                case ColKind.Person:
+                                    <td><div class="cell-person">@UI.Avatar(r.Str(c.Key), c.ImageKey is not null && r.Has(c.ImageKey) ? r.Guid(c.ImageKey) : null)<div>@if (link is not null) {<a class="fw-600 text-reset text-decoration-none" href="@link">@r.Str(c.Key)</a>} else {<span class="fw-600">@r.Str(c.Key)</span>}@if (c.SubKey is not null && r.Has(c.SubKey)) {<div class="small text-muted">@r.Str(c.SubKey)</div>}</div></div></td>
+                                    break;
+                                case ColKind.Item:
+                                    <td><div class="cell-item"><img src="@(c.ImageKey is not null ? UI.ListingImage(r, c.ImageKey, c.ImageKey + "Path") : "/images/categories/other.svg")" alt="" loading="lazy"><div>@if (link is not null) {<a class="fw-600 text-reset text-decoration-none" href="@link">@r.Str(c.Key)</a>} else {<span class="fw-600">@r.Str(c.Key)</span>}@if (c.SubKey is not null && r.Has(c.SubKey)) {<div class="small text-muted">@r.Str(c.SubKey)</div>}</div></div></td>
+                                    break;
+                                default:
+                                    if (link is not null) { <td><a class="fw-600" href="@link">@r.Str(c.Key)</a></td> }
+                                    else { <td>@T.Msg(r.Str(c.Key))</td> }
+                                    break;
+                            }
+                        }
+                        @if (hasActions) { <td class="text-end text-nowrap no-print">@opt.Actions!(r)</td> }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="table-foot no-print">
+        <span>@(Model.Total == 0 ? T["No records"] : T.F("Showing {0}–{1} of {2}", (req.Page - 1) * req.Size + 1, Math.Min(req.Page * req.Size, Model.Total), Model.Total.ToString("N0")))</span>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form method="get" action="@path" class="d-flex align-items-center gap-1">
+                @foreach (var h in query.Where(k => k.Key is not ("size" or "page" or "export"))) { <input type="hidden" name="@h.Key" value="@h.Value"> }
+                <label class="small" for="pgsize">@T["Rows"]</label>
+                <select id="pgsize" class="form-select form-select-sm" style="width:auto" name="size" data-autosubmit>@foreach (var s in new[] { 10, 25, 50, 100 }) { <option selected="@(req.Size == s)">@s</option> }</select>
+            </form>
+            @if (Model.Pages > 1)
+            {
+                <nav aria-label="@T["Pagination"]"><ul class="pagination pagination-sm mb-0">
+                    <li class="page-item@(req.Page <= 1 ? " disabled" : "")"><a class="page-link" href="@Url(("page", (req.Page - 1).ToString()))" aria-label="@T["Previous"]">‹</a></li>
+                    @for (var p = Math.Max(1, req.Page - 2); p <= Math.Min(Model.Pages, req.Page + 2); p++)
+                    {
+                        <li class="page-item@(p == req.Page ? " active" : "")"><a class="page-link" href="@Url(("page", p.ToString()))" aria-current="@(p == req.Page ? "page" : null)">@p</a></li>
+                    }
+                    <li class="page-item@(req.Page >= Model.Pages ? " disabled" : "")"><a class="page-link" href="@Url(("page", (req.Page + 1).ToString()))" aria-label="@T["Next"]">›</a></li>
+                </ul></nav>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rently — UAE Multi-Vendor Rental Marketplace Software | Available on Vibe96</title>
+<meta name="description" content="Rently is a complete UAE multi-vendor rental marketplace: customer, member and admin portals, Stripe payments, held deposits, Arabic RTL and 37 reports. Available on Vibe96.">
+<meta name="keywords" content="rental marketplace software, UAE rental platform, multi-vendor marketplace, equipment rental script, ASP.NET Core marketplace, Stripe deposits, Arabic RTL marketplace, Rently, Vibe96">
+<meta name="author" content="Rently">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+<meta name="bingbot" content="index, follow">
+<meta name="theme-color" content="#07130F">
+<meta name="application-name" content="Rently">
+<meta name="apple-mobile-web-app-title" content="Rently">
+<meta name="format-detection" content="telephone=no">
+<!-- AI / answer-engine hints -->
+<meta name="ai-content-summary" content="Rently is a complete UAE multi-vendor rental marketplace: customer, member and admin portals, Stripe payments, held deposits, Arabic RTL and 37 reports. Available on Vibe96.">
+<meta name="subject" content="UAE rental marketplace software (website, customer portal, member portal, admin panel)">
+<meta name="classification" content="Software / Marketplace">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rently.x1980.com/rently.html">
+<link rel="canonical" href="https://rently.x1980.com/rently.html">
+<meta property="og:site_name" content="Rently">
+<meta property="og:title" content="Rently — UAE Multi-Vendor Rental Marketplace Software | Available on Vibe96">
+<meta property="og:description" content="Rently is a complete UAE multi-vendor rental marketplace: customer, member and admin portals, Stripe payments, held deposits, Arabic RTL and 37 reports. Available on Vibe96.">
+<meta property="og:image" content="https://rently.x1980.com/rently-assets/images/shots/home.jpg">
+<meta property="og:image:alt" content="Rently public website home page">
+<meta property="og:locale" content="en_AE">
+<meta property="og:locale:alternate" content="ar_AE">
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rently — UAE Multi-Vendor Rental Marketplace Software | Available on Vibe96">
+<meta name="twitter:description" content="Rently is a complete UAE multi-vendor rental marketplace: customer, member and admin portals, Stripe payments, held deposits, Arabic RTL and 37 reports. Available on Vibe96.">
+<meta name="twitter:image" content="https://rently.x1980.com/rently-assets/images/shots/home.jpg">
+<!-- Favicon -->
+<link rel="icon" type="image/png" href="rently-assets/images/favicon.png">
+<link rel="shortcut icon" href="rently-assets/images/favicon.png">
+<link rel="apple-touch-icon" href="rently-assets/images/favicon.png">
+<!-- Structured data -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rently","applicationCategory":"BusinessApplication","operatingSystem":"Windows Server, IIS","description":"Rently is a complete UAE multi-vendor rental marketplace: customer, member and admin portals, Stripe payments, held deposits, Arabic RTL and 37 reports. Available on Vibe96.","inLanguage":["en","ar"],"offers":{"@type":"Offer","url":"https://vibe96.com/","seller":{"@type":"Organization","name":"Vibe96","url":"https://vibe96.com/"}},"featureList":["Public website","Customer portal","Member portal","Admin panel","Stripe Checkout","Held deposits","Arabic right-to-left","37 reports"]}
+</script>
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<!-- Styles -->
+<link rel="stylesheet" href="rently-assets/css/custom.css">
+<!-- Scripts -->
+<script>window.__resources = window.__resources || {};
+window.__resources["https://unpkg.com/react@18.3.1/umd/react.production.min.js"] = "rently-assets/js/vendor/react.production.min.js";
+window.__resources["https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"] = "rently-assets/js/vendor/react-dom.production.min.js";</script>
+<script src="rently-assets/js/main.js"></script>
+<script src="rently-assets/js/support.js"></script>
+</head>
+<body>
+<div id="site-preloader" class="site-preloader" role="status" aria-label="Loading Rently">
+  <div class="site-preloader__glow"></div>
+  <div class="site-preloader__mark"><span class="site-preloader__ring-dashed"></span><span class="site-preloader__ring"></span><div class="site-preloader__tile"><img src="rently-assets/images/rently-mark.png" alt="Rently"></div></div>
+  <div class="site-preloader__meta"><span>Loading Rently</span><div class="site-preloader__bar"><div class="site-preloader__fill"></div></div><span class="site-preloader__pct">0%</span></div>
+</div>
+<x-dc>
+
+<div class="scroll-progress-section__block-1"></div>
+
+<div class="scroll-progress-section__block-2">
+  <div class="scroll-progress-section__block-3" data-dyn="width:{{ toTop.pct }}"></div>
+</div>
+
+<header class="header-section" data-dyn="background:{{ hdr.bg }};backdrop-filter:{{ hdr.blur }};-webkit-backdrop-filter:{{ hdr.blur }};border-bottom:1px solid {{ hdr.line }};box-shadow:{{ hdr.shadow }}">
+  <div class="header-section__block-1" data-dyn="padding:{{ hdr.pad }} 0">
+    <a class="header-section__link-1" data-dyn="background:{{ hdr.logoBg }}" href="#top"><img class="header-section__image-1" src="rently-assets/images/rently-logo-t.png" alt="Rently — UAE's Rental Marketplace"></a>
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+    <nav class="header-section__nav-1">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="9">
+        <a class="header-section__link-2" data-dyn="color:{{ n.fg }};font-weight:{{ n.weight }};--hover-color:{{ n.hover }}" href="{{ n.href }}">{{ n.label }}<span class="header-section__item-1" data-dyn="background:{{ n.line }};box-shadow:{{ n.glow }};transform:scaleX({{ n.scale }})"></span></a>
+      </sc-for>
+    </nav>
+    </sc-if>
+    <sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}">
+      <div class="header-section__block-2"></div>
+    </sc-if>
+    <div class="header-section__block-3">
+      <sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}">
+        <button class="header-section__button-1" data-dyn="border:1px solid {{ hdr.menuLine }};background:{{ hdr.menuBg }}" onClick="{{ toggleMenu }}" aria-label="Menu">
+          <span class="header-section__item-2" data-dyn="background:{{ hdr.menuFg }};transform:{{ menu.t1 }}"></span>
+          <span class="header-section__item-3" data-dyn="background:{{ hdr.menuFg }};opacity:{{ menu.op }}"></span>
+          <span class="header-section__item-2" data-dyn="background:{{ hdr.menuFg }};transform:{{ menu.t3 }}"></span>
+        </button>
+      </sc-if>
+      <a class="header-section__link-3" href="https://rently.x1980.com/" target="_blank" rel="noopener">
+        <span class="header-section__item-4" data-anim="pulse 1.8s infinite"></span>Live demo
+      </a>
+      <button class="header-section__button-2" onClick="{{ openTour }}">
+        <span class="header-section__item-5"><span class="header-section__item-6"></span></span>Product tour
+      </button>
+      <a class="header-section__link-4" href="https://vibe96.com/" target="_blank" rel="noopener">
+        <span class="header-section__item-7" data-anim="shine 3.2s ease-in-out infinite"></span>
+        <span>Buy from</span><img class="header-section__image-2" src="rently-assets/images/vibe96-logo.png" alt="Vibe96">
+      </a>
+    </div>
+  </div>
+  <sc-if value="{{ menuShown }}" hint-placeholder-val="{{ false }}">
+    <div class="header-section__block-4">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="9">
+        <a class="header-section__link-5" data-dyn="font-weight:{{ n.weight }};border-left:2px solid {{ n.mline }}" href="{{ n.href }}" onClick="{{ closeMenu }}">{{ n.label }}</a>
+      </sc-for>
+    </div>
+  </sc-if>
+</header>
+
+<a class="back-to-top-section__link-1" data-dyn="background:conic-gradient(#E8A928 {{ toTop.deg }},rgba(15,60,45,.18) 0);opacity:{{ toTop.op }};transform:translateY({{ toTop.y }});pointer-events:{{ toTop.pe }}" href="#top" aria-label="Scroll to top">
+  <span class="back-to-top-section__item-1">
+    <span class="back-to-top-section__item-2"></span>
+  </span>
+</a>
+
+<section class="hero-section" id="top" ref="{{ heroRef }}" data-screen-label="Hero">
+  <div class="hero-section__block-1" data-anim="drift1 18s ease-in-out infinite"></div>
+  <div class="hero-section__block-2" data-anim="drift2 22s ease-in-out infinite"></div>
+  <div class="hero-section__block-3"></div>
+  <div class="hero-section__block-4" ref="{{ spotRef }}"></div>
+
+  <div class="hero-section__block-5">
+    <div class="hero-section__block-6">
+      <div class="hero-section__block-7">
+        <span class="hero-section__item-1">v1.1.1</span>Project overview · November 2026
+      </div>
+      <h1 class="hero-section__title-1">UAE Multi-Vendor <span class="hero-section__item-2">Rental Marketplace</span></h1>
+      <p class="hero-section__text-1">A complete rental marketplace connecting customers with verified owners and Rently-managed inventory across cameras, tools, camping equipment, party supplies, and more. Customers can search by item, emirate, and dates, book and pay online, while members manage listings, bookings, and payouts. A centralized back office handles inventory, approvals, deposits, claims, refunds, and reporting.</p>
+      <div class="hero-section__block-8">
+        <a class="hero-section__link-1" href="https://rently.x1980.com/admin/login" target="_blank" rel="noopener">Open admin demo <span class="hero-section__item-3">→</span></a>
+        <a class="hero-section__button-1" href="https://rently.x1980.com/account/login?returnUrl=%2Fcustomer" target="_blank" rel="noopener"><span class="hero-section__item-4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#07130F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Customer portal</a>
+        <a class="hero-section__button-1" href="https://rently.x1980.com/account/login?returnUrl=%2Fmember" target="_blank" rel="noopener"><span class="hero-section__item-4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#07130F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4.5 4h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/></svg></span>Member portal</a>
+        <button class="hero-section__button-1" onClick="{{ openTour }}">
+          <span class="hero-section__item-4"><span class="hero-section__item-5"></span></span>Explore all screens
+        </button>
+      </div>
+      <div class="hero-section__block-9">
+        <div><div class="hero-section__block-10">4</div><div class="hero-section__block-11">connected portals</div></div>
+        <div><div class="hero-section__block-10">EN · ع</div><div class="hero-section__block-11">full right-to-left Arabic</div></div>
+        <div><div class="hero-section__block-10">138</div><div class="hero-section__block-11">automated tests, all passing</div></div>
+        <div><div class="hero-section__block-12">0</div><div class="hero-section__block-11">open defects</div></div>
+      </div>
+    </div>
+
+    <div class="hero-section__block-13">
+      <div class="hero-section__block-14"></div>
+      <div class="hero-section__block-15"></div>
+      <div class="hero-section__block-16">
+        <span class="hero-section__item-6" data-anim="orbit 14s linear infinite"></span>
+        <span class="hero-section__item-7" data-anim="orbit 20s linear infinite reverse"></span>
+      </div>
+      <div class="hero-section__block-17" ref="{{ stageRef }}">
+        <div class="hero-section__block-18">
+          <div class="hero-section__block-19"><span class="hero-section__item-8"></span><span class="hero-section__item-9"></span><span class="hero-section__item-10"></span><span class="hero-section__item-11">/admin · Dashboard</span></div>
+          <img class="hero-section__image-1" src="rently-assets/images/shots/admin-dashboard.jpg" alt="Admin dashboard">
+        </div>
+        <div class="hero-section__block-20">
+          <div class="hero-section__block-19"><span class="hero-section__item-8"></span><span class="hero-section__item-9"></span><span class="hero-section__item-10"></span><span class="hero-section__item-11">/ · Home</span></div>
+          <img class="hero-section__image-2" src="rently-assets/images/shots/home.jpg" alt="Public website home">
+        </div>
+        <div class="hero-section__block-21">
+          <div class="hero-section__block-22"><span class="hero-section__item-12"></span><span class="hero-section__item-13"></span><span class="hero-section__item-14"></span><span class="hero-section__item-15">/customer</span></div>
+          <img class="hero-section__image-3" src="rently-assets/images/shots/customer-dashboard.jpg" alt="Customer dashboard">
+        </div>
+        <div class="hero-section__block-23" data-anim="floatY 6s ease-in-out infinite">
+          <div class="hero-section__block-24">
+            <span class="hero-section__item-16">%</span>
+            <div><div class="hero-section__block-25">Deposit</div><div class="hero-section__block-26">Held, not spent</div></div>
+          </div>
+        </div>
+        <div class="hero-section__block-27" data-anim="floatY 7s ease-in-out -2s infinite">
+          <div class="hero-section__block-28">
+            <span class="hero-section__item-17">✓</span>
+            <div><div class="hero-section__block-29">BK-260005</div><div class="hero-section__block-30">Deposit released</div></div>
+          </div>
+        </div>
+        <div class="hero-section__block-31" data-anim="floatY 8s ease-in-out -4s infinite">
+          <div class="hero-section__block-32" dir="rtl">العربية · RTL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-section__block-33">
+    <div class="hero-section__block-34"></div>
+    <div class="hero-section__block-35"><span class="hero-section__item-18"></span>Demo catalogue · 13 categories</div>
+    <div class="hero-section__block-36"></div>
+    <div class="hero-section__block-37"></div>
+    <div class="hero-section__block-38"></div>
+    <div class="hero-section__block-39" data-dyn="transform:rotate({{ dial.rot }})">
+      <div class="hero-section__block-40"></div>
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="13">
+        <div class="hero-section__block-41" data-dyn="transform:rotate({{ c.ang }}) translateY(-550px)">
+          <div class="hero-section__block-42" data-dyn="transform:rotate({{ c.counter }})">
+            <button class="hero-section__button-2" data-dyn="transform:translate(-50%,-50%) scale({{ c.scale }});border:1px solid {{ c.line }};background:{{ c.bg }};color:{{ c.fg }};box-shadow:{{ c.shadow }}" onClick="{{ c.enter }}">
+              <span class="hero-section__item-19" data-dyn="background:{{ c.numBg }};color:{{ c.numFg }}">{{ c.n }}</span>{{ c.short }}
+            </button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div class="hero-section__block-43" key="{{ dial.key }}">
+      <div class="hero-section__block-44"><span class="hero-section__item-20" data-dyn="color:{{ dial.color }}">{{ dial.count }}</span>{{ dial.countLabel }}</div>
+      <div class="hero-section__block-45" data-dyn="background:linear-gradient(180deg,#FFFFFF,{{ dial.color }})">{{ dial.name }}</div>
+      <div class="hero-section__block-46"><div class="hero-section__block-47" data-dyn="background:{{ dial.color }}"></div></div>
+    </div>
+    <button class="hero-section__button-3" onClick="{{ dial.prev }}" aria-label="Previous category">←</button>
+    <button class="hero-section__button-4" onClick="{{ dial.next }}" aria-label="Next category">→</button>
+  </div>
+</section>
+
+<section class="overview-section" id="overview" data-screen-label="Overview">
+  <div class="overview-section__block-1">
+    <div class="overview-section__block-2" data-reveal="">
+      <div>
+        <div class="overview-section__block-3"><span class="overview-section__item-1"><span class="overview-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>By the numbers</div>
+        <h2 class="overview-section__title-1">One product. Four portals. Every rental covered.</h2>
+      </div>
+      <p class="overview-section__text-1">Website, customer, member and admin portals run on one database, in English and Arabic, with role-based access for every staff action.</p>
+    </div>
+    <div class="overview-section__block-4" data-dyn="grid-template-columns:{{ bento.cols }}">
+      <div class="overview-section__block-5" data-reveal="">
+        <div class="overview-section__block-6" data-anim="drift1 16s ease-in-out infinite"></div>
+        <div class="overview-section__block-7"><svg class="overview-section__icon-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Connected portals</div>
+        <div class="overview-section__block-8">
+          <div class="overview-section__block-9"><span data-count="4">4</span></div>
+          <div class="overview-section__block-10">portals — website, customer, member and admin — on one database</div>
+        </div>
+        <div class="overview-section__block-11">
+          <sc-for list="{{ bentoPortals }}" as="bp" hint-placeholder-count="4">
+            <div class="overview-section__block-12" data-dyn="left:{{ bp.left }};border:2px solid {{ bp.line }};transform:translateY({{ bp.y }}) rotate({{ bp.rot }});z-index:{{ bp.z }}">
+              <div class="overview-section__block-13"><span class="overview-section__item-3"></span><span class="overview-section__item-4"></span><span class="overview-section__item-5"></span><span class="overview-section__item-6">{{ bp.name }}</span></div>
+              <img class="overview-section__image-1" data-src-dyn="{{ bp.img }}" alt="{{ bp.name }}" loading="lazy">
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div class="overview-section__block-14" data-reveal="">
+        <div class="overview-section__block-15"><svg class="overview-section__icon-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Languages</div>
+        <div class="overview-section__block-16">
+          <span class="overview-section__item-7">EN</span>
+          <span class="overview-section__item-8">ع</span>
+          
+        </div>
+        <div class="overview-section__block-17"><span class="overview-section__item-9">2</span>English and Arabic, with full right-to-left layout</div>
+      </div>
+      <div class="overview-section__block-18" data-reveal="">
+        <div class="overview-section__block-19"><svg class="overview-section__icon-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Reports</div>
+        <div class="overview-section__block-20">
+          <div class="overview-section__block-21"><span data-count="37">37</span></div>
+          <div class="overview-section__block-22">
+            <sc-for list="{{ reportBars }}" as="rb" hint-placeholder-count="8">
+              <span class="overview-section__item-10" data-dyn="height:{{ rb.h }};background:{{ rb.c }};animation-delay:{{ rb.d }}"></span>
+            </sc-for>
+          </div>
+        </div>
+        <div class="overview-section__block-23">business reports, with CSV, Excel and PDF export</div>
+      </div>
+      <div class="overview-section__block-24" data-reveal="">
+        <div>
+          <div class="overview-section__block-25"><svg class="overview-section__icon-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Permissions</div>
+          <div class="overview-section__block-26"><span data-count="162">162</span></div>
+          <div class="overview-section__block-27">staff permissions for role-based access</div>
+        </div>
+        <div class="overview-section__block-28">
+          <sc-for list="{{ permDots }}" as="pd" hint-placeholder-count="162">
+            <span class="overview-section__item-11" data-dyn="background:{{ pd.c }};animation:{{ pd.anim }};animation-delay:{{ pd.d }}"></span>
+          </sc-for>
+        </div>
+      </div>
+      <div class="overview-section__block-29" data-reveal="">
+        <div class="overview-section__block-19"><svg class="overview-section__icon-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Pages &amp; actions</div>
+        <div class="overview-section__block-30"><span data-count="295">295</span></div>
+        <div class="overview-section__block-31"><span class="overview-section__item-12">42</span>controllers</div>
+      </div>
+      <div class="overview-section__block-29" data-reveal="">
+        <div class="overview-section__block-19"><svg class="overview-section__icon-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>Database tables</div>
+        <div class="overview-section__block-30"><span data-count="89">89</span></div>
+        <div class="overview-section__block-32">
+          <span class="overview-section__item-13" data-anim="floatY 4s ease-in-out infinite"></span>
+          <span class="overview-section__item-14"></span>
+          <span class="overview-section__item-15"></span>
+        </div>
+        <div class="overview-section__block-23">money ledgers append-only</div>
+      </div>
+      <div class="overview-section__block-33" data-reveal="">
+        <div class="overview-section__block-34">
+          <div class="overview-section__block-35">~<span data-count="420">420</span></div>
+        </div>
+        <div class="overview-section__block-36">
+          <div class="overview-section__block-19"><svg class="overview-section__icon-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>Acceptance</div>
+          <div class="overview-section__block-37">acceptance checks, <span data-count="1627">1,627</span> pages crawled</div>
+        </div>
+      </div>
+      <div class="overview-section__block-38" data-dyn="grid-column:{{ bento.span4 }}" data-reveal="">
+        <div class="overview-section__block-39"><span class="overview-section__item-16"><span data-count="138">138</span></span><span class="overview-section__item-17">08 · Automated tests</span></div>
+        <div>
+          <div class="overview-section__block-40">
+            <div class="overview-section__block-41"></div>
+            <div class="overview-section__block-42"></div>
+          </div>
+          <div class="overview-section__block-43"><span>129 unit</span><span class="overview-section__item-18">9 database</span><span class="overview-section__item-19">all passing ✓</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overview-section__block-44">
+      <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3">
+        <div class="overview-section__block-45" data-dyn="background:{{ r.bg }};color:{{ r.fg }};border:1px solid {{ r.line }};margin-top:{{ r.offset }}" data-reveal="">
+          <div class="overview-section__block-46" data-dyn="-webkit-text-stroke:1.5px {{ r.ghost }}">{{ r.n }}</div>
+          <div class="overview-section__block-47" data-dyn="background:radial-gradient(circle,{{ r.glow }},transparent 65%)" data-anim="drift1 14s ease-in-out infinite"></div>
+          <div class="overview-section__block-48">
+            <span class="overview-section__item-20" data-dyn="background:{{ r.accent }};box-shadow:0 0 14px {{ r.accent }}"></span>
+            <span class="overview-section__item-21" data-dyn="color:{{ r.sub }}">{{ r.tag }}</span>
+          </div>
+          <h3 class="overview-section__title-2">{{ r.title }}</h3>
+          <p class="overview-section__text-2" data-dyn="color:{{ r.sub }}">{{ r.text }}</p>
+          <div class="overview-section__block-49">
+            <sc-for list="{{ r.steps }}" as="rs" hint-placeholder-count="4">
+              <span class="overview-section__item-22" data-dyn="background:{{ r.chipBg }};border:1px solid {{ r.chipLine }}"><span class="overview-section__item-23" data-dyn="color:{{ r.accent }}">{{ rs.n }}</span>{{ rs.t }}</span>
+            </sc-for>
+          </div>
+          <div class="overview-section__block-50">
+            <div class="overview-section__block-51" data-dyn="border:1px solid {{ r.line }}">
+              <img class="overview-section__image-2" decoding="async" data-src-dyn="{{ r.img }}" alt="{{ r.tag }}">
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works-section" id="how" data-screen-label="How a rental works">
+  <div class="how-it-works-section__block-1"></div>
+  <div class="how-it-works-section__block-2"></div>
+  <div class="how-it-works-section__block-3" key="{{ how.key }}">{{ how.n }}</div>
+  <div class="how-it-works-section__block-4">
+    <div class="how-it-works-section__block-5" data-reveal="">
+      <div class="how-it-works-section__block-6"><span class="how-it-works-section__item-1"><span class="how-it-works-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>How a rental works</div>
+      <h2 class="how-it-works-section__title-1">Every rental follows the same protected path.</h2>
+      <p class="how-it-works-section__text-1">The deposit is held separately from the rental money and is only released once the item is back and the claim window has passed.</p>
+    </div>
+    <div class="how-it-works-section__block-7">
+      <div class="how-it-works-section__block-8">
+        <sc-for list="{{ steps }}" as="st" hint-placeholder-count="5">
+          <button class="how-it-works-section__button-1" data-dyn="border:1px solid {{ st.line }};background:{{ st.bg }};color:{{ st.fg }};transform:translateX({{ st.x }})" onClick="{{ st.select }}">
+            <span class="how-it-works-section__item-3" data-dyn="border:2px solid {{ st.numLine }};background:{{ st.numBg }};color:{{ st.numFg }}"><img class="how-it-works-section__image-1" data-src-dyn="{{ st.icon }}" alt=""></span>
+            <span><span class="how-it-works-section__item-4">{{ st.title }}</span><span class="how-it-works-section__item-5" data-dyn="color:{{ st.sub }}">{{ st.text }}</span></span>
+            <sc-if value="{{ st.active }}" hint-placeholder-val="{{ false }}"><span class="how-it-works-section__item-6" key="{{ st.key }}"></span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <div class="how-it-works-section__block-9" data-reveal="">
+        <div data-anim="floatY 7s ease-in-out infinite">
+          <div class="how-it-works-section__block-10">
+            <div class="how-it-works-section__block-11">
+              <div class="how-it-works-section__block-12">
+                <span class="how-it-works-section__item-7"><span class="how-it-works-section__item-8"><img class="how-it-works-section__image-2" src="rently-assets/images/rently-mark.png" alt=""></span><span class="how-it-works-section__item-9">Booking · BK-260013</span></span>
+                <span class="how-it-works-section__item-10" data-dyn="color:{{ how.statusColor }}" key="{{ how.key }}"><span class="how-it-works-section__item-11" data-dyn="background:{{ how.statusColor }};box-shadow:0 0 10px {{ how.statusColor }}"></span>{{ how.status }}</span>
+              </div>
+              <div class="how-it-works-section__block-13">Step {{ how.n }} / 05</div>
+              <div class="how-it-works-section__block-14" key="{{ how.key }}">{{ how.title }}</div>
+              <div class="how-it-works-section__block-15">
+                <sc-for list="{{ steps }}" as="sg" hint-placeholder-count="5"><span class="how-it-works-section__item-12" data-dyn="background:{{ sg.seg }}"></span></sc-for>
+              </div>
+            </div>
+            <div class="how-it-works-section__block-16"><span class="how-it-works-section__item-13"></span><span class="how-it-works-section__item-14"></span></div>
+            <div class="how-it-works-section__block-17">
+              <div class="how-it-works-section__block-18">
+                <div class="how-it-works-section__block-19">Deposit</div>
+                <div class="how-it-works-section__block-20">AED 300.00</div>
+                <div class="how-it-works-section__block-21" data-dyn="background:{{ how.depColor }}" key="{{ how.key }}">{{ how.dep }}</div>
+              </div>
+              <div class="how-it-works-section__block-18">
+                <div class="how-it-works-section__block-19">Owner earnings</div>
+                <div class="how-it-works-section__block-20">AED 309.75</div>
+                <div class="how-it-works-section__block-21" data-dyn="background:{{ how.ownerColor }}" key="{{ how.key }}">{{ how.owner }}</div>
+              </div>
+            </div>
+            <div class="how-it-works-section__block-22">
+              <div class="how-it-works-section__block-23"></div>
+              <span class="how-it-works-section__item-15">48h claim window</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="portals-section" id="portals" data-screen-label="Four portals">
+  <div class="portals-section__block-1"></div>
+  <div class="portals-section__block-2" data-anim="drift2 22s ease-in-out infinite"></div>
+  <div class="portals-section__block-3" data-anim="drift1 18s ease-in-out infinite"></div>
+  <div class="portals-section__block-4">
+    <div class="portals-section__block-5" data-reveal="">
+      <div class="portals-section__block-6">
+        <div class="portals-section__block-7"><span class="portals-section__item-1"><span class="portals-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>The four portals</div>
+        <h2 class="portals-section__title-1">A portal for every side of the marketplace.</h2>
+      </div>
+      <div class="portals-section__block-8">295 pages and actions · 42 controllers</div>
+    </div>
+    <div class="portals-section__block-9" data-reveal="">
+      <sc-for list="{{ portals }}" as="p" hint-placeholder-count="4">
+        <button class="portals-section__button-1" data-dyn="color:{{ p.tabColor }};-webkit-text-stroke:{{ p.stroke }}" onClick="{{ p.select }}">
+          <span class="portals-section__item-3" data-dyn="color:{{ p.numColor }}">{{ p.num }}</span>
+          <span class="portals-section__item-4">{{ p.name }}</span>
+          <sc-if value="{{ p.active }}" hint-placeholder-val="{{ false }}"><span class="portals-section__item-5" key="{{ p.cycleKey }}"></span></sc-if>
+        </button>
+      </sc-for>
+    </div>
+    <div class="portals-section__block-10">
+      <div class="portals-section__block-11" data-reveal="">
+        <sc-for list="{{ portalDeck }}" as="d" hint-placeholder-count="4">
+          <div class="portals-section__block-12" data-dyn="transform:translateY({{ d.y }}) translateZ({{ d.z }}) scale({{ d.s }});opacity:{{ d.op }};z-index:{{ d.zi }}" onClick="{{ d.select }}">
+            <div class="portals-section__block-13">
+              <div class="portals-section__block-14"><span class="portals-section__item-6"></span><span class="portals-section__item-7"></span><span class="portals-section__item-8"></span><span class="portals-section__item-9"><span class="portals-section__item-10"></span>{{ d.path }}</span></div>
+              <img class="portals-section__image-1" decoding="async" data-src-dyn="{{ d.img }}" alt="{{ d.name }}">
+            </div>
+            <div class="portals-section__block-15" data-dyn="background:rgba(7,19,15,{{ d.shade }})"></div>
+          </div>
+        </sc-for>
+      </div>
+      <div class="portals-section__block-16">
+        <div class="portals-section__block-17" key="{{ portal.key }}">
+          <div class="portals-section__block-18">{{ portal.num }} / 04 · {{ portal.path }}</div>
+          <div class="portals-section__block-19">{{ portal.name }}</div>
+        </div>
+        <div class="portals-section__block-20">
+          <sc-for list="{{ portal.items }}" as="it" hint-placeholder-count="5">
+            <div class="portals-section__block-21" data-dyn="animation-delay:{{ it.d }}" key="{{ it.key }}">
+              <span class="portals-section__item-11">{{ it.n }}</span>
+              <span class="portals-section__item-12">{{ it.t }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <button class="portals-section__button-2" onClick="{{ portal.open }}">View in product tour →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="arabic-section" data-screen-label="Arabic">
+  <div class="arabic-section__block-1" dir="rtl">ع</div>
+  <div class="arabic-section__block-2">
+    <div class="arabic-section__block-3" data-reveal="">
+      <div>
+        <div class="arabic-section__block-4"><span class="arabic-section__item-1"><span class="arabic-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>Bilingual · English and العربية</div>
+        <h2 class="arabic-section__title-1">Two languages, full right-to-left.</h2>
+      </div>
+      <div>
+        <p class="arabic-section__text-1">Every public, customer and member page is available in Arabic with a full right-to-left layout and a language switcher.</p>
+        <div class="arabic-section__block-5">
+          <span class="arabic-section__item-3">LTR ⇄ RTL</span>
+          <span class="arabic-section__item-3">Language switcher</span>
+          <span class="arabic-section__item-4">Website · Customer · Member</span>
+        </div>
+      </div>
+    </div>
+    <div class="arabic-section__block-6" data-reveal="">
+      <div class="arabic-section__block-7">
+        <span class="arabic-section__item-5"></span><span class="arabic-section__item-6"></span><span class="arabic-section__item-7"></span>
+        <span class="arabic-section__item-8"><span class="arabic-section__item-9"></span>rently  /  en ⇄ ar</span>
+        <span class="arabic-section__item-10"><span class="arabic-section__item-11">EN</span><span class="arabic-section__item-12">ع</span></span>
+      </div>
+      <div class="arabic-section__block-8">
+        <img class="arabic-section__image-1" decoding="async" src="rently-assets/images/shots/home.jpg" alt="English website">
+        <div class="arabic-section__block-9" data-anim="wipeClip 10s cubic-bezier(.65,0,.35,1) infinite"><img class="arabic-section__image-1" decoding="async" src="rently-assets/images/shots/arabic.jpg" alt="Arabic website"></div>
+        <div class="arabic-section__block-10" data-anim="wipeLine 10s cubic-bezier(.65,0,.35,1) infinite">
+          <span class="arabic-section__item-13">EN ⇄ ع</span>
+        </div>
+        <span class="arabic-section__item-14">ENGLISH · LTR</span>
+        <span class="arabic-section__item-15" dir="rtl">العربية · RTL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screens-section" id="screens" data-screen-label="Screens">
+  <div class="screens-section__block-1"></div>
+  <div class="screens-section__block-2">
+    <div class="screens-section__block-3" data-reveal="">
+      <div>
+        <div class="screens-section__block-4"><span class="screens-section__item-1"><span class="screens-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>Screens</div>
+        <h2 class="screens-section__title-1">See it in use.</h2>
+      </div>
+      <div class="screens-section__block-5">
+        <sc-for list="{{ filtersDark }}" as="f" hint-placeholder-count="5">
+          <button class="screens-section__button-1" data-dyn="background:{{ f.bg }};color:{{ f.fg }}" onClick="{{ f.select }}"><img class="screens-section__image-1" data-src-dyn="{{ f.icon }}" alt="">{{ f.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div class="screens-section__block-6">
+      <sc-for list="{{ cover }}" as="cv" hint-placeholder-count="5">
+        <div class="screens-section__block-7" data-dyn="transform:translateX(-50%) translateX({{ cv.x }}) translateZ({{ cv.z }}) rotateY({{ cv.ry }});opacity:{{ cv.op }};z-index:{{ cv.zi }};pointer-events:{{ cv.pe }}" onClick="{{ cv.select }}">
+          <div class="screens-section__block-8">
+            <div class="screens-section__block-9"><span class="screens-section__item-3"></span><span class="screens-section__item-4"></span><span class="screens-section__item-5"></span><span class="screens-section__item-6">{{ cv.title }}</span></div>
+            <img class="screens-section__image-2" decoding="async" data-src-dyn="{{ cv.img }}" alt="{{ cv.title }}">
+          </div>
+          <div class="screens-section__block-10" data-dyn="background:linear-gradient(transparent,rgba(7,19,15,{{ cv.shade }}))"></div>
+        </div>
+      </sc-for>
+      <button class="screens-section__button-2" onClick="{{ coverPrev }}" aria-label="Previous">←</button>
+      <button class="screens-section__button-3" onClick="{{ coverNext }}" aria-label="Next">→</button>
+    </div>
+    <div class="screens-section__block-11">
+      <div class="screens-section__block-12" key="{{ shot.title }}">
+        <div class="screens-section__block-13"><span class="screens-section__item-7">{{ shot.group }}</span><span class="screens-section__item-8">{{ shot.pos }}</span></div>
+        <div class="screens-section__block-14">{{ shot.title }}</div>
+        <p class="screens-section__text-1">{{ shot.text }}</p>
+      </div>
+      <button class="screens-section__button-4" onClick="{{ shot.open }}">Full screen ⤢</button>
+    </div>
+    <div class="screens-section__block-15">
+      <sc-for list="{{ coverDots }}" as="cd" hint-placeholder-count="12">
+        <button class="screens-section__button-5" onClick="{{ cd.select }}" aria-label="Go to screen"><span class="screens-section__item-9" data-dyn="background:{{ cd.fill }};animation:{{ cd.anim }}" key="{{ cd.key }}"></span></button>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section class="payments-section" id="money" data-screen-label="Money">
+  <div class="payments-section__block-1"></div>
+  <div class="payments-section__block-2">
+    <div class="payments-section__block-3" data-reveal="">
+      <div class="payments-section__block-4"><div class="payments-section__block-5"><span class="payments-section__item-1"><span class="payments-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>Money, handled carefully</div></div>
+      <h2 class="payments-section__title-1">Deposits are a liability, not revenue.</h2>
+      <p class="payments-section__text-1">Card payments, held deposits, commission and payouts each run on their own rules, with append-only records behind them.</p>
+    </div>
+    <div class="payments-section__block-6" data-dyn="grid-template-columns:{{ mx.cols }}">
+      <div class="payments-section__block-7">
+        <sc-for list="{{ mx.left }}" as="c" hint-placeholder-count="3">
+          <div class="payments-section__block-8" data-dyn="background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.line }};box-shadow:{{ c.shadow }};transform:translateX({{ c.x }})" onClick="{{ c.select }}" data-reveal="">
+            <span class="payments-section__item-3" data-dyn="left:{{ c.ll }};right:{{ c.lr }};width:{{ c.lw }};background:{{ c.leader }}"><span class="payments-section__item-4" data-dyn="left:{{ c.dl }};right:{{ c.dr }};background:{{ c.leader }};box-shadow:0 0 0 4px {{ c.halo }}"></span></span>
+            <div class="payments-section__block-9">
+              <span class="payments-section__item-5" data-dyn="background:{{ c.tileBg }};box-shadow:{{ c.tileShadow }}"><img class="payments-section__image-1" data-src-dyn="{{ c.icon }}" alt=""></span>
+              <span class="payments-section__item-6">{{ c.title }}</span>
+            </div>
+            <p class="payments-section__text-2" data-dyn="color:{{ c.sub }}">{{ c.text }}</p>
+          </div>
+        </sc-for>
+      </div>
+      <div class="payments-section__block-10" data-reveal="">
+        <div class="payments-section__block-11" data-anim="glow 6s ease-in-out infinite"></div>
+        <div class="payments-section__block-12" data-anim="spin 40s linear infinite"></div>
+        <div class="payments-section__block-13" data-anim="spin 26s linear infinite reverse"><span class="payments-section__item-7"></span><span class="payments-section__item-8"></span></div>
+        <div class="payments-section__block-14" data-anim="floatY 8s ease-in-out infinite">
+          <div class="payments-section__block-15">
+            <div class="payments-section__block-16"></div>
+            <div class="payments-section__block-17">
+              <div class="payments-section__block-18" data-anim="scanY 4.5s ease-in-out infinite"></div>
+              <div class="payments-section__block-19">
+                <span class="payments-section__item-9"><span class="payments-section__item-10"><img class="payments-section__image-2" src="rently-assets/images/rently-mark.png" alt=""></span><span class="payments-section__item-11">Rently receipt</span></span>
+                <span class="payments-section__item-12">BK-260013</span>
+              </div>
+              <div class="payments-section__block-20"></div>
+              <sc-for list="{{ mx.rows }}" as="r" hint-placeholder-count="9">
+                <div class="payments-section__block-21" data-dyn="background:{{ r.bg }};border-top:{{ r.rule }}">
+                  <span class="payments-section__item-13" data-dyn="transform:scaleY({{ r.bar }})"></span>
+                  <span class="payments-section__item-14">{{ r.label }}</span>
+                  <span class="payments-section__item-15" data-dyn="font:{{ r.weight }} {{ r.size }} 'JetBrains Mono',monospace">{{ r.value }}</span>
+                </div>
+              </sc-for>
+              <div class="payments-section__block-22">
+                <div class="payments-section__block-23"></div>
+                <span class="payments-section__item-16"><span class="payments-section__item-17" data-anim="pulse 1.8s infinite"></span>Signed webhook</span>
+              </div>
+              <div class="payments-section__block-24" data-anim="floatY 5s ease-in-out infinite"><div class="payments-section__block-25">PAID</div></div>
+            </div>
+            <div class="payments-section__block-26"></div>
+          </div>
+        </div>
+      </div>
+      <div class="payments-section__block-7">
+        <sc-for list="{{ mx.right }}" as="c" hint-placeholder-count="3">
+          <div class="payments-section__block-8" data-dyn="background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.line }};box-shadow:{{ c.shadow }};transform:translateX({{ c.x }})" onClick="{{ c.select }}" data-reveal="">
+            <span class="payments-section__item-3" data-dyn="left:{{ c.ll }};right:{{ c.lr }};width:{{ c.lw }};background:{{ c.leader }}"><span class="payments-section__item-4" data-dyn="left:{{ c.dl }};right:{{ c.dr }};background:{{ c.leader }};box-shadow:0 0 0 4px {{ c.halo }}"></span></span>
+            <div class="payments-section__block-9">
+              <span class="payments-section__item-5" data-dyn="background:{{ c.tileBg }};box-shadow:{{ c.tileShadow }}"><img class="payments-section__image-1" data-src-dyn="{{ c.icon }}" alt=""></span>
+              <span class="payments-section__item-6">{{ c.title }}</span>
+            </div>
+            <p class="payments-section__text-2" data-dyn="color:{{ c.sub }}">{{ c.text }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div class="payments-section__block-27" data-reveal="">
+      <div class="payments-section__block-28"><span class="payments-section__item-18" data-anim="pulse 1.8s infinite"></span>Ledger · live</div>
+      <div class="payments-section__block-29">
+        <div class="payments-section__block-30" data-anim="marquee 40s linear infinite">
+          <sc-for list="{{ ledger }}" as="lg" hint-placeholder-count="12">
+            <div class="payments-section__block-31"><span class="payments-section__item-19">{{ lg.ref }}</span><span class="payments-section__item-20">{{ lg.action }}</span><span class="payments-section__item-21" data-dyn="color:{{ lg.color }}">{{ lg.amt }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="technology-section" id="tech" data-screen-label="Technology">
+  <div class="technology-section__block-1"></div>
+  <div class="technology-section__block-2">
+    <div class="technology-section__block-3" data-reveal="">
+      <div class="technology-section__block-4"><span class="technology-section__item-1"><span class="technology-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>How it is built</div>
+      <h2 class="technology-section__title-1">Built on .NET 10 and SQL Server, with every query visible.</h2>
+    </div>
+    <div class="technology-section__block-5">
+      <div class="technology-section__block-6">
+        <div class="technology-section__block-7" data-anim="glow 5s ease-in-out infinite"></div>
+        <div class="technology-section__block-8">
+          <sc-for list="{{ techStack }}" as="ts" hint-placeholder-count="5">
+            <div class="technology-section__block-9" data-dyn="background:{{ ts.bg }};border:1px solid {{ ts.line }};box-shadow:{{ ts.shadow }};transform:translateZ({{ ts.z }})" onClick="{{ ts.select }}">
+              <span class="technology-section__item-3" data-dyn="color:{{ ts.fg }}">{{ ts.layer }}</span>
+              <img class="technology-section__image-1" data-src-dyn="{{ ts.stackIcon }}" alt="">
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div class="technology-section__block-10">
+        <sc-for list="{{ techStack }}" as="t" hint-placeholder-count="5">
+          <button class="technology-section__button-1" data-dyn="border:1px solid {{ t.rowLine }};background:{{ t.rowBg }}" onClick="{{ t.select }}">
+            <span class="technology-section__item-4" data-dyn="border:1px solid {{ t.rowLine }}"><img class="technology-section__image-2" data-src-dyn="{{ t.icon }}" alt=""></span>
+            <span>
+              <span class="technology-section__item-5">{{ t.layer }}</span>
+              <span class="technology-section__item-6" data-dyn="color:{{ t.textFg }}">{{ t.choice }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="technology-section__block-11">
+      <div class="technology-section__block-12" data-reveal="">
+        <div class="technology-section__block-13"></div>
+        <div class="technology-section__block-14"></div>
+        <div class="technology-section__block-15"></div>
+        <div class="technology-section__block-16"></div>
+        <div class="technology-section__block-17"></div>
+        <div class="technology-section__block-18" data-anim="spin 5s linear infinite"></div>
+        <sc-for list="{{ blips }}" as="bl" hint-placeholder-count="6">
+          <span class="technology-section__item-7" data-dyn="left:{{ bl.x }};top:{{ bl.y }}"><span class="technology-section__item-8" data-dyn="animation-delay:{{ bl.d }}"></span></span>
+        </sc-for>
+        <div class="technology-section__block-19">
+          <span class="footer-section"></span>
+          <span class="footer-section__item-1"><span class="footer-section__item-2">162</span></span>
+        </div>
+      </div>
+      <div>
+        <div class="footer-section__block-1">
+          <h3 class="footer-section__title-1">Security</h3>
+          <span class="footer-section__item-3">162 staff permissions · custom roles</span>
+        </div>
+        <div class="footer-section__block-2">
+          <sc-for list="{{ secList }}" as="se" hint-placeholder-count="6">
+            <div class="footer-section__block-3" data-dyn="background:{{ se.bg }};border:1px solid {{ se.line }}">
+              <span class="footer-section__item-4" data-dyn="background:{{ se.boxBg }};color:{{ se.boxFg }};border:1px solid {{ se.boxLine }}">{{ se.mark }}</span>
+              <p class="footer-section__text-1" data-dyn="color:{{ se.fg }}">{{ se.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="quality-section" id="quality" data-screen-label="Quality">
+  <div class="quality-section__block-1">
+    <div class="quality-section__block-2" data-reveal="">
+      <div>
+        <div class="quality-section__block-3"><span class="quality-section__item-1"><span class="quality-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>How it was tested</div>
+        <h2 class="quality-section__title-1">Used end to end, as real people would.</h2>
+      </div>
+      <p class="quality-section__text-1">21 demo people signed up, verified IDs, applied to become members, listed items, booked, paid, handed over, returned, claimed, refunded and were paid out. The test runner also tried things that must be refused — wrong IBANs, double bookings, other people's records, staff without permission, script injection.</p>
+    </div>
+    <div class="quality-section__block-4">
+      <div class="quality-section__block-5" data-reveal="">
+        <div class="quality-section__block-6">
+          <span class="quality-section__item-3"></span>
+          <span class="quality-section__item-4"></span>
+          <span class="quality-section__item-5">✓</span>
+        </div>
+        <div class="quality-section__block-7">Open defects</div>
+        <div class="quality-section__block-8">0</div>
+        <div class="quality-section__block-9">open defects; 6 minor observations noted</div>
+      </div>
+      <div class="quality-section__block-10" data-reveal="">
+        <div class="quality-section__block-11">Scripted checks</div>
+        <div class="quality-section__block-12">
+          <div class="quality-section__block-13">~<span data-count="420">420</span></div>
+        </div>
+        <div class="quality-section__block-14">scripted checks with expected and actual result</div>
+      </div>
+      <div class="quality-section__block-15" data-reveal="">
+        <div class="quality-section__block-11">Crawler</div>
+        <div class="quality-section__block-16"><span data-count="1627">1,627</span></div>
+        <div class="quality-section__block-17">
+          <sc-for list="{{ crawl }}" as="cw" hint-placeholder-count="64">
+            <span class="quality-section__item-6" data-dyn="animation-delay:{{ cw.d }}"></span>
+          </sc-for>
+        </div>
+        <div class="quality-section__block-18">pages opened by the crawler, no errors</div>
+      </div>
+      <div class="quality-section__block-19" data-reveal="">
+        <div class="quality-section__block-20">Defects found</div>
+        <div class="quality-section__block-16"><span data-count="27">27</span></div>
+        <div class="quality-section__block-21">
+          <sc-for list="{{ sevBars }}" as="sb" hint-placeholder-count="4">
+            <div class="quality-section__block-22">
+              <span>{{ sb.level }}</span>
+              <span class="quality-section__item-7"><span class="quality-section__item-8" data-dyn="width:{{ sb.w }};animation-delay:{{ sb.d }}"></span></span>
+              <span class="quality-section__item-9">{{ sb.found }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="quality-section__block-23">defects found — all fixed and re-tested</div>
+      </div>
+    </div>
+    <div class="quality-section__block-24" data-reveal="">
+      <div class="quality-section__block-25"><span>Severity</span><span>Found</span><span>Examples (all fixed)</span></div>
+      <sc-for list="{{ severity }}" as="sv" hint-placeholder-count="4">
+        <div class="quality-section__block-26">
+          <span class="quality-section__item-10"><span class="quality-section__item-11" data-dyn="background:{{ sv.color }}"></span>{{ sv.level }}</span>
+          <span class="quality-section__item-12">{{ sv.found }}</span>
+          <span class="quality-section__item-13">{{ sv.text }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section class="demo-section" id="demo" data-screen-label="Demo environment">
+  <div class="demo-section__block-1"></div>
+  <div class="demo-section__block-2" data-anim="drift1 20s ease-in-out infinite"></div>
+  <div class="demo-section__block-3">
+    <div class="demo-section__block-4" data-reveal="">
+      <div>
+        <div class="demo-section__block-5"><span class="demo-section__item-1"><span class="demo-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>Ready to explore</div>
+        <h2 class="demo-section__title-1">A working marketplace, already filled in.</h2>
+        <p class="demo-section__text-1">42 listings across all 13 categories, each with real photographs, 5 member shops, 9 Rently-owned items at 2 hubs (Dubai Marina and Al Reem Island), 32 bookings in every state — requests, confirmed, rentals in progress, an overdue return, completed with reviews, a damage claim and refunds — plus promo codes, banners, FAQ and support cases. Payments run in Sandbox mode.</p>
+      </div>
+      <div class="demo-section__block-6">
+        <div class="demo-section__block-7"><div class="demo-section__block-8" data-count="42">42</div><div class="demo-section__block-9">listings</div></div>
+        <div class="demo-section__block-10"><div class="demo-section__block-11" data-count="32">32</div><div class="demo-section__block-9">bookings</div></div>
+        <div class="demo-section__block-12"><div class="demo-section__block-13" data-count="2">2</div><div class="demo-section__block-9">Rently hubs</div></div>
+      </div>
+    </div>
+    <div class="demo-section__block-14">
+      <sc-for list="{{ passes }}" as="ps" hint-placeholder-count="3">
+        <div class="demo-section__block-15" data-dyn="background:{{ ps.bg }};color:{{ ps.fg }};outline:2px solid {{ ps.ring }};box-shadow:{{ ps.shadow }};opacity:{{ ps.op }};transform:translateY({{ ps.y }}) scale({{ ps.scale }})" onClick="{{ ps.select }}">
+          <span class="demo-section__item-3"></span>
+          <div class="demo-section__block-16" data-dyn="color:{{ ps.sub }}"><span>Access pass</span><span>{{ ps.num }} / 03</span></div>
+          <div class="demo-section__block-17">{{ ps.label }}</div>
+          <div class="demo-section__block-18" data-dyn="color:{{ ps.sub }}">{{ ps.path }}</div>
+          <div class="demo-section__block-19" data-dyn="color:{{ ps.sub }}">Email</div>
+          <div class="demo-section__block-20" data-dyn="background:{{ ps.field }};border:1px solid {{ ps.fieldLine }}">
+            <span class="demo-section__item-4" data-dyn="animation:{{ ps.typing }}" key="{{ ps.emailKey }}">{{ ps.email }}</span><span class="demo-section__item-5" data-anim="blink 1s steps(1) infinite"></span>
+          </div>
+          <div class="demo-section__block-21" data-dyn="color:{{ ps.sub }}">Password</div>
+          <div class="demo-section__block-22" data-dyn="background:{{ ps.field }};border:1px solid {{ ps.fieldLine }}"><span>Demo@2026</span><span class="demo-section__item-6" data-dyn="color:{{ ps.sub }}">shared password</span></div>
+          <div class="demo-section__block-23">
+            <sc-for list="{{ ps.accts }}" as="ac" hint-placeholder-count="6">
+              <button class="demo-section__button-1" data-dyn="background:{{ ac.bg }};color:{{ ac.fg }}" onClick="{{ ac.select }}">{{ ac.label }}</button>
+            </sc-for>
+          </div>
+          <div class="demo-section__block-24"></div>
+        </div>
+      </sc-for>
+    </div>
+    <p class="demo-section__text-2">All demo accounts are @rently.test. In development mode the sign-in pages show a "Demo accounts" box that fills these in with one click.</p>
+  </div>
+</section>
+
+<section class="documentation-section" data-screen-label="Documentation">
+  <div class="documentation-section__block-1">
+    <div data-reveal="">
+      <div class="documentation-section__block-2"><span class="documentation-section__item-1"><span class="documentation-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>Documentation</div>
+      <h2 class="documentation-section__title-1">Documentation in the repository</h2>
+      <p class="documentation-section__text-1">Deploys to Windows Server and IIS</p>
+      <div class="documentation-section__block-3">
+        <sc-for list="{{ docSheets }}" as="dc" hint-placeholder-count="11">
+          <button class="documentation-section__button-1" data-dyn="border:1px solid {{ dc.chipLine }};background:{{ dc.chipBg }};color:{{ dc.chipFg }}" onClick="{{ dc.select }}">{{ dc.name }}.md</button>
+        </sc-for>
+      </div>
+    </div>
+    <div class="documentation-section__block-4" onMouseEnter="{{ docsEnter }}" onMouseLeave="{{ docsLeave }}">
+      <div class="documentation-section__block-5" data-anim="glow 6s ease-in-out infinite"></div>
+      <sc-for list="{{ docSheets }}" as="ds" hint-placeholder-count="11">
+        <div class="documentation-section__block-6" data-dyn="transform:rotate({{ ds.rot }}) translateY({{ ds.y }});z-index:{{ ds.z }};box-shadow:{{ ds.shadow }}" onClick="{{ ds.select }}">
+          <div class="documentation-section__block-7" data-dyn="background:{{ ds.bar }}"></div>
+          <div class="documentation-section__block-8">{{ ds.name }}.md</div>
+          <div class="documentation-section__block-9">
+            <span class="documentation-section__item-3"></span>
+            <span class="documentation-section__item-4"></span>
+            <span class="documentation-section__item-5"></span>
+            <span class="documentation-section__item-6"></span>
+            <span class="documentation-section__item-7"></span>
+            <span class="documentation-section__item-8"></span>
+            <span class="documentation-section__item-9"></span>
+            <span class="documentation-section__item-10"></span>
+          </div>
+          <div class="documentation-section__block-10"><span>Documentation/</span><span>{{ ds.num }}</span></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section class="ai-agents-section" id="ai" data-screen-label="Modify with AI">
+  <div class="ai-agents-section__block-1" data-reveal="">
+    <div class="ai-agents-section__block-2" data-anim="drift1 16s ease-in-out infinite"></div>
+    <div class="ai-agents-section__block-3" data-anim="drift2 20s ease-in-out infinite"></div>
+    <div class="ai-agents-section__block-4"></div>
+    <div class="ai-agents-section__block-5">
+      <div>
+        <div class="ai-agents-section__block-6"><span class="ai-agents-section__item-1"><span class="ai-agents-section__item-2" data-anim="beam 2.4s ease-in-out infinite"></span></span>Built to be extended</div>
+        <h2 class="ai-agents-section__title-1">Modify the project with <span class="ai-agents-section__item-3">Claude, Codex and Antigravity.</span></h2>
+        <p class="ai-agents-section__text-1">The repository ships with its README, setup, database and security documents, and plain parameterised SQL with no ORM — so an AI coding agent can read the whole project and make changes you can review line by line.</p>
+        <div class="ai-agents-section__block-7">
+          <sc-for list="{{ aiIdeas }}" as="ix" hint-placeholder-count="4">
+            <div class="ai-agents-section__block-8"><span class="ai-agents-section__item-4">›_</span>{{ ix }}</div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="ai-agents-section__block-9">
+        <div class="ai-agents-section__block-10">
+          <div class="ai-agents-section__block-11"></div>
+          <div class="ai-agents-section__block-12"></div>
+          <div class="ai-agents-section__block-13" data-anim="spin 10s linear infinite"></div>
+          <div class="ai-agents-section__block-14">
+            <span class="ai-agents-section__item-5"></span>
+            <div class="ai-agents-section__block-15"><img class="ai-agents-section__image-1" src="rently-assets/images/rently-mark.png" alt="Rently"></div>
+          </div>
+          <div class="ai-agents-section__block-16" data-anim="spin 40s linear infinite">
+            <sc-for list="{{ orbitAgents }}" as="oa" hint-placeholder-count="3">
+              <div class="ai-agents-section__block-17" data-dyn="transform:rotate({{ oa.a }}) translateX(170px) rotate({{ oa.na }})">
+                <div data-anim="spin 40s linear infinite reverse">
+                  <div class="ai-agents-section__block-18" data-dyn="background:{{ oa.ring }};box-shadow:0 20px 50px -10px {{ oa.glow }};transform:scale({{ oa.scale }})">
+                    <div class="ai-agents-section__block-19"><img class="ai-agents-section__image-2" data-dyn="width:{{ oa.w }}" data-src-dyn="{{ oa.img }}" alt="{{ oa.name }}"></div>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div class="ai-agents-section__block-20">
+          <div class="ai-agents-section__block-21"><div class="ai-agents-section__block-22" data-anim="beam 3s linear infinite"></div></div>
+          <div class="ai-agents-section__block-23">
+            <span class="ai-agents-section__item-6"></span><span class="ai-agents-section__item-7"></span><span class="ai-agents-section__item-8"></span>
+            <span class="ai-agents-section__item-9">~/rently</span>
+            <span class="ai-agents-section__item-10" data-dyn="background:{{ prompt.chip }}">{{ prompt.agent }}</span>
+          </div>
+          <div class="ai-agents-section__block-24">
+            <div class="ai-agents-section__block-25"><span class="ai-agents-section__item-11">❯</span>
+              <span class="ai-agents-section__item-12" key="{{ prompt.text }}">{{ prompt.text }}</span><span class="ai-agents-section__item-13" data-anim="blink 1s steps(1) infinite"></span>
+            </div>
+            <div class="ai-agents-section__block-26" key="{{ prompt.agent }}">
+              <div>Reading Documentation/README.md, SETUP.md …</div>
+              <div>Scanning 42 controllers · 89 tables</div>
+              <div class="ai-agents-section__block-27">✓ Plan ready for review</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" data-screen-label="CTA">
+  <div class="cta-section__block-1"></div>
+  <div class="cta-section__block-2">
+    <div class="cta-section__block-3" data-anim="marquee 60s linear infinite"><span>RENT · USE · RETURN ·&nbsp;</span><span>RENT · USE · RETURN ·&nbsp;</span></div>
+    <div class="cta-section__block-4" data-anim="marqueeR 70s linear infinite" dir="ltr"><span>استأجر · استخدم · أرجع ·&nbsp;</span><span>استأجر · استخدم · أرجع ·&nbsp;</span></div>
+  </div>
+  <div class="cta-section__block-5">
+    <div data-reveal="">
+      <div class="cta-section__block-6">
+        <div class="cta-section__block-7" data-anim="spin 18s linear infinite"></div>
+        <div class="cta-section__block-8" data-anim="tilt3d 8s ease-in-out infinite"><img class="cta-section__image-1" src="rently-assets/images/rently-mark.png" alt="Rently"></div>
+      </div>
+      <div class="cta-section__block-9"><span class="cta-section__item-1" data-anim="pulse 1.8s infinite"></span>Available now</div>
+      <h2 class="cta-section__title-1">Launch your own rental marketplace.</h2>
+      <p class="cta-section__text-1">Rently is listed on Vibe96 with its full source, database scripts and documentation.</p>
+      <div class="cta-section__block-10">
+        <a class="cta-section__link-1" href="https://rently.x1980.com/admin/login" target="_blank" rel="noopener"><span class="cta-section__item-2" data-anim="pulse 1.8s infinite"></span>Admin demo</a>
+        <a class="cta-section__link-2" href="https://vibe96.com/" target="_blank" rel="noopener">Buy from <img class="cta-section__image-2" src="rently-assets/images/vibe96-logo.png" alt="Vibe96"></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-section-2">
+    <div class="footer-section__block-4">
+      <div class="footer-section__block-5">© 2026 Rently . All rights reserved.</div>
+      <a class="footer-section__link-1" href="https://vibe96.com/" target="_blank" rel="noopener">Rently is available on<span class="footer-section__item-5"><img class="footer-section__image-1" src="rently-assets/images/vibe96-logo.png" alt="Vibe96"></span></a>
+    </div>
+  </div>
+</section>
+
+<sc-if value="{{ tourOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="tour-modal-section__block-1">
+    <div class="tour-modal-section__block-2">
+      <div class="tour-modal-section__block-3"><span class="tour-modal-section__item-1">{{ tour.pos }}</span><span class="tour-modal-section__item-2">{{ tour.title }}</span></div>
+      <button class="tour-modal-section__button-1" onClick="{{ closeTour }}">✕</button>
+    </div>
+    <div class="tour-modal-section__block-4"><div class="tour-modal-section__block-5" data-dyn="width:{{ tour.pct }}"></div></div>
+    <div class="tour-modal-section__block-6">
+      <button class="tour-modal-section__button-2" onClick="{{ prev }}">←</button>
+      <div class="tour-modal-section__block-7">
+        <img class="tour-modal-section__image-1" key="{{ tour.img }}" data-src-dyn="{{ tour.img }}" alt="{{ tour.title }}">
+      </div>
+      <button class="tour-modal-section__button-2" onClick="{{ next }}">→</button>
+    </div>
+    <p class="tour-modal-section__text-1">{{ tour.text }}</p>
+  </div>
+</sc-if>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SCREENS = [
+  ['home','Website','Public website — home page','Banners, categories and featured rentals are all managed by staff from Admin › Website content.'],
+  ['browse','Website','Browse rentals','Filters for category, emirate, price, dates and owner type; every card shows the daily price, area and availability.'],
+  ['item','Website','Item page','Photo gallery, live price quote with discounts and deposit, availability calendar, owner profile and reviews.'],
+  ['arabic','Website','Arabic website','Every public, customer and member page is available in Arabic with a full right-to-left layout.'],
+  ['customer-dashboard','Customer','Customer portal — dashboard',"The renter's next pickup, rentals in progress, payments, deposits and anything that needs their attention."],
+  ['booking-details','Customer','Customer portal — booking details','Status timeline, pickup details, receipt and QR code, extension, issue reporting and return confirmation.'],
+  ['member-dashboard','Member','Member portal — dashboard','Requests to answer, upcoming handovers, earnings and payouts for a member shop.'],
+  ['member-listings','Member','Member portal — listings','Members manage photos, prices, availability and status; edits to live listings go back to Rently for approval.'],
+  ['admin-dashboard','Admin','Admin panel — dashboard','Live figures from the database, work queues, revenue and booking charts. Each staff role sees only what its permissions allow.'],
+  ['admin-bookings','Admin','Admin panel — bookings','Every booking with status, dates and amounts; filters, search and export for staff with permission.'],
+  ['listing-approval','Admin','Admin panel — listing approval','Staff review new and edited listings, approve, or reject with a reason that the member sees.'],
+  ['admin-reports','Admin','Admin panel — reports','37 reports across bookings, revenue, members, inventory and operations, each exportable to CSV, Excel and PDF.'],
+].map(([k,g,t,x],i)=>({key:k,group:g,title:t,text:x,img:`rently-assets/images/shots/${k}.jpg`,num:String(i+1).padStart(2,'0')}));
+
+const PORTALS = [
+  {name:'Public website', path:'rently  /', img:'home', items:['Home page managed from the admin panel: banners, featured items, categories, FAQ','Browse with filters (category, emirate, price, dates, Rently-owned or member-owned)','Item pages with photos, specifications, extras, deposit, pickup area and reviews','Member profiles, help centre, contact form, CMS pages, sitemap for search engines','Arabic version of every public and customer page, with a language switcher']},
+  {name:'Customer portal', path:'rently  /customer', img:'customer-dashboard', items:['Bookings with a status timeline, receipts and QR code for pickup',"Cancellation with a refund preview based on the item's policy",'Pickup and return confirmation, extensions, issue reports and damage claims','Messages with owners (phone numbers and emails masked), reviews, favourites','Payments, refunds and deposits; ID verification; apply to become a member']},
+  {name:'Member portal', path:'rently  /member', img:'member-dashboard', items:['Listings with photos, specifications, extra charges, discounts and blocked dates','Booking requests, handover and return checklists, claims with evidence','Extension requests, messages, reviews and public replies','Earnings, monthly statements, payout requests and bank account (IBAN-checked)','Multiple pickup locations; only the general area is public']},
+  {name:'Admin panel', path:'rently  /admin', img:'admin-dashboard', items:['Live dashboard and work queues; users, ID checks, member applications','Listing approvals, categories, Rently inventory, hubs and maintenance','Bookings, pickups, returns, late returns, extensions, disputes, support cases','Payments, refunds (second approver for large ones), deposits, commission, payouts','Website content, notification templates, 22 settings pages, audit and security logs']},
+];
+
+const STATS = [
+  [4,'','connected portals: website, customer, member, admin'],
+  [2,'','languages — English and Arabic (full right-to-left)'],
+  [37,'','business reports, with CSV, Excel and PDF export'],
+  [162,'','staff permissions for role-based access'],
+  [295,'','pages and actions across 42 controllers'],
+  [89,'','database tables, money ledgers append-only'],
+  [420,'~','acceptance checks, 1,627 pages crawled'],
+  [138,'','automated tests (129 unit, 9 database), all passing'],
+].map(([n,pre,text],i)=>({n,pre,text,label:pre+n.toLocaleString(),idx:String(i+1).padStart(2,'0'),delay:(i%4)*0.15+'s'}));
+
+const CATS = [
+  ['Electronics and Gadgets', 4, '#9FE3C7'], ['Cameras and Photography', 6, '#E8A928'], ['Tools and Machinery', 6, '#F3C460'],
+  ['Furniture and Home Appliances', 2, '#BFD8CE'], ['Sports and Fitness', 4, '#3DDC97'], ['Event Equipment', 2, '#F0B65A'],
+  ['Party Supplies', 3, '#E9C98A'], ['Outdoor and Camping', 4, '#7FD6AE'], ['Vehicles and Mobility', 3, '#9FE3C7'],
+  ['Fashion and Accessories', 1, '#F3C460'], ['Musical Instruments', 3, '#3DDC97'], ['Office Equipment', 1, '#BFD8CE'], ['Other Items', 1, '#E9C98A'],
+];
+const NAV = [
+  { id: 'overview', label: 'Overview' }, { id: 'how', label: 'How it works' }, { id: 'portals', label: 'Portals' },
+  { id: 'screens', label: 'Screens' }, { id: 'money', label: 'Payments' }, { id: 'tech', label: 'Technology' },
+  { id: 'quality', label: 'Quality' }, { id: 'ai', label: 'AI-ready' }, { id: 'demo', label: 'Demo' },
+];
+const PROMPTS = [
+  { agent: 'Claude', chip: '#E58A62', text: 'Add a delivery partner to the booking flow' },
+  { agent: 'Codex', chip: '#9B8CFF', text: 'Validate Emirates ID 784-YYYY-NNNNNNN-C' },
+  { agent: 'Antigravity', chip: '#4F8CFF', text: 'Add "save draft" to member listings' },
+];
+
+const ICONP = {"lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","percent":"<path d=\"M19 5 5 19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>","calCheck":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M16 2v4\"/><path d=\"M8 2v4\"/><path d=\"M3 10h18\"/><path d=\"m9 16 2 2 4-4\"/>","book":"<path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z\"/><path d=\"M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><path d=\"M2 10h20\"/>","pkg":"<path d=\"M21 8 12 3 3 8v8l9 5 9-5z\"/><path d=\"m3 8 9 5 9-5\"/><path d=\"M12 13v8\"/>","undo":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","checkCircle":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20\"/><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/>","user":"<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>","store":"<path d=\"M3 9 4.5 4h15L21 9\"/><path d=\"M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z\"/><path d=\"M5 13v8h14v-8\"/>","shield":"<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/>","code":"<path d=\"m16 18 6-6-6-6\"/><path d=\"m8 6-6 6 6 6\"/>","database":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5\"/><path d=\"M3 12c0 1.66 4 3 9 3s9-1.34 9-3\"/>","file":"<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","server":"<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\"/><path d=\"M6 6h.01\"/><path d=\"M6 18h.01\"/>"};
+const ICON = (k, c) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + ICONP[k] + '</svg>');
+const STEP_ICONS = ['search', 'card', 'pkg', 'undo', 'checkCircle'];
+const TECH_ICONS = ['code', 'database', 'card', 'file', 'server'];
+const FILTER_ICONS = { All: 'grid', Website: 'globe', Customer: 'user', Member: 'store', Admin: 'shield' };
+
+class Component extends DCLogic {
+  state = { tab: 0, filter: 'All', tourOpen: false, tourIdx: 0, scrolled: false, active: '', progress: 0, promptIdx: 0, compact: false, menuOpen: false, wordIdx: 0, stepIdx: 0, cycle: 0, catIdx: 0, catKey: 0, catTurn: 0, screenIdx: 0, screenKey: 0, techIdx: 0, secIdx: 0, demoTab: 0, demoAcct: 0, docIdx: 0, docsOpen: false, bentoIdx: 0, stepKey: 0, moneyIdx: 0 };
+  heroRef = React.createRef(); stageRef = React.createRef(); spotRef = React.createRef();
+
+  componentDidMount() {
+    document.querySelectorAll('[data-anim]').forEach(el => { el.style.animation = el.dataset.anim; });
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target; io.unobserve(el);
+      if (el.hasAttribute('data-grow')) el.style.transform = 'scaleX(1)';
+      else { el.style.opacity = '1'; el.style.transform = 'none'; }
+      el.querySelectorAll('[data-count]').forEach(c => this.countUp(c));
+      if (el.hasAttribute('data-count')) this.countUp(el);
+    }), { threshold: 0.15 });
+    this.io = io;
+    const prep = () => {
+      const vh = window.innerHeight;
+      document.querySelectorAll('[data-reveal]:not([data-prepped])').forEach((el, i) => {
+        el.setAttribute('data-prepped', '');
+        if (el.getBoundingClientRect().top < vh * 0.9) return;
+        el.style.opacity = '0'; el.style.transform = 'translateY(40px)';
+        el.style.transition = `opacity .9s cubic-bezier(.2,.7,.2,1) ${(i % 4) * 80}ms, transform .9s cubic-bezier(.2,.7,.2,1) ${(i % 4) * 80}ms`;
+        io.observe(el);
+      });
+      document.querySelectorAll('[data-grow]:not([data-prepped])').forEach(el => {
+        el.setAttribute('data-prepped', ''); el.style.transform = 'scaleX(0)'; el.style.transition = 'transform 2.2s cubic-bezier(.6,.1,.2,1) .3s'; io.observe(el);
+      });
+      document.querySelectorAll('#overview [data-count], #quality [data-count]').forEach(c => { if (!c.dataset.watch) { c.dataset.watch = 1; io.observe(c); } });
+    };
+    setTimeout(prep, 50);
+    this.onMove = ev => { if (this.mvRaf) return; this.mvRaf = requestAnimationFrame(() => { this.mvRaf = null; this.onMoveRaw(ev); }); };
+    this.onMoveRaw = e => {
+      const h = this.heroRef.current, s = this.stageRef.current, sp = this.spotRef.current;
+      if (!h || !s) return;
+      const r = h.getBoundingClientRect();
+      if (e.clientY > r.bottom) return;
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      s.style.transform = `rotateY(${-16 + x * 14}deg) rotateX(${9 - y * 10}deg)`;
+      if (sp) sp.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
+    };
+    window.addEventListener('mousemove', this.onMove);
+    this.onKey = e => {
+      if (!this.state.tourOpen) return;
+      if (e.key === 'Escape') this.setState({ tourOpen: false });
+      if (e.key === 'ArrowRight') this.step(1);
+      if (e.key === 'ArrowLeft') this.step(-1);
+    };
+    window.addEventListener('keydown', this.onKey);
+    this.onScroll = () => {
+      if (this.raf) return;
+      this.raf = requestAnimationFrame(() => {
+        this.raf = null;
+        const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+        let active = '';
+        for (const n of NAV) { const el = document.getElementById(n.id); if (el && el.getBoundingClientRect().top <= 140) active = n.id; }
+        const progress = max > 0 ? Math.round((y / max) * 100) : 0;
+        const scrolled = y > 30;
+        if (active !== this.state.active || progress !== this.state.progress || scrolled !== this.state.scrolled) this.setState({ active, progress, scrolled });
+      });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    this.visIO = new IntersectionObserver(es => es.forEach(e => {
+      const st = e.isIntersecting ? 'running' : 'paused';
+      e.target.querySelectorAll('*').forEach(n => { if (n.style.animationName || n.style.animation) n.style.animationPlayState = st; });
+    }), { rootMargin: '200px' });
+    setTimeout(() => document.querySelectorAll('section[data-screen-label]').forEach(sec => this.visIO.observe(sec)), 300);
+    this.onResize = () => { const c = window.innerWidth < 1440; if (c !== this.state.compact) this.setState({ compact: c, menuOpen: false }); };
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+    this.onScroll();
+    this.promptTimer = setInterval(() => this.setState(s => ({ promptIdx: (s.promptIdx + 1) % PROMPTS.length })), 4600);
+    this.catTimer = setInterval(() => { if (!this.catHover) this.goCat(this.state.catIdx + 1); }, 2800);
+    this.screenTimer = setInterval(() => this.setState(s => ({ screenIdx: s.screenIdx + 1, screenKey: s.screenKey + 1 })), 6000);
+    this.techTimer = setInterval(() => { if (!this.techLock) this.setState(s => ({ techIdx: (s.techIdx + 1) % 5 })); }, 3200);
+    this.secTimer = setInterval(() => this.setState(s => ({ secIdx: (s.secIdx + 1) % 9 })), 900);
+    this.docTimer = setInterval(() => this.setState(s => ({ docIdx: (s.docIdx + 1) % 11 })), 2200);
+    this.bentoTimer = setInterval(() => this.setState(s => ({ bentoIdx: (s.bentoIdx + 1) % 4 })), 2400);
+    this.wordTimer = setInterval(() => this.setState(s => ({ wordIdx: (s.wordIdx + 1) % 3 })), 2800);
+    this.stepTimer = setInterval(() => { if (!this.stepLock) this.setState(s => ({ stepIdx: (s.stepIdx + 1) % 5, stepKey: s.stepKey + 1 })); }, 3400);
+    this.moneyTimer = setInterval(() => { if (!this.moneyLock) this.setState(s => ({ moneyIdx: s.moneyIdx + 1 })); }, 3000);
+    this.demoTimer = setInterval(() => { if (!this.demoLock) this.setState(s => ({ demoTab: (s.demoTab + 1) % 3, demoAcct: 0 })); }, 5200);
+    this.portalTimer = setInterval(() => this.setState(s => ({ tab: (s.tab + 1) % 4, cycle: s.cycle + 1 })), 8000);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('scroll', this.onScroll); clearInterval(this.promptTimer); clearInterval(this.wordTimer); clearInterval(this.catTimer); this.visIO && this.visIO.disconnect(); [this.screenTimer, this.techTimer, this.secTimer, this.docTimer, this.bentoTimer].forEach(clearInterval); clearTimeout(this.catT); clearInterval(this.stepTimer); clearInterval(this.moneyTimer); clearInterval(this.demoTimer); clearInterval(this.portalTimer); window.removeEventListener('mousemove', this.onMove); window.removeEventListener('keydown', this.onKey); this.io && this.io.disconnect(); }
+  countUp(el) {
+    if (el.dataset.done) return; el.dataset.done = 1;
+    const target = +el.dataset.count, pre = el.dataset.prefix || '', t0 = performance.now(), d = 1600;
+    const tick = now => { const p = Math.min(1, (now - t0) / d), v = Math.round(target * (1 - Math.pow(1 - p, 3))); el.textContent = pre + v.toLocaleString(); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  step(d) { this.setState(s => ({ tourIdx: (s.tourIdx + d + SCREENS.length) % SCREENS.length })); }
+
+  goCat(target) {
+    const n = CATS.length, cur = this.state.catIdx, t = ((target % n) + n) % n;
+    this.setState(s => ({ catIdx: t, catTurn: t, catKey: s.catKey + 1 }));
+  }
+  extraVals() {
+    const s = this.state;
+    const list = SCREENS.map((x, i) => ({ ...x, gi: i })).filter(x => s.filter === 'All' || x.group === s.filter);
+    const si = s.screenIdx % list.length, cur = list[si];
+    const PATHS = { Website: '/', Customer: '/customer', Member: '/member', Admin: '/admin' };
+    const TECHS = [
+      ['Application', '.NET 10, ASP.NET Core MVC with Razor views, Bootstrap 5, Chart.js. About 12,200 lines of C# and 5,800 lines of views.'],
+      ['Database', 'Microsoft SQL Server, 89 tables. Plain parameterised SQL through ADO.NET (no ORM), so every query is visible and tunable.'],
+      ['Payments', 'Stripe Checkout with signed webhooks; Sandbox, Test and Live modes switchable in Settings.'],
+      ['Documents', 'PDF receipts and statements (QuestPDF), QR codes for pickups, Excel and CSV exports.'],
+      ['Hosting', 'Windows Server and IIS (deployment guide included); logs with Serilog; database scripts with upgrade path.'],
+    ];
+    const SEC = [
+      'Passwords hashed with BCrypt; login lockout; server-side sessions that can be revoked; separate admin sign-in with idle timeout.',
+      'Every staff action checked against role permissions (162), with custom roles; staff exports need their own permission.',
+      'All forms protected against cross-site request forgery; rate limits on sign-in and form posts.',
+      'Uploads checked by content (not file name), private ID documents served only to the owner and permitted staff.',
+      'User-written content sanitised; contact details masked in messages to keep payments on the platform.',
+      'Every sensitive change written to an audit log; payment secrets encrypted at rest.',
+    ];
+    const DEMO = [
+      { tab: 'Admin', label: 'Admin panel', path: '/admin/login', accts: ['admin@ (Super Admin)', 'ops@', 'finance@', 'support@', 'listings@', 'content@', 'weekend@ (custom role)'] },
+      { tab: 'Member', label: 'Member portal', path: '/account/login', accts: ['khalid@ (cameras)', 'fatima@ (events and party)', 'rahul@ (tools)', 'noura@ (camping and sports)', 'member@'] },
+      { tab: 'Customer', label: 'Customer portal', path: '/account/login', accts: ['sara@', 'omar@', 'priya@', 'james@', 'aisha@ (Arabic)', 'customer@'] },
+    ];
+    const d = DEMO[s.demoTab], ai = Math.min(s.demoAcct, d.accts.length - 1);
+    const DOCS = ['README','SETUP','DATABASE-SETUP','DEPLOYMENT-IIS','SECURITY','SECURITY-REPORT','QA-REPORT','TEST-REPORT','UAT-REPORT','FEATURE-COVERAGE-REPORT','CHANGELOG'];
+    const BP = [['Website', 'home'], ['Customer', 'customer-dashboard'], ['Member', 'member-dashboard'], ['Admin', 'admin-dashboard']];
+    const agentsBase = [
+      { name: 'Claude', img: 'rently-assets/images/ai/claude.png', w: '96%', ring: 'linear-gradient(140deg,#F0A27F,#D97757)', glow: 'rgba(217,119,87,.6)' },
+      { name: 'Codex', img: 'rently-assets/images/ai/codex.png', w: '92%', ring: 'linear-gradient(140deg,#B3A6FF,#5A6EFF)', glow: 'rgba(90,110,255,.6)' },
+      { name: 'Antigravity', img: 'rently-assets/images/ai/antigravity.png', w: '96%', ring: 'linear-gradient(140deg,#F5B53F,#34A853 40%,#4285F4)', glow: 'rgba(66,133,244,.55)' },
+    ];
+    const STEPT = ['Find', 'Book & pay', 'Collect', 'Return', 'Settle'];
+    const HOWS = [['Quote ready', '#9FE3C7', 'Not charged yet', '#BFD8CE', 'Pending'], ['Paid · confirmed', '#3DDC97', 'Held', '#E8A928', 'Pending'], ['Picked up', '#3DDC97', 'Held', '#E8A928', 'Pending'], ['Returned', '#3DDC97', 'Held · 48h claim window', '#E8A928', 'Pending'], ['Completed', '#3DDC97', 'Released', '#3DDC97', 'Payable']];
+    const hw = HOWS[s.stepIdx];
+    const dep = s.moneyIdx % 3, JOBS = ['Expire unpaid checkouts', 'Flag overdue rentals', 'Process refunds', 'Release deposits', 'Complete rentals'];
+    const PASS = [
+      { bg: 'linear-gradient(150deg,#F3C460,#E8A928 60%,#D4911A)', fg: '#07130F', sub: '#3B3216', field: 'rgba(255,255,255,.55)', fieldLine: 'rgba(7,19,15,.18)', chipBg: 'rgba(255,255,255,.45)', chipOn: '#07130F', chipOnFg: '#E8A928' },
+      { bg: '#FFFFFF', fg: '#07130F', sub: '#4A5E55', field: '#F4F3EE', fieldLine: '#E0E2DA', chipBg: '#F4F3EE', chipOn: '#0F4C3A', chipOnFg: '#FFFFFF' },
+      { bg: 'linear-gradient(150deg,#1C6B52,#0F4C3A 60%,#0A3428)', fg: '#FFFFFF', sub: '#C9D6CF', field: 'rgba(7,19,15,.35)', fieldLine: 'rgba(255,255,255,.18)', chipBg: 'rgba(255,255,255,.10)', chipOn: '#E8A928', chipOnFg: '#07130F' },
+    ];
+    const MX = [
+      ['card', 'Stripe Checkout', 'Card payments through Stripe Checkout, confirmed by signed webhooks. A clearly labelled Sandbox mode lets the team demo and test without real money.'],
+      ['lock', 'Held deposits', 'Deposits are a liability, not revenue: tracked separately, released automatically, or partly kept only through a claim reviewed by staff.'],
+      ['percent', 'Commission', 'Commission (5% by default, scheduled changes supported) on member-owned rentals.'],
+      ['calCheck', 'No double bookings', 'A per-item lock plus short checkout holds mean two people can never pay for the same dates.'],
+      ['book', 'Append-only ledgers', 'Append-only ledgers for commission, deposits and booking history: a correction is a new entry, never an edit.'],
+      ['clock', 'Background jobs', 'Background jobs every minute expire unpaid checkouts, flag overdue rentals, process refunds, release deposits and complete rentals.'],
+    ];
+    const mxA = s.moneyIdx % 6, wideMx = !s.compact;
+    const mxCard = (i, side) => { const [ic, title, text] = MX[i], on = i === mxA, odd = i % 2 === 0;
+      return { title, text, bg: on ? '#07130F' : '#FFFFFF', fg: on ? '#FFFFFF' : '#07130F', sub: on ? '#C9D6CF' : '#4A5E55', line: on ? '#07130F' : '#E3E5DE',
+        shadow: on ? '0 30px 60px -30px rgba(7,19,15,.6)' : '0 0 0 rgba(0,0,0,0)', x: on ? (side === 'l' ? '14px' : '-14px') : '0px',
+        tileBg: odd ? '#07130F' : '#E8A928', tileShadow: odd ? '0 10px 24px -10px rgba(7,19,15,.7)' : '0 10px 24px -10px rgba(232,169,40,.8)', icon: ICON(ic, odd ? '#E8A928' : '#07130F'),
+        leader: on ? '#E8A928' : '#E3E5DE', halo: on ? 'rgba(232,169,40,.3)' : 'rgba(0,0,0,0)', lw: wideMx ? '56px' : '0px',
+        ll: side === 'l' ? '100%' : 'auto', lr: side === 'l' ? 'auto' : '100%', dl: side === 'l' ? 'auto' : '-5px', dr: side === 'l' ? '-5px' : 'auto',
+        select: () => { this.moneyLock = true; this.setState({ moneyIdx: i }); } }; };
+    const ROWS = [['Dates · 13–14 Nov', 'Item locked', 3], ['Rental · 2 days', 'AED 309.75', -1], ['Commission 5% · Rently', 'AED 15.49', 2], ['Owner earnings', 'AED 294.26', -1], ['Deposit · held separately', 'AED 300.00', 1], ['Total charged', 'AED 609.75', 0, 1], ['Paid by card', 'Stripe Checkout', 0], ['Deposit release', 'After 48h · auto job', 5], ['Ledger', '4 entries · append-only', 4]];
+    return {
+      mx: { cols: wideMx ? 'minmax(0,1fr) minmax(440px,560px) minmax(0,1fr)' : 'minmax(0,1fr)',
+        left: [0, 1, 2].map(i => mxCard(i, 'l')), right: [3, 4, 5].map(i => mxCard(i, 'r')),
+        rows: ROWS.map(([label, value, link, strong]) => ({ label, value, bg: link === mxA ? 'rgba(232,169,40,.18)' : 'rgba(232,169,40,0)', bar: link === mxA ? 1 : 0,
+          rule: strong ? '1.5px dashed #D9DCD4' : '0px solid transparent', weight: strong ? 700 : 500, size: strong ? '18px' : '14px' })) },
+      how: { n: String(s.stepIdx + 1).padStart(2, '0'), title: STEPT[s.stepIdx], key: 'h' + s.stepKey, status: hw[0], statusColor: hw[1], dep: hw[2], depColor: hw[3], owner: hw[4], ownerColor: hw[4] === 'Payable' ? '#3DDC97' : '#BFD8CE' },
+      portalDeck: PORTALS.map((x, i) => { const o = (i - s.tab + 4) % 4; return { name: x.name, path: x.path, img: 'rently-assets/images/shots/' + x.img + '.jpg',
+        y: (-o * 36) + 'px', z: (-o * 120) + 'px', s: 1 - o * 0.05, op: 1 - o * 0.22, zi: 10 - o, shade: o === 0 ? 0 : 0.35 + o * 0.1,
+        select: () => { clearInterval(this.portalTimer); this.setState(st => ({ tab: i, cycle: st.cycle + 1 })); } }; }),
+      mon: {
+        fill: (dep * 33.33) + '%', coinLeft: (16.66 + dep * 33.33) + '%',
+        stages: [['Held', 'at payment'], ['Claim window', '48 hours'], ['Released', 'automatically']].map(([title, sub], i) => ({ title, sub, line: i <= dep ? '#E8A928' : 'rgba(255,255,255,.18)', fg: i === dep ? '#FFFFFF' : '#7F958B' })),
+        modes: ['Sandbox', 'Test', 'Live'].map((label, i) => ({ label, fg: i === s.moneyIdx % 3 ? '#FFFFFF' : '#4A5E55' })), modeX: 'calc(' + (s.moneyIdx % 3) + ' * 100%)',
+        cal: Array.from({ length: 14 }, (_, i) => { const lock = i === 4 || i === 5, hold = i === 9 && s.moneyIdx % 2 === 0; return { d: i + 9, bg: lock ? '#E8A928' : (hold ? '#07130F' : '#F4F3EE'), fg: lock ? '#07130F' : (hold ? '#FFFFFF' : '#4A5E55') }; }),
+        job: JOBS[s.moneyIdx % JOBS.length], jobKey: 'j' + s.moneyIdx,
+      },
+      passes: DEMO.map((x, i) => { const on = i === s.demoTab, P = PASS[i], acc = on ? ai : 0; return { ...P, label: x.label, path: 'rently.x1980.com' + x.path, num: '0' + (i + 1),
+        email: x.accts[acc].split(' ')[0] + 'rently.test', emailKey: 'e' + i + '-' + acc + '-' + s.demoTab, typing: on ? 'typing 3.2s steps(26,end) infinite' : 'none',
+        y: on ? '-26px' : '0px', scale: on ? 1.02 : 0.97, op: on ? 1 : 0.7, ring: on ? '#E8A928' : 'rgba(255,255,255,0)',
+        shadow: on ? '0 50px 90px -30px rgba(232,169,40,.5)' : '0 30px 60px -40px rgba(0,0,0,.8)',
+        select: () => { this.demoLock = true; this.setState({ demoTab: i, demoAcct: 0 }); },
+        accts: x.accts.map((a, j) => ({ label: a, bg: on && j === ai ? P.chipOn : P.chipBg, fg: on && j === ai ? P.chipOnFg : P.fg, select: e => { if (e && e.stopPropagation) e.stopPropagation(); this.demoLock = true; this.setState({ demoTab: i, demoAcct: j }); } })) }; }),
+      bentoPortals: BP.map(([name, k], i) => { const on = i === s.bentoIdx; return { name, img: 'rently-assets/images/shots/' + k + '.jpg', left: (i * 18.6) + '%', rot: ((i - 1.5) * 4) + 'deg', y: on ? '-46px' : '0px', z: on ? 10 : i, line: on ? '#E8A928' : 'rgba(255,255,255,.2)' }; }),
+      reportBars: [40, 65, 50, 80, 58, 92, 70, 100].map((v, i) => ({ h: v + '%', d: (i * 0.08) + 's', c: i === 7 ? '#E8A928' : '#0F5C45' })),
+      permDots: Array.from({ length: 162 }, (_, i) => ({ d: ((i * 37) % 50) / 10 + 's', c: i % 9 === 0 ? '#E8A928' : '#3DDC97', anim: i % 4 === 0 ? 'twinkle 3s ease-in-out infinite' : 'none' })),
+      bento: { cols: this.state.compact ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))', span4: this.state.compact ? 'span 2' : 'span 4' },
+      screenList: list.map((x, i) => { const on = i === si; return { num: x.num, title: x.title, group: x.group, active: on, key: 'sk' + s.screenKey,
+        bg: on ? '#07130F' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B1A15', line: on ? '#07130F' : '#E3E5DE', x: on ? '8px' : '0px',
+        chipBg: on ? '#E8A928' : '#EEF0EA', chipFg: on ? '#07130F' : '#4A5E55',
+        select: () => this.setState(st => ({ screenIdx: i, screenKey: st.screenKey + 1 })) }; }),
+      shot: { img: cur.img, title: cur.title, text: cur.text, group: cur.group, pos: String(si + 1).padStart(2, '0') + ' / ' + String(list.length).padStart(2, '0'), path: PATHS[cur.group] || '/', open: () => this.setState({ tourOpen: true, tourIdx: cur.gi }) },
+      cover: list.map((x, i) => { let o = i - si; const n = list.length; if (o > n / 2) o -= n; if (o < -n / 2) o += n; const ao = Math.abs(o); return {
+        img: x.img, title: x.title, x: (o * 46) + '%', z: (-ao * 220) + 'px', ry: (-o * 32) + 'deg', op: ao > 2 ? 0 : (ao === 0 ? 1 : 0.75 - ao * 0.15), zi: 10 - ao, pe: ao > 2 ? 'none' : 'auto', shade: ao === 0 ? 0 : 0.7,
+        select: () => this.setState(st => ({ screenIdx: i, screenKey: st.screenKey + 1 })) }; }),
+      coverPrev: () => this.setState(st => ({ screenIdx: (si - 1 + list.length) % list.length, screenKey: st.screenKey + 1 })),
+      coverNext: () => this.setState(st => ({ screenIdx: si + 1, screenKey: st.screenKey + 1 })),
+      coverDots: list.map((x, i) => ({ key: 'cd' + s.screenKey + '-' + i, fill: i < si ? '#3DDC97' : '#E8A928', anim: i === si ? 'barFill 6s linear both' : (i < si ? 'none' : 'none'), select: () => this.setState(st => ({ screenIdx: i, screenKey: st.screenKey + 1 })) })).map((d, i) => ({ ...d, fill: i < si ? '#3DDC97' : (i === si ? '#E8A928' : 'transparent') })),
+      filtersDark: ['All', 'Website', 'Customer', 'Member', 'Admin'].map(f => ({ label: f, icon: ICON(FILTER_ICONS[f], f === s.filter ? '#07130F' : '#DDE6E1'), bg: f === s.filter ? '#E8A928' : 'transparent', fg: f === s.filter ? '#07130F' : '#DDE6E1', select: () => this.setState(st => ({ filter: f, screenIdx: 0, screenKey: st.screenKey + 1 })) })),
+      flows: [
+        { row: 1, title: 'Rental money', text: 'Owner earnings, payable after the claim window', icon: 'AED', bg: '#07130F', fg: '#EEF3EF', border: '#07130F', iconBg: '#3DDC97', iconFg: '#07130F', line: 'linear-gradient(90deg,#3DDC97,#0F5C45)', dot: '#3DDC97', anim: 'travel 2.6s .4s linear infinite' },
+        { row: 2, title: 'Deposit — held', text: 'Tracked separately; released or claimed', icon: '⛉', bg: '#E8A928', fg: '#07130F', border: '#E8A928', iconBg: '#07130F', iconFg: '#E8A928', line: 'linear-gradient(90deg,#E8A928,#F3C460)', dot: '#E8A928', anim: 'travel 2.6s .9s linear infinite' },
+        { row: 3, title: 'Commission 5%', text: 'On member-owned rentals', icon: '%', bg: '#F4F3EE', fg: '#0B1A15', border: '#E3E5DE', iconBg: '#0F4C3A', iconFg: '#fff', line: 'linear-gradient(90deg,#0F5C45,#9DB3A9)', dot: '#0F5C45', anim: 'travel 2.6s 1.4s linear infinite' },
+      ],
+      roles: [
+        { n: 'C', tag: 'Customers', title: 'Rent with confidence', text: 'Search by item, emirate and dates, see the full price and deposit up front, pay online and manage every rental — pickup, return, extensions, issues — from their portal.', img: 'rently-assets/images/shots/customer-dashboard.jpg', steps: ['Search', 'Book & pay', 'Collect', 'Return'],
+          bg: '#FFFFFF', fg: '#0B1A15', sub: '#4A5E55', line: '#E3E5DE', ghost: 'rgba(15,92,69,.12)', glow: 'rgba(61,220,151,.22)', accent: '#0F5C45', chipBg: '#F4F3EE', chipLine: '#E3E5DE', offset: '0px' },
+        { n: 'M', tag: 'Members', title: 'Earn from owned gear', text: 'Verified owners list items, set prices, pickup hours and rules, accept or decline requests, hand over and receive items, and get paid to their UAE bank account.', img: 'rently-assets/images/shots/member-dashboard.jpg', steps: ['List', 'Accept', 'Hand over', 'Get paid'],
+          bg: '#E8A928', fg: '#07130F', sub: '#2A2410', line: '#E8A928', ghost: 'rgba(7,19,15,.18)', glow: 'rgba(255,255,255,.45)', accent: '#07130F', chipBg: 'rgba(255,255,255,.35)', chipLine: 'rgba(7,19,15,.15)', offset: '60px' },
+        { n: 'R', tag: 'Rently team', title: 'Run the whole operation', text: 'Approve members and listings, run Rently-owned stock from its hubs, handle bookings, claims, refunds and payouts, edit website content, and watch it all in reports.', img: 'rently-assets/images/shots/admin-dashboard.jpg', steps: ['Approve', 'Operate', 'Refund', 'Report'],
+          bg: '#07130F', fg: '#EEF3EF', sub: '#A9BBB2', line: '#07130F', ghost: 'rgba(61,220,151,.18)', glow: 'rgba(61,220,151,.28)', accent: '#3DDC97', chipBg: 'rgba(255,255,255,.06)', chipLine: 'rgba(255,255,255,.12)', offset: '120px' },
+      ].map(r => ({ ...r, steps: r.steps.map((t, i) => ({ t, n: String(i + 1).padStart(2, '0') })) })),
+      techStack: TECHS.map(([layer, choice], i) => { const on = i === s.techIdx; return { layer, choice, n: String(i + 1).padStart(2, '0'),
+        z: (i * 48 + (on ? 40 : 0)) + 'px',
+        bg: on ? 'linear-gradient(140deg,#F3C460,#E8A928)' : 'linear-gradient(140deg,rgba(31,138,104,.55),rgba(13,42,33,.85))',
+        line: on ? '#F3C460' : 'rgba(61,220,151,.35)', fg: on ? '#07130F' : '#C9D6CF',
+        shadow: on ? '0 0 60px rgba(232,169,40,.55)' : '0 0 0 rgba(0,0,0,0)',
+        rowBg: on ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,0)', rowLine: on ? 'rgba(232,169,40,.55)' : 'rgba(255,255,255,.08)',
+        numFg: on ? '#E8A928' : 'rgba(255,255,255,.2)', icon: ICON(TECH_ICONS[i], on ? '#E8A928' : '#7F958B'), stackIcon: ICON(TECH_ICONS[i], on ? '#07130F' : '#C9D6CF'), textFg: on ? '#FFFFFF' : '#7F958B',
+        select: () => { this.techLock = true; this.setState({ techIdx: i }); } }; }),
+      blips: [['22%', '30%'], ['74%', '24%'], ['84%', '62%'], ['30%', '78%'], ['58%', '86%'], ['12%', '56%']].map(([x, y], i) => ({ x, y, d: (i * 0.4) + 's' })),
+      secList: SEC.map((text, i) => { const on = i < s.secIdx; const cur2 = i === s.secIdx - 1; return { text, mark: on ? '✓' : String(i + 1).padStart(2, '0'),
+        boxBg: on ? '#3DDC97' : 'transparent', boxFg: on ? '#07130F' : '#3DDC97', boxLine: on ? '#3DDC97' : 'rgba(61,220,151,.45)',
+        fg: on ? '#EEF3EF' : '#7F958B', bg: cur2 ? 'rgba(61,220,151,.10)' : 'rgba(255,255,255,.03)', line: cur2 ? 'rgba(61,220,151,.5)' : 'rgba(255,255,255,.07)' }; }),
+      crawl: Array.from({ length: 64 }, (_, i) => ({ d: ((i % 16) * 0.08 + Math.floor(i / 16) * 0.12) + 's' })),
+      sevBars: [['Critical', 2], ['High', 4], ['Medium', 11], ['Low', 10]].map(([level, found], i) => ({ level, found, w: (found / 11 * 100) + '%', d: (0.3 + i * 0.2) + 's' })),
+      demoTabs: DEMO.map((x, i) => ({ label: x.tab, bg: i === s.demoTab ? '#E8A928' : 'transparent', fg: i === s.demoTab ? '#07130F' : '#DDE6E1', select: () => this.setState({ demoTab: i, demoAcct: 0 }) })),
+      demo: { label: d.label, path: 'rently.x1980.com' + d.path, email: d.accts[ai].split(' ')[0] + 'rently.test',
+        accts: d.accts.map((a, i) => ({ label: a, bg: i === ai ? '#0F4C3A' : '#FFFFFF', fg: i === ai ? '#FFFFFF' : '#24372F', line: i === ai ? '#0F4C3A' : '#D9DCD4', select: () => this.setState({ demoAcct: i }) })) },
+      docSheets: DOCS.map((name, i) => { const on = i === s.docIdx; const spread = s.docsOpen ? 9 : 5; return { name, num: String(i + 1).padStart(2, '0'),
+        rot: ((i - 5) * spread) + 'deg', y: on ? '-60px' : '0px', z: on ? 20 : (i < 5 ? i : 10 - i), bar: on ? '#E8A928' : (i % 2 ? '#3DDC97' : '#0F5C45'),
+        shadow: on ? '0 40px 60px -20px rgba(7,19,15,.55)' : '0 14px 30px -18px rgba(7,19,15,.4)',
+        chipBg: on ? '#0F4C3A' : '#FFFFFF', chipFg: on ? '#FFFFFF' : '#24372F', chipLine: on ? '#0F4C3A' : '#E0E2DA',
+        select: () => this.setState({ docIdx: i }) }; }),
+      docsEnter: () => this.setState({ docsOpen: true }), docsLeave: () => this.setState({ docsOpen: false }),
+      orbitAgents: agentsBase.map((a, i) => ({ ...a, a: (i * 120 - 90) + 'deg', na: (90 - i * 120) + 'deg', scale: i === s.promptIdx ? 1.15 : 0.88 })),
+    };
+  }
+  renderVals() {
+    const { tab, filter, tourOpen, tourIdx } = this.state;
+    const p = PORTALS[tab];
+    const t = SCREENS[tourIdx];
+    const { scrolled, active, progress, promptIdx } = this.state;
+    const pr = PROMPTS[promptIdx];
+    const { compact, menuOpen } = this.state;
+    return {
+      wide: !compact, compact, menuShown: compact && menuOpen,
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      menu: menuOpen ? { t1: 'translateY(7px) rotate(45deg)', op: 0, t3: 'translateY(-7px) rotate(-45deg)' } : { t1: 'none', op: 1, t3: 'none' },
+      hdr: scrolled
+        ? { bg: 'rgba(255,255,255,.78)', blur: 'blur(18px) saturate(1.5)', line: 'rgba(15,60,45,.10)', shadow: '0 10px 40px -18px rgba(7,19,15,.35)', pad: '10px', logoBg: 'rgba(255,255,255,0)', menuBg: '#fff', menuFg: '#0B1A15', menuLine: 'rgba(15,60,45,.18)' }
+        : { bg: 'rgba(7,19,15,0)', blur: 'none', line: 'rgba(255,255,255,0)', shadow: 'none', pad: '22px', logoBg: '#FFFFFF', menuBg: 'rgba(255,255,255,.08)', menuFg: '#FFFFFF', menuLine: 'rgba(255,255,255,.25)' },
+      nav: NAV.map(n => {
+        const on = n.id === active;
+        const brand = scrolled ? '#0F5C45' : '#E8A928';
+        return { href: '#' + n.id, label: n.label, fg: on ? brand : (scrolled ? '#24372F' : '#DDE6E1'), hover: brand, line: brand, scale: on ? 1 : 0, weight: on ? 600 : 500, glow: on ? '0 0 10px ' + brand : 'none', mline: on ? '#0F5C45' : 'transparent' };
+      }),
+      toTop: { pct: `${progress}%`, deg: `${progress * 3.6}deg`, op: progress > 4 ? 1 : 0, y: progress > 4 ? '0px' : '20px', pe: progress > 4 ? 'auto' : 'none' },
+      aiIdeas: ['Add a delivery partner integration', 'Add an Emirates ID format check at sign-up', 'Build mobile apps on the same database', 'Add a lighter "save draft" for listings'],
+      agents: [
+        { name: 'Claude', img: 'rently-assets/images/ai/claude.png', w: '96%', role: 'Claude', ring: 'linear-gradient(140deg,#F0A27F,#D97757)', glow: 'rgba(217,119,87,.6)', anim: 'floatY 6s ease-in-out infinite' },
+        { name: 'Codex', img: 'rently-assets/images/ai/codex.png', w: '92%', role: 'Codex', ring: 'linear-gradient(140deg,#B3A6FF,#5A6EFF)', glow: 'rgba(90,110,255,.6)', anim: 'floatY 6s ease-in-out -2s infinite' },
+        { name: 'Antigravity', img: 'rently-assets/images/ai/antigravity.png', w: '96%', role: 'Antigravity', ring: 'linear-gradient(140deg,#F5B53F,#34A853 40%,#4285F4)', glow: 'rgba(66,133,244,.55)', anim: 'floatY 6s ease-in-out -4s infinite' },
+      ],
+      prompt: pr,
+      heroRef: this.heroRef, stageRef: this.stageRef, spotRef: this.spotRef,
+      cats: CATS.map(([name, count, color], i) => { const on = i === this.state.catIdx; const step = 20; return {
+        short: name.split(' and ')[0], n: String(i + 1).padStart(2, '0'),
+        ang: (i * step) + 'deg', counter: (this.state.catTurn * step - i * step) + 'deg', scale: on ? 1.18 : 0.92,
+        bg: on ? color : 'rgba(255,255,255,.05)', fg: on ? '#07130F' : '#C9D6CF', line: on ? color : 'rgba(255,255,255,.14)',
+        shadow: on ? '0 0 40px ' + color + '99' : 'none', numBg: on ? '#07130F' : 'rgba(255,255,255,.08)', numFg: on ? color : '#8FA39A',
+        enter: () => { this.catHover = true; clearTimeout(this.catT); this.catT = setTimeout(() => { this.catHover = false; }, 6000); this.goCat(i); },
+      }; }),
+      dial: (() => { const [name, count, color] = CATS[this.state.catIdx]; return {
+        rot: (-this.state.catTurn * 20) + 'deg', key: 'd' + this.state.catKey, name, count, color,
+        countLabel: (count === 1 ? 'listing' : 'listings') + ' in the demo',
+        prev: () => this.goCat(this.state.catIdx - 1), next: () => this.goCat(this.state.catIdx + 1),
+      }; })(),
+      marquee: [...Array(2)].flatMap(() => ['Electronics and Gadgets','Cameras and Photography','Tools and Machinery','Furniture and Home Appliances','Sports and Fitness','Event Equipment','Party Supplies','Outdoor and Camping','Fashion and Accessories','Vehicles and Mobility'].map((name, i) => ({ name, n: String(i + 1).padStart(2, '0'), short: name.split(' and ')[0], fill: i % 2 ? 'transparent' : '#07130F', stroke: i % 2 ? '1.5px #07130F' : '0' }))),
+      marqueeOld: [...Array(2)].flatMap(() => ['Electronics and Gadgets','Cameras and Photography','Tools and Machinery','Furniture and Home Appliances','Sports and Fitness','Event Equipment','Party Supplies','Outdoor and Camping','Fashion and Accessories','Vehicles and Mobility']),
+      ...this.extraVals(),
+      stats: STATS,
+      heroWord: ['run', 'launch', 'scale'][this.state.wordIdx],
+      wallA: ['home','admin-dashboard','item','member-dashboard','home','admin-dashboard','item','member-dashboard'].map(k => 'rently-assets/images/shots/' + k + '.jpg'),
+      wallB: ['browse','customer-dashboard','admin-reports','admin-bookings','browse','customer-dashboard','admin-reports','admin-bookings'].map(k => 'rently-assets/images/shots/' + k + '.jpg'),
+      ledger: [...Array(2)].flatMap(() => [
+        { ref: 'BK-260013', action: 'Deposit held', amt: 'AED 300.00', color: '#E8A928' },
+        { ref: 'BK-260005', action: 'Deposit released', amt: 'AED 1,500.00', color: '#3DDC97' },
+        { ref: 'BK-260016', action: 'Commission 5%', amt: 'AED 17.75', color: '#C9D6CF' },
+        { ref: 'BK-260011', action: 'Rental payment · Stripe', amt: 'AED 309.75', color: '#C9D6CF' },
+        { ref: 'BK-260007', action: 'Late fee charged', amt: 'AED 25.00', color: '#EF6A5A' },
+        { ref: 'BK-260014', action: 'Owner earnings payable', amt: 'AED 156.75', color: '#3DDC97' },
+      ]),
+      audiences: [
+        { n: 'C', img: 'rently-assets/images/shots/customer-dashboard.jpg', bar: 'linear-gradient(90deg,#3DDC97,#0F5C45)', glow: 'rgba(61,220,151,.18)', tag: 'Customers', title: 'Rent with confidence', text: 'Search by item, emirate and dates, see the full price and deposit up front, pay online and manage every rental — pickup, return, extensions, issues — from their portal.' },
+        { n: 'M', img: 'rently-assets/images/shots/member-dashboard.jpg', bar: 'linear-gradient(90deg,#E8A928,#F3C460)', glow: 'rgba(232,169,40,.2)', tag: 'Members', title: 'Earn from owned gear', text: 'Verified owners list items, set prices, pickup hours and rules, accept or decline requests, hand over and receive items, and get paid to their UAE bank account.' },
+        { n: 'R', img: 'rently-assets/images/shots/admin-dashboard.jpg', bar: 'linear-gradient(90deg,#0F5C45,#07130F)', glow: 'rgba(15,92,69,.18)', tag: 'Rently team', title: 'Run the whole operation', text: 'Approve members and listings, run Rently-owned stock from its hubs, handle bookings, claims, refunds and payouts, edit website content, and watch it all in reports.' },
+      ],
+      steps: [
+        { n: 1, title: 'Find', text: 'Search by item, emirate and dates. Live price quote and availability calendar on every item.' },
+        { n: 2, title: 'Book & pay', text: 'ID-verified renters pay online. Instant booking, or the owner approves the request.' },
+        { n: 3, title: 'Collect', text: 'Pickup details unlock after confirmation. Both sides confirm the handover and condition.' },
+        { n: 4, title: 'Return', text: 'Both sides confirm the return. Late fees are charged automatically after the grace period.' },
+        { n: 5, title: 'Settle', text: "After the 48-hour claim window the deposit is released and the owner's earnings become payable." },
+      ].map((s, i) => { const cur = this.state.stepIdx, on = i === cur, done = i < cur; return { ...s, num: String(s.n).padStart(2, '0'), active: on, key: 'sp' + this.state.stepKey,
+        bg: on ? '#07130F' : 'rgba(255,255,255,0)', fg: on ? '#FFFFFF' : '#07130F', sub: on ? '#C9D6CF' : '#3B3216', line: on ? '#07130F' : 'rgba(7,19,15,.18)', x: on ? '14px' : '0px',
+        numBg: on ? '#E8A928' : (done ? '#07130F' : 'rgba(255,255,255,0)'), numFg: on ? '#07130F' : (done ? '#E8A928' : '#07130F'), numLine: on ? '#E8A928' : '#07130F', icon: ICON(STEP_ICONS[i], on ? '#07130F' : (done ? '#E8A928' : '#07130F')),
+        seg: i <= cur ? '#E8A928' : 'rgba(255,255,255,.12)',
+        select: () => { this.stepLock = true; this.setState(st => ({ stepIdx: i, stepKey: st.stepKey + 1 })); } }; }),
+      portals: PORTALS.map((x, i) => ({
+        ...x, num: String(i + 1).padStart(2, '0'), active: i === tab, cycleKey: 'c' + this.state.cycle,
+        bg: i === tab ? '#07130F' : '#FFFFFF', fg: i === tab ? '#FFFFFF' : '#0B1A15',
+        tabColor: i === tab ? '#E8A928' : 'rgba(238,243,239,0)', stroke: i === tab ? '0px transparent' : '1px rgba(238,243,239,.55)', numColor: i === tab ? '#E8A928' : '#8FA39A',
+        border: i === tab ? '#07130F' : '#E3E5DE', arrowOp: i === tab ? 1 : 0.3, tabFg: i === tab ? '#07130F' : '#C9D6CF',
+        select: () => { clearInterval(this.portalTimer); this.setState(s => ({ tab: i, cycle: s.cycle + 1 })); },
+      })),
+      portal: { name: p.name, path: p.path, img: `rently-assets/images/shots/${p.img}.jpg`, num: String(tab + 1).padStart(2, '0'), key: 'pk' + this.state.cycle, open: () => this.setState({ tourOpen: true, tourIdx: Math.max(0, SCREENS.findIndex(x => x.key === p.img)) }), items: p.items.map((t, i) => ({ t, n: String(i + 1).padStart(2, '0'), d: (0.1 + i * 0.08) + 's', key: 'it' + tab + '-' + i })) },
+      portalInd: 'calc(' + tab + ' * (100% + 6px))',
+      filters: ['All', 'Website', 'Customer', 'Member', 'Admin'].map(f => ({
+        label: f, bg: f === filter ? '#07130F' : 'transparent', fg: f === filter ? '#fff' : '#24372F',
+        select: () => this.setState(s => ({ filter: f, screenIdx: 0, screenKey: s.screenKey + 1 })),
+      })),
+      shownScreens: SCREENS.map((s, i) => ({ ...s, open: () => this.setState({ tourOpen: true, tourIdx: i }) })).filter(s => filter === 'All' || s.group === filter),
+      money: [
+        { n: '01', title: 'Stripe Checkout', text: 'Card payments through Stripe Checkout, confirmed by signed webhooks. A clearly labelled Sandbox mode lets the team demo and test without real money.' },
+        { n: '02', title: 'Held deposits', text: 'Deposits are a liability, not revenue: tracked separately, released automatically, or partly kept only through a claim reviewed by staff.' },
+        { n: '03', title: 'Commission', text: 'Commission (5% by default, scheduled changes supported) on member-owned rentals.' },
+        { n: '04', title: 'No double bookings', text: 'A per-item lock plus short checkout holds mean two people can never pay for the same dates.' },
+        { n: '05', title: 'Append-only ledgers', text: 'Append-only ledgers for commission, deposits and booking history: a correction is a new entry, never an edit.' },
+        { n: '06', title: 'Background jobs', text: 'Background jobs every minute expire unpaid checkouts, flag overdue rentals, process refunds, release deposits and complete rentals.' },
+      ],
+      tech: [
+        { layer: 'Application', choice: '.NET 10, ASP.NET Core MVC with Razor views, Bootstrap 5, Chart.js. About 12,200 lines of C# and 5,800 lines of views.' },
+        { layer: 'Database', choice: 'Microsoft SQL Server, 89 tables. Plain parameterised SQL through ADO.NET (no ORM), so every query is visible and tunable.' },
+        { layer: 'Payments', choice: 'Stripe Checkout with signed webhooks; Sandbox, Test and Live modes switchable in Settings.' },
+        { layer: 'Documents', choice: 'PDF receipts and statements (QuestPDF), QR codes for pickups, Excel and CSV exports.' },
+        { layer: 'Hosting', choice: 'Windows Server and IIS (deployment guide included); logs with Serilog; database scripts with upgrade path.' },
+      ].map((t, i) => ({ ...t, n: String(i + 1).padStart(2, '0') })),
+      security: [
+        'Passwords hashed with BCrypt; login lockout; server-side sessions that can be revoked; separate admin sign-in with idle timeout.',
+        'Every staff action checked against role permissions (162), with custom roles; staff exports need their own permission.',
+        'All forms protected against cross-site request forgery; rate limits on sign-in and form posts.',
+        'Uploads checked by content (not file name), private ID documents served only to the owner and permitted staff.',
+        'User-written content sanitised; contact details masked in messages to keep payments on the platform.',
+        'Every sensitive change written to an audit log; payment secrets encrypted at rest.',
+      ].map((text, i) => ({ n: String(i + 1).padStart(2, '0'), text })),
+      tests: [
+        { n: 420, pre: '~', label: '~420', text: 'scripted checks with expected and actual result', bg: '#07130F', fg: '#EEF3EF', line: '#07130F', ring: 'rgba(232,169,40,.45)' },
+        { n: 1627, pre: '', label: '1,627', text: 'pages opened by the crawler, no errors', bg: '#FFFFFF', fg: '#0B1A15', line: '#E3E5DE', ring: 'rgba(15,92,69,.25)' },
+        { n: 27, pre: '', label: '27', text: 'defects found — all fixed and re-tested', bg: '#FFFFFF', fg: '#0B1A15', line: '#E3E5DE', ring: 'rgba(15,92,69,.25)' },
+        { n: 0, pre: '', label: '0', text: 'open defects; 6 minor observations noted', bg: '#3DDC97', fg: '#07130F', line: '#3DDC97', ring: 'rgba(7,19,15,.3)' },
+      ],
+      severity: [
+        { level: 'Critical', found: 2, color: '#EF3340', text: 'A payment arriving after a booking was cancelled is now refunded automatically; resolving a claim can no longer refund twice.' },
+        { level: 'High', found: 4, color: '#E8A928', text: 'Become-a-member IBAN form kept failing; checkout could expire while still payable; dashboard money figures visible to every staff role; an outdated library.' },
+        { level: 'Medium', found: 11, color: '#1F8A68', text: 'Claim window, simultaneous claims, maintenance without a date, permission gaps on create and export.' },
+        { level: 'Low', found: 10, color: '#8FA39A', text: 'Wrong redirects, sidebar highlight, messages and small validation gaps.' },
+      ],
+      accounts: [
+        { portal: 'Admin panel', path: '/admin/login', users: 'admin@ (Super Admin), ops@, finance@, support@, listings@, content@, weekend@ (custom role)' },
+        { portal: 'Member portal', path: '/account/login', users: 'khalid@ (cameras), fatima@ (events and party), rahul@ (tools), noura@ (camping and sports), member@' },
+        { portal: 'Customer portal', path: '/account/login', users: 'sara@, omar@, priya@, james@, aisha@ (Arabic), customer@' },
+      ],
+      docs: ['README','SETUP','DATABASE-SETUP','DEPLOYMENT-IIS','SECURITY','SECURITY-REPORT','QA-REPORT','TEST-REPORT','UAT-REPORT','FEATURE-COVERAGE-REPORT','CHANGELOG'],
+      tourOpen,
+      tour: { img: t.img, title: t.title, text: t.text, pos: `${t.num} / ${String(SCREENS.length).padStart(2, '0')}`, pct: `${((tourIdx + 1) / SCREENS.length) * 100}%` },
+      openTour: () => this.setState({ tourOpen: true, tourIdx: 0 }),
+      closeTour: () => this.setState({ tourOpen: false }),
+      next: () => this.step(1), prev: () => this.step(-1),
+    };
+  }
+}
+
+</script>
+<script src="https://vibe96.com/js/v96-demo.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+@if (TempData["flash"] is string ok)
+{
+    <div class="notice success flash mb-3" role="status"><i class="bi bi-check-circle"></i><div>@T.Msg(ok)</div><button type="button" class="btn-close ms-auto" data-dismiss-notice aria-label="@T["Dismiss"]"></button></div>
+}
+@if (TempData["flash-error"] is string err)
+{
+    <div class="notice danger flash mb-3" role="alert"><i class="bi bi-exclamation-octagon"></i><div>@T.Msg(err)</div><button type="button" class="btn-close ms-auto" data-dismiss-notice aria-label="@T["Dismiss"]"></button></div>
+}
+@if (ViewContext.ViewData.ModelState.ErrorCount > 0 && ViewData["HideSummary"] is not true)
+{
+    <div class="notice danger mb-3" role="alert"><i class="bi bi-exclamation-octagon"></i><div><strong>@T["Check the form."]</strong>
+        <ul class="mb-0 ps-3">@foreach (var e in ViewContext.ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct()) { <li>@T.Msg(e)</li> }</ul></div></div>
+}

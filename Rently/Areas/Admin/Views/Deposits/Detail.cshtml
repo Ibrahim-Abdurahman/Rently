@@ -1,0 +1,46 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    var d = Model.Main;
+    ViewData["Title"] = "Deposit " + d.Str("BookingRef");
+}
+<partial name="_PageHead" model='new PageHead("Deposit for " + d.Str("BookingRef"), d.Str("Item") + " · " + d.Str("Renter"), new[] { Fin.Home, new Crumb("Security deposits", "/admin/deposits"), new Crumb(d.Str("BookingRef")) }, Fin.Links(("Booking", "/admin/bookings/" + d.Int("BookingId"), "light")))' />
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Deposit</h2>@UI.Status(d.Str("Status"))</div><div class="panel-body">
+            @UI.Held(Fmt.Money(d.Dec("Remaining")), "Currently held for the renter. Not revenue.", "Held now")
+            <div class="mt-3">@UI.Dl(("Collected", Fmt.Money(d.Dec("Amount"))), ("Deducted", Fmt.Money(d.Dec("DeductedAmount"))), ("Released", Fmt.Money(d.Dec("ReleasedAmount"))),
+                ("Owner", d.Str("OwnerName")), ("Booking status", d.Str("BookingStatus")), ("Returned", Fmt.DateTime(d.DateOrNull("ReturnedUtc"))), ("Late fee", Fmt.Money(d.Dec("LateFeeAmount"))),
+                ("Held since", Fmt.DateTime(d.DateOrNull("HeldUtc"))), ("Automatic release", Fmt.DateTime(d.DateOrNull("ReleaseDueUtc"))))</div>
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Deposit ledger</h2></div>
+            <div class="table-wrap"><table class="table table-rn"><thead><tr><th>When</th><th>Type</th><th class="text-end">Amount</th><th>Reason</th><th>Claim</th><th>By</th></tr></thead><tbody>
+            @foreach (var t in Model.L("tx")) { <tr><td>@Fmt.DateTime(t.Date("CreatedUtc"))</td><td>@t.Str("Type")</td><td class="text-end">@Fmt.Money(t.Dec("Amount"))</td><td>@t.Str("Reason")</td><td>@t.Str("DisputeRef")</td><td>@t.Str("ActorType")</td></tr> }
+            </tbody></table></div>
+        </section>
+        <section class="panel"><div class="panel-head"><h2>Returns to the renter</h2></div>
+            @if (Model.L("refunds").Count == 0) { <div class="panel-body small text-muted">Nothing returned yet.</div> }
+            else { <div class="table-wrap"><table class="table table-rn"><tbody>
+            @foreach (var r in Model.L("refunds")) { <tr><td><a href="/admin/refunds/@r.Int("RefundId")">@r.Str("RefundRef")</a></td><td class="text-end">@Fmt.Money(r.Dec("Amount"))</td><td>@UI.Status(r.Str("Status"))</td><td>@Fmt.DateTime(r.Date("CreatedUtc"))</td></tr> }
+            </tbody></table></div> }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel"><div class="panel-head"><h2>Settle deposit</h2></div><div class="panel-body">
+            @if (d.Str("Status") == "Disputed") { @UI.Notice("This deposit is part of an open claim. Resolve the claim from Disputes and claims.", "warning") }
+            else if (d.Str("Status") != "Refundable") { @UI.Notice("Deposits can be settled after the item has been returned and before the automatic release.", "info") }
+            else if (ViewData["CanSettle"] is true)
+            {
+                <form method="post" action="/admin/deposits/@Model.Main.Int("DepositId")/settle" data-confirm="Settle this deposit? The balance is returned to the renter's card.">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2"><label class="form-label" for="deduct">Deduct (@Settings.Get(SettingKeys.Currency))</label>
+                        <input class="form-control" type="number" id="deduct" name="deduct" min="0" max="@d.Dec("Remaining").ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" value="0"></div>
+                    <div class="mb-2"><label class="form-label" for="reason">Reason <span class="req">*</span></label><textarea class="form-control" id="reason" name="reason" rows="3" minlength="10" maxlength="600" required></textarea></div>
+                    <p class="small text-muted">Deductions are credited to the owner (no commission). The rest is returned.</p>
+                    <button class="btn btn-primary w-100" type="submit">Settle deposit</button>
+                </form>
+            }
+            else { <p class="small text-muted mb-0">You don't have permission to settle deposits.</p> }
+        </div></section>
+    </div>
+</div>

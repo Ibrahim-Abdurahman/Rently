@@ -1,0 +1,7 @@
+@model (string Title, string Text)
+@{ Layout = "_ErrorLayout"; ViewData["Title"] = Model.Title; }
+<div class="empty-icon mx-auto mb-3"><i class="bi bi-exclamation-circle"></i></div>
+<p class="text-muted small mb-1">@T.F("Error {0}", ViewData["Code"])</p>
+<h1 class="h3">@T[Model.Title]</h1>
+<p class="mt-2">@T[Model.Text]</p>
+<div class="mt-4"><a class="btn btn-primary" href="/">@T["Go to homepage"]</a></div>

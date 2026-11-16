@@ -1,0 +1,18 @@
+@model PageHead
+<div class="page-head">
+    <div>
+        @if (Model.Crumbs is { Count: > 0 })
+        {
+            <nav aria-label="@T["Breadcrumb"]"><ol class="breadcrumb">
+                @foreach (var c in Model.Crumbs)
+                {
+                    if (c.Href is not null) { <li class="breadcrumb-item"><a href="@c.Href">@T.Msg(c.Label)</a></li> }
+                    else { <li class="breadcrumb-item active" aria-current="page">@T.Msg(c.Label)</li> }
+                }
+            </ol></nav>
+        }
+        <h1>@T.Msg(Model.Title)</h1>
+        @if (!string.IsNullOrEmpty(Model.Subtitle)) { <p>@T.Msg(Model.Subtitle)</p> }
+    </div>
+    <div class="actions">@Model.Actions</div>
+</div>

@@ -1,0 +1,31 @@
+@using Rently.Areas.Admin
+@model FinDetail
+@{
+    var b = Model.Main;
+    ViewData["Title"] = "New refund";
+    var max = b.Dec("TotalAmount") - b.Dec("Refunded");
+}
+<partial name="_PageHead" model='new PageHead("Issue a refund", "Manual rental refund for " + b.Str("BookingRef") + ". Deposits are settled from the deposit screen.", new[] { Fin.Home, new Crumb("Refunds", "/admin/refunds"), new Crumb("New") })' />
+<div class="row g-3">
+    <div class="col-lg-7">
+        <section class="panel"><div class="panel-body">
+            <form method="post" action="/admin/refunds/new" data-confirm="Record this refund? It is sent to the renter's card.">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="bookingId" value="@b.Int("BookingId")">
+                <div class="mb-3"><label class="form-label" for="amount">Amount (@Settings.Get(SettingKeys.Currency)) <span class="req">*</span></label>
+                    <input class="form-control" type="number" id="amount" name="amount" min="0.01" max="@max.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" required>
+                    <div class="form-text">Up to @Fmt.Money(max). Refunds above @Fmt.Money(Settings.GetDec(SettingKeys.RefundApprovalAbove)) need a second approver.</div></div>
+                <div class="mb-3"><label class="form-label" for="reason">Reason <span class="req">*</span></label>
+                    <textarea class="form-control" id="reason" name="reason" rows="4" minlength="10" maxlength="600" required></textarea>
+                    <div class="form-text">Shared with the renter and stored in the audit log.</div></div>
+                <div class="d-flex gap-2 justify-content-end"><a class="btn btn-light" href="/admin/bookings/@b.Int("BookingId")">Cancel</a><button class="btn btn-primary" type="submit">Record refund</button></div>
+            </form>
+        </div></section>
+    </div>
+    <div class="col-lg-5">
+        <section class="panel"><div class="panel-head"><h2>Booking</h2>@UI.Status(b.Str("Status"))</div><div class="panel-body">
+            @UI.Dl(("Booking", b.Str("BookingRef")), ("Renter", b.Str("Renter")), ("Payment status", b.Str("PaymentStatus")))
+            @UI.Ledger(new[] { ("Rental charges paid", Fmt.Money(b.Dec("TotalAmount")), ""), ("Already refunded or pending", "−" + Fmt.Money(b.Dec("Refunded")), "neg"), ("Deposit (separate)", Fmt.Money(b.Dec("DepositAmount")), "muted") }, ("Refundable now", Fmt.Money(max)))
+        </div></section>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+@using Rently.Areas.Admin
+@model Row
+@{ ViewData["Title"] = "Preview: " + Model.Str("Title"); }
+<partial name="_PageHead" model='new PageHead("Preview", Model.Str("Status") + " · /p/" + Model.Str("Slug"), new[] { Fin.Home, new Crumb("Pages", "/admin/cms/pages"), new Crumb(Model.Str("Title"), "/admin/cms/pages/" + Model.Int("PageId")), new Crumb("Preview") })' />
+<section class="panel"><div class="panel-body prose" style="max-width:820px">
+    <h1 class="h2">@Model.Str("Title")</h1>
+    @if (Model.Has("Intro")) { <p class="lead">@Model.Str("Intro")</p> }
+    @Html.Raw(HtmlSanitizer.Sanitize(Model.Str("Body")))
+</div></section>

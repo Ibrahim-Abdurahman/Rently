@@ -1,0 +1,23 @@
+@using Rently.Areas.Member
+@model List<Row>
+<partial name="_PageHead" model="@(new PageHead("Messages", "Conversations with renters about your items.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Messages") }))" />
+<section class="panel">
+    @if (Model.Count == 0) { @UI.Empty("chat-dots", "No messages yet", "When renters message you about a listing or booking, the conversation appears here.") }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var c in Model)
+            {
+                <a class="list-group-item list-group-item-action d-flex gap-3 align-items-center" href="/member/messages/@c.Int("ConversationId")">
+                    @UI.Avatar(c.Str("RenterName"), c.Has("RenterPhoto") ? c.Guid("RenterPhoto") : null)
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex justify-content-between"><span class="@(c.Int("Unread") > 0 ? "fw-700" : "fw-600")">@MemberSupport.FirstName(c.Str("RenterName"))</span><span class="small text-muted">@Fmt.Ago(c.Date("LastMessageUtc"))</span></div>
+                        <div class="small text-muted text-truncate">@c.Str("ListingName")@(c.Has("BookingRef") ? " · " + c.Str("BookingRef") : "") — @c.Str("LastBody")</div>
+                    </div>
+                    @if (c.Int("Unread") > 0) { <span class="sb-count">@c.Int("Unread")</span> }
+                    @if (c.Str("Status") != "Open") { @UI.Status(c.Str("Status")) }
+                </a>
+            }
+        </div>
+    }
+</section>

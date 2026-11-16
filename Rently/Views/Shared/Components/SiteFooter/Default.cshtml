@@ -1,0 +1,21 @@
+@model List<Row>
+@{
+    var order = new[] { "Rent", "Earn", "Help", "Policies" };
+    var cols = Model.GroupBy(r => r.Str("ColumnName")).OrderBy(g => Array.IndexOf(order, g.Key) is var i && i < 0 ? 99 : i);
+}
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <span class="foot-logo"><img src="/images/logo/rently-logo.png" alt="@Settings.Get(SettingKeys.SiteName)"></span>
+                <p class="mt-3 mb-2" style="max-width:300px">@T.Msg(Settings.Get(SettingKeys.SiteDescription))</p>
+                <p class="mb-0"><i class="bi bi-envelope"></i> <a class="d-inline" href="mailto:@Settings.Get(SettingKeys.SupportEmail)">@Settings.Get(SettingKeys.SupportEmail)</a><br><i class="bi bi-telephone"></i> @Settings.Get(SettingKeys.SupportPhone)<br><i class="bi bi-geo-alt"></i> @T.Msg(Settings.Get(SettingKeys.Address))</p>
+            </div>
+            @foreach (var g in cols)
+            {
+                <div class="col-6 col-md-3 col-lg-2"><h4>@T[g.Key]</h4>@foreach (var l in g) { <a href="@(HtmlSanitizer.IsSafeUrl(l.Str("Url")) ? l.Str("Url") : "#")">@T.Pick(l, "Label")</a> }</div>
+            }
+        </div>
+        <div class="legal"><span>© @DateTime.UtcNow.Year @Settings.Get(SettingKeys.LegalName)@(Settings.Get(SettingKeys.TradeLicence).Length > 0 ? " · " + T["Licence"] + " " + Settings.Get(SettingKeys.TradeLicence) : ""). @T.F("Prices in {0}.", Settings.Get(SettingKeys.Currency))</span><span><a href="/p/terms">@T["Terms"]</a><a href="/p/privacy">@T["Privacy"]</a><a href="/p/rental-policy">@T["Rental policy"]</a></span></div>
+    </div>
+</footer>

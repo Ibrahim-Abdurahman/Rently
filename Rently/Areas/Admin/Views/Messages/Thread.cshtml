@@ -1,0 +1,58 @@
+@model Rently.Areas.Admin.Controllers.ThreadModel
+@{
+    var c = Model.Conversation;
+    var id = c.Int("ConversationId");
+    ViewData["Title"] = "Conversation";
+    var head = Rently.Areas.Admin.AdminOps.Head($"{c.Str("RenterName")} ↔ {c.Str("OwnerName")}", $"{c.Str("ListingName")}{(c.Has("BookingRef") ? " · " + c.Str("BookingRef") : "")}", "Messages", "/admin/messages");
+    var renterId = c.Int("RenterUserId");
+}
+<partial name="_PageHead" model="head" />
+@UI.Notice("You're viewing a private conversation. This access has been recorded in the audit log.", "private")
+<div class="row g-3 mt-1">
+    <div class="col-lg-8">
+        <section class="panel"><div class="panel-head"><h2>Messages</h2>@UI.Status(c.Str("Status"))</div>
+            @if (Model.Messages.Count == 0) { @UI.Empty("chat", "No messages", "") }
+            else
+            {
+                <div class="chat">
+                @foreach (var m in Model.Messages)
+                {
+                    var system = m.Bool("IsSystem");
+                    var renter = m.IntOrNull("SenderUserId") == renterId;
+                    <div class="msg@(system ? " system" : renter ? "" : " mine")">
+                        <div class="small fw-600">@(system ? "Rently" : m.Str("SenderName")) @(system ? "" : renter ? "(renter)" : "(owner)")</div>
+                        @if (m.Bool("IsRemoved")) { <em>Removed by Rently.</em> <div class="small opacity-75">Original: @m.Str("Body")</div> }
+                        else { <div style="white-space:pre-line">@m.Str("Body")</div> }
+                        <time>@Fmt.DateTime(m.Date("CreatedUtc"))</time>
+                        @if (m.Bool("IsReported") && !m.Bool("IsRemoved")) { <div><span class="status status-warning">Reported</span></div> }
+                        @if (!m.Bool("IsRemoved") && !system)
+                        {
+                            <form method="post" action="/admin/messages/@id/messages/@m.Long("MessageId")/remove" class="mt-1" data-confirm="Remove this message?" data-reason="Reason (recorded)" data-danger>@Html.AntiForgeryToken()<button class="btn btn-sm btn-light py-0" type="submit">Remove</button></form>
+                        }
+                    </div>
+                }
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Post as Rently</h2></div><div class="panel-body">
+            <form method="post" action="/admin/messages/@id/post">@Html.AntiForgeryToken()<textarea class="form-control" name="body" rows="3" maxlength="2000" required aria-label="Message"></textarea><button class="btn btn-primary btn-sm mt-2" type="submit">Send to both parties</button></form>
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Conversation</h2></div><div class="panel-body">
+            @if (c.Str("Status") == "Closed")
+            {
+                <form method="post" action="/admin/messages/@id/status" data-confirm="Reopen this conversation?">@Html.AntiForgeryToken()<input type="hidden" name="status" value="Open"><button class="btn btn-light w-100" type="submit">Reopen</button></form>
+            }
+            else
+            {
+                if (c.Str("Status") == "Reported")
+                {
+                    <form method="post" action="/admin/messages/@id/status" class="mb-2" data-confirm="Clear the report and keep the conversation open?">@Html.AntiForgeryToken()<input type="hidden" name="status" value="Open"><button class="btn btn-light w-100" type="submit">Dismiss report</button></form>
+                }
+                <form method="post" action="/admin/messages/@id/status" data-confirm="Close this conversation? Neither party can send further messages." data-reason="Reason" data-danger>@Html.AntiForgeryToken()<input type="hidden" name="status" value="Closed"><button class="btn btn-outline-danger w-100" type="submit">Close conversation</button></form>
+            }
+            @if (c.Has("BookingId")) { <a class="btn btn-light w-100 mt-2" href="/admin/bookings/@c.Int("BookingId")">Open booking</a> }
+        </div></section>
+    </div>
+</div>

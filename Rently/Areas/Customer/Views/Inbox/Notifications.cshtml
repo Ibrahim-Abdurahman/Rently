@@ -1,0 +1,17 @@
+@model PagedResult
+@{
+    ViewData["Table"] = new TableOptions
+    {
+        Exports = false,
+        SearchPlaceholder = "Search notifications…",
+        EmptyTitle = "No notifications",
+        EmptyText = "Booking updates, reminders and messages will appear here.",
+        EmptyIcon = "bell",
+        Actions = r => new HtmlString(
+            $"<form method=\"post\" action=\"/customer/notifications/{r.Long("NotificationId")}/read\" class=\"d-inline\">{AntiForgery()}<button class=\"btn btn-light btn-sm\" type=\"submit\">{System.Net.WebUtility.HtmlEncode(T[r.Has("Link") ? "Open" : r.Str("ReadState") == "Unread" ? "Mark read" : "Open"])}</button></form>"),
+    };
+    string AntiForgery() { using var sw = new System.IO.StringWriter(); Html.AntiForgeryToken().WriteTo(sw, System.Text.Encodings.Web.HtmlEncoder.Default); return sw.ToString(); }
+    var actions = new HtmlString($"<form method=\"post\" action=\"/customer/notifications/read-all\">{AntiForgery()}<button class=\"btn btn-light\" type=\"submit\"><i class=\"bi bi-check2-all\"></i> {System.Net.WebUtility.HtmlEncode(T["Mark all as read"])}</button></form>");
+}
+<partial name="_PageHead" model='new PageHead("Notifications", "Updates about your bookings, payments and account.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Notifications") }, actions)' />
+<partial name="_DataTable" model="Model" />

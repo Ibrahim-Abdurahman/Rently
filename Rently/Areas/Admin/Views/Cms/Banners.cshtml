@@ -1,0 +1,16 @@
+@using Rently.Areas.Admin
+@model List<Row>
+@{ ViewData["Title"] = "Banners"; }
+<partial name="_PageHead" model='new PageHead("Banners", "Hero and promotional banners. Only published banners within their dates are shown.", new[] { Fin.Home, new Crumb("Website content", "/admin/cms"), new Crumb("Banners") }, Fin.Links(("New banner", "/admin/cms/banners/0", "primary")))' />
+<section class="panel">
+    @if (Model.Count == 0) { @UI.Empty("image", "No banners", "Add a banner to promote categories or offers.", "/admin/cms/banners/0", "New banner") }
+    else {
+    <div class="table-wrap"><table class="table table-rn align-middle"><thead><tr><th>Banner</th><th>Placement</th><th>Link</th><th>Dates</th><th>Status</th><th class="text-end">Clicks</th><th></th></tr></thead><tbody>
+    @foreach (var b in Model)
+    {
+        <tr><td><div class="cell-item"><img src="@(b.Has("FileId") ? "/files/" + b.Guid("FileId") : b.Has("StaticPath") ? b.Str("StaticPath") : "/images/banners/og-default.svg")" alt=""><div><a class="fw-600" href="/admin/cms/banners/@b.Int("BannerId")">@b.Str("Title")</a><div class="small text-muted">@b.Str("Subtitle")</div>@if (!b.Has("TitleAr")) {<span class="status status-warning">No Arabic</span>}</div></div></td>
+            <td>@b.Str("Placement")</td><td class="small">@b.Str("LinkUrl")</td><td class="small">@Fmt.Date(b.DateOrNull("StartDate")) – @Fmt.Date(b.DateOrNull("EndDate"))</td><td>@UI.Status(b.Str("Status"))</td><td class="text-end">@b.Int("Clicks")</td>
+            <td class="text-end">@Fin.PostButton(Context, "/admin/cms/banners/" + b.Int("BannerId") + "/delete", "Delete", "light", "Delete this banner?")</td></tr>
+    }
+    </tbody></table></div> }
+</section>

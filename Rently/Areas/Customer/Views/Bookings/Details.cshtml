@@ -1,0 +1,343 @@
+@model BookingDetailVm
+@{
+    var b = Model.Booking;
+    var id = b.Int("BookingId");
+    var status = b.Str("Status");
+    var paid = b.Str("PaymentStatus") != "Pending";
+    var confirmedOrLater = status is BookingStatus.Confirmed or BookingStatus.ReadyForPickup or BookingStatus.Collected or BookingStatus.ActiveRental or BookingStatus.ExtensionRequested
+        or BookingStatus.ReturnDue or BookingStatus.Overdue or BookingStatus.Returned or BookingStatus.Completed or BookingStatus.Disputed;
+    var showExact = confirmedOrLater || !Settings.GetBool(SettingKeys.HideExactAddress, true);
+    var cur = b.Str("Currency");
+    var renterPickupDone = Model.Handovers.Any(h => h.Str("Stage") == "Pickup" && h.Str("Party") == "Renter");
+    var renterReturnDone = Model.Handovers.Any(h => h.Str("Stage") == "Return" && h.Str("Party") == "Renter");
+    var openDispute = Model.Disputes.FirstOrDefault(d => d.Str("Status") is "Open" or "Under Review");
+    // Pickup can be confirmed from 12 hours before the pickup time (same rule as BookingService.ConfirmHandoverAsync).
+    var pickupOpensUtc = b.Date("StartUtc").AddHours(-12);
+    var awaitingPickup = status is BookingStatus.Confirmed or BookingStatus.ReadyForPickup && !renterPickupDone;
+    var canPickup = awaitingPickup && DateTime.UtcNow >= pickupOpensUtc;
+    var pickupNotYet = awaitingPickup && !canPickup;
+    var canReturn = BookingStatus.IsInProgress(status) && !renterReturnDone;
+    var canExtend = status is BookingStatus.Confirmed or BookingStatus.ReadyForPickup or BookingStatus.ActiveRental or BookingStatus.ReturnDue
+        && !Model.Extensions.Any(e => e.Str("Status") is "Pending" or "Approved");
+    // Same window as DisputeService.OpenAsync: during the rental, after return, or within the claim window after completion.
+    var canClaim = openDispute is null && (status is BookingStatus.Returned or BookingStatus.ActiveRental or BookingStatus.Overdue or BookingStatus.ReturnDue or BookingStatus.ExtensionRequested
+        || (status == BookingStatus.Completed && b.DateOrNull("ReturnedUtc") is { } returnedAt && returnedAt.AddHours(Settings.GetInt(SettingKeys.DepositClaimWindowHours, 48)) > DateTime.UtcNow));
+    var canReview = Model.MyReview is null && status is BookingStatus.Returned or BookingStatus.Completed;
+    var dep = Model.Deposit;
+    var crumbs = new[] { new Crumb("Dashboard", "/customer"), new Crumb("Bookings", "/customer/bookings"), new Crumb(b.Str("BookingRef")) };
+    var actions = new HtmlContentBuilder();
+    if (status == BookingStatus.PendingPayment) actions.AppendHtml($"<a class=\"btn btn-primary\" href=\"/checkout/{id}\">{System.Net.WebUtility.HtmlEncode(T["Complete payment"])}</a>");
+    if (paid) actions.AppendHtml($"<a class=\"btn btn-light\" href=\"/customer/bookings/{id}/receipt\"><i class=\"bi bi-file-earmark-pdf\"></i> {System.Net.WebUtility.HtmlEncode(T["Receipt"])}</a>");
+}
+<partial name="_PageHead" model='new PageHead(T["Booking"] + " " + b.Str("BookingRef"), b.Str("ListingName"), crumbs, actions)' />
+
+@if (Model.Payments.Any(p => p.Str("Provider") == "Sandbox"))
+{
+    <div class="sandbox-banner mb-3"><i class="bi bi-cone-striped"></i> @T["Sandbox payment – simulated, no money was charged."]</div>
+}
+@if (status == BookingStatus.Overdue)
+{
+    @UI.Notice(T.F("This rental is overdue. Please return the item now. Late fees so far: {0}.", Fmt.Money(b.Dec("LateFeeAmount"), cur)), "danger")
+    <div class="mb-3"></div>
+}
+@if (status == BookingStatus.PendingOwnerApproval)
+{
+    @UI.Notice(T.F("Waiting for the owner to accept. If they don't respond by {0}, you'll get a full refund automatically.", Fmt.DateTime(b.DateOrNull("OwnerResponseDueUtc"))), "warning")
+    <div class="mb-3"></div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3">
+            <div class="panel-body">
+                <div class="d-flex gap-3 align-items-center flex-wrap">
+                    <img src="@UI.ListingImage(b, "Img", "ImgPath")" alt="" style="width:120px;height:90px;object-fit:cover;border-radius:12px">
+                    <div class="flex-grow-1">
+                        <a class="fw-600 h5 text-reset text-decoration-none" href="/item/@b.Int("LId")">@b.Str("ListingName")</a>
+                        <div class="small text-muted">@b.Str("PublicRef") · @T["owned by"] @b.Str("OwnerName") @UI.Owner(b.Str("OwnerType"))</div>
+                        <div class="mt-2">@UI.Status(status)</div>
+                    </div>
+                    <form method="post" action="/customer/messages/start">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="listingId" value="@b.Int("LId")"><input type="hidden" name="bookingId" value="@id">
+                        <button class="btn btn-light" type="submit"><i class="bi bi-chat-dots"></i> @T[b.Str("OwnerType") == "R" ? "Message Rently" : "Message owner"]</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Pickup and return"]</h2></div>
+            <div class="panel-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">@T["Pickup"]</div>
+                        <div class="fw-600">@Fmt.DateTime(b.Date("StartUtc"))</div>
+                        <div>@(showExact ? b.Str("PickupLocationText") : b.Str("PickupPublicArea"))</div>
+                        @if (!showExact) { <div class="small text-muted">@T["The exact address is shown once the booking is confirmed."]</div> }
+                        @if (showExact && b.Has("PickupInstructions")) { <div class="small mt-1">@b.Str("PickupInstructions")</div> }
+                        @if (b.Has("RentlyLocationName")) { <div class="small mt-1"><i class="bi bi-telephone"></i> @b.Str("RentlyLocationName") · @b.Str("RentlyPhone")</div> }
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">@T["Return"]</div>
+                        <div class="fw-600">@Fmt.DateTime(b.Date("EndUtc"))</div>
+                        <div>@(showExact ? b.Str("ReturnLocationText") : b.Str("PickupPublicArea"))</div>
+                        @if (showExact && b.Has("ReturnInstructions")) { <div class="small mt-1">@b.Str("ReturnInstructions")</div> }
+                        <div class="small text-muted mt-1">@T.F("Grace period {0} min, then {1}/hour (max {2}/day).", b.Int("GraceMinutes"), Fmt.Money(b.Dec("LateFeeHourly"), cur), Fmt.Money(b.Dec("LateFeeDailyMax"), cur))</div>
+                    </div>
+                </div>
+                @if (Model.Handovers.Count > 0)
+                {
+                    <hr>
+                    <div class="small fw-600 mb-1">@T["Handover confirmations"]</div>
+                    <ul class="small mb-0 ps-3">
+                        @foreach (var h in Model.Handovers) { <li>@T.F("{0} confirmed by {1} ({2}) on {3}", T[h.Str("Stage")], T[h.Str("Party")], h.Str("ActorName"), Fmt.DateTime(h.Date("ConfirmedUtc")))@(h.Has("Condition") ? " – " + T[h.Str("Condition")] : "")</li> }
+                    </ul>
+                }
+            </div>
+        </section>
+
+        @if (pickupNotYet)
+        {
+            <div class="mb-3">@UI.Notice(T.F("You can confirm pickup from {0}, 12 hours before the pickup time.", Fmt.DateTime(pickupOpensUtc)), "info")</div>
+        }
+        @if (canPickup || canReturn)
+        {
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T[canPickup ? "Confirm pickup" : "Confirm return"]</h2></div>
+                <div class="panel-body">
+                    <p class="small text-muted">@T[canPickup ? "Check the item with the owner. Note any existing damage so you aren't charged for it later. The rental starts when both sides confirm." : "Tell us you've handed the item back. The owner then confirms receipt, which ends the rental and starts the deposit release."]</p>
+                    <form method="post" action="/customer/bookings/@id/@(canPickup ? "pickup" : "return")" data-confirm="@T[canPickup ? "Confirm you've collected the item in the condition noted?" : "Confirm you've returned the item?"]">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-md-5"><label class="form-label" for="cond">@T["Condition"]</label>
+                                <select class="form-select" id="cond" name="condition">@foreach (var c in CustomerLists.Conditions) { <option value="@c">@T[c]</option> }</select></div>
+                            <div class="col-md-7"><label class="form-label" for="hnotes">@T["Notes (optional)"]</label><input class="form-control" id="hnotes" name="notes" maxlength="1000" placeholder="@T["E.g. small scratch on the lens hood"]"></div>
+                        </div>
+                        <button class="btn btn-primary mt-3" type="submit">@T[canPickup ? "I've collected the item" : "I've returned the item"]</button>
+                    </form>
+                </div>
+            </section>
+        }
+
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Timeline"]</h2></div>
+            <div class="panel-body">
+                @UI.Timeline(Model.History.Select(h => ((T[h.Str("ToStatus")] + (h.Has("Reason") ? " – " + T.Msg(h.Str("Reason")) : "")), Fmt.DateTime(h.Date("CreatedUtc")) + " · " + T[h.Str("ActorName")], true)))
+            </div>
+        </section>
+
+        @if (Model.Extensions.Count > 0 || canExtend)
+        {
+            <section class="panel mb-3" id="extension">
+                <div class="panel-head"><h2>@T["Extensions"]</h2></div>
+                <div class="panel-body">
+                    @foreach (var e in Model.Extensions)
+                    {
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-2 flex-wrap gap-2">
+                            <div><div class="fw-600">@T.F("Until {0}", Fmt.DateTime(e.Date("RequestedEndUtc")))</div><div class="small text-muted">@T.F("{0} extra day(s)", e.Int("ExtraDays")) · @T.F("{0} incl. VAT", Fmt.Money(e.Dec("ExtraAmount") + e.Dec("VatAmount"), cur))@(e.Has("DecisionReason") ? " · " + e.Str("DecisionReason") : "")</div></div>
+                            <div class="d-flex gap-2 align-items-center">@UI.Status(e.Str("Status"))
+                                @if (e.Str("Status") == "Approved")
+                                {
+                                    <form method="post" action="/customer/extensions/@e.Int("ExtensionId")/pay">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm" type="submit">@T.F("Pay {0}", Fmt.Money(e.Dec("ExtraAmount") + e.Dec("VatAmount"), cur))</button></form>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @if (canExtend)
+                    {
+                        <form method="post" action="/customer/bookings/@id/extend" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-2">
+                                <div class="col-md-5"><label class="form-label" for="newEnd">@T["New return date and time"]</label><input class="form-control" type="datetime-local" id="newEnd" name="newEnd" required min="@Fmt.Local(b.Date("EndUtc")).AddHours(1).ToString("yyyy-MM-ddTHH:mm")"></div>
+                                <div class="col-md-7"><label class="form-label" for="extMsg">@T["Message to the owner (optional)"]</label><input class="form-control" id="extMsg" name="message" maxlength="600"></div>
+                            </div>
+                            <button class="btn btn-light mt-3" type="submit"><i class="bi bi-calendar-plus"></i> @T["Request extension"]</button>
+                            <div class="small text-muted mt-1">@T["Priced at the daily rate. You pay once the owner approves."]</div>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (Model.Disputes.Count > 0 || canClaim)
+        {
+            <section class="panel mb-3" id="claims">
+                <div class="panel-head"><h2>@T["Claims"]</h2></div>
+                <div class="panel-body">
+                    @foreach (var d in Model.Disputes)
+                    {
+                        var did = d.Int("DisputeId");
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between flex-wrap gap-2"><div><span class="fw-600">@d.Str("DisputeRef") · @T[d.Str("DisputeType")]</span><div class="small text-muted">@T.F("Raised by {0} on {1} · claim {2} · decision due {3}", T[d.Str("RaisedByType")], Fmt.Date(d.Date("CreatedUtc")), Fmt.Money(d.Dec("ClaimAmount"), cur), Fmt.Date(d.Date("DecisionDueUtc")))</div></div>@UI.Status(d.Str("Status"))</div>
+                            <p class="small mt-2 mb-2">@d.Str("Description")</p>
+                            @if (d.Has("Decision")) { @UI.Notice(T["Decision:"] + " " + T[d.Str("Decision")] + " – " + d.Str("DecisionReason"), "info") }
+                            @{ var ev = Model.Evidence.Where(x => x.Int("DisputeId") == did).ToList(); }
+                            @if (ev.Count > 0)
+                            {
+                                <ul class="small ps-3">
+                                    @foreach (var x in ev)
+                                    {
+                                        <li>@x.Str("ByName") (@T[x.Str("ByType")]), @Fmt.DateTime(x.Date("CreatedUtc")): @if (x.Has("FileId")) {<a href="/files/@x.Guid("FileId")" target="_blank" rel="noopener">@x.Str("OriginalName")</a>} @x.Str("Note")</li>
+                                    }
+                                </ul>
+                            }
+                            @if (d.Str("Status") is "Open" or "Under Review")
+                            {
+                                <form method="post" action="/customer/claims/@did/evidence" enctype="multipart/form-data" class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <label class="form-label small" for="ev@(did)">@T["Add your side or more evidence"]</label>
+                                    <textarea class="form-control" id="ev@(did)" name="note" rows="2" maxlength="2000"></textarea>
+                                    <input class="form-control mt-2" type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,application/pdf" data-preview="#evp@(did)">
+                                    <div class="thumbs" id="evp@(did)"></div>
+                                    <button class="btn btn-light btn-sm mt-2" type="submit">@T["Add evidence"]</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                    @if (canClaim)
+                    {
+                        <details>
+                            <summary class="fw-600">@T["Open a claim"]</summary>
+                            <p class="small text-muted mt-2">@T["For problems Rently needs to decide, such as an item not as described or a deposit deduction you disagree with. Both sides can add evidence."]</p>
+                            <form method="post" action="/customer/bookings/@id/claim" enctype="multipart/form-data">
+                                @Html.AntiForgeryToken()
+                                <div class="row g-2">
+                                    <div class="col-md-6"><label class="form-label" for="dtype">@T["What is it about?"]</label><select class="form-select" id="dtype" name="disputeType" required>@foreach (var t in DisputeService.Types) { <option value="@t">@T[t]</option> }</select></div>
+                                    <div class="col-md-6"><label class="form-label" for="damt">@T["Amount you're claiming"] (@cur)</label><input class="form-control" id="damt" name="claimAmount" type="number" min="0" step="0.01" value="0"></div>
+                                    <div class="col-12"><label class="form-label" for="ddesc">@T["What happened?"]</label><textarea class="form-control" id="ddesc" name="description" rows="3" minlength="20" maxlength="2000" required></textarea></div>
+                                    <div class="col-12"><label class="form-label" for="dfiles">@T["Photos or documents (up to 10)"]</label><input class="form-control" id="dfiles" type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,application/pdf" data-preview="#dprev"><div class="thumbs" id="dprev"></div></div>
+                                </div>
+                                <button class="btn btn-outline-danger mt-3" type="submit">@T["Open claim"]</button>
+                            </form>
+                        </details>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (canReview || Model.MyReview is not null)
+        {
+            <section class="panel mb-3" id="review">
+                <div class="panel-head"><h2>@T["Your review"]</h2></div>
+                <div class="panel-body">
+                    @if (Model.MyReview is { } rv)
+                    {
+                        <div>@UI.Stars(rv.Int("ItemRating")) <span class="fw-600 ms-2">@rv.Str("Headline")</span> @UI.Status(rv.Str("Status"))</div>
+                        <div class="small text-muted">@T.F("Posted {0}", Fmt.Date(rv.Date("CreatedUtc")))</div>
+                    }
+                    else
+                    {
+                        <form method="post" action="/customer/bookings/@id/review">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-2">
+                                <div class="col-md-6"><label class="form-label" for="ir">@T["Item rating"]</label><select class="form-select" id="ir" name="itemRating" required>@for (var i = 5; i >= 1; i--) { <option value="@i">@T.F(i > 1 ? "{0} stars" : "{0} star", i)</option> }</select></div>
+                                <div class="col-md-6"><label class="form-label" for="sr">@T["Owner / service rating"]</label><select class="form-select" id="sr" name="serviceRating">@for (var i = 5; i >= 1; i--) { <option value="@i">@T.F(i > 1 ? "{0} stars" : "{0} star", i)</option> }</select></div>
+                                <div class="col-12"><label class="form-label" for="rh">@T["Headline"]</label><input class="form-control" id="rh" name="headline" maxlength="80" required></div>
+                                <div class="col-12"><label class="form-label" for="rb">@T["Your review"]</label><textarea class="form-control" id="rb" name="body" rows="3" minlength="20" maxlength="2000" required data-count="#rbc"></textarea><div class="form-text" id="rbc"></div></div>
+                            </div>
+                            <button class="btn btn-primary mt-3" type="submit">@T["Post review"]</button>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Price breakdown"]</h2></div>
+            <div class="panel-body">
+                @{
+                    var rows = new List<(string, string, string)> { (T["Rental"] + " – " + b.Str("PriceBasis"), Fmt.Money(b.Dec("RentalAmount"), cur), "") };
+                    if (b.Dec("DiscountAmount") > 0) rows.Add((T["Discount"] + (b.Has("PromotionCode") ? " (" + b.Str("PromotionCode") + ")" : ""), "−" + Fmt.Money(b.Dec("DiscountAmount"), cur), "neg"));
+                    if (b.Dec("AdditionalFees") > 0) rows.Add(("Additional charges", Fmt.Money(b.Dec("AdditionalFees"), cur), ""));
+                    rows.Add(("Service fee", Fmt.Money(b.Dec("ServiceFee"), cur), ""));
+                    rows.Add((T.F("VAT {0}%", b.Dec("VatRate").ToString("0.##")), Fmt.Money(b.Dec("VatAmount"), cur), "muted"));
+                    if (b.Dec("LateFeeAmount") > 0) rows.Add(("Late fee (from deposit)", Fmt.Money(b.Dec("LateFeeAmount"), cur), "neg"));
+                }
+                @UI.Ledger(rows, ("Rental total", Fmt.Money(b.Dec("TotalAmount"), cur)))
+                @if (b.Dec("DepositAmount") > 0)
+                {
+                    <div class="mt-3"></div>
+                    @UI.Held(Fmt.Money(b.Dec("DepositAmount"), cur), dep is null
+                        ? "Collected with your payment and held separately – not rent. Returned after the rental, minus any approved deductions."
+                        : T.F("Status: {0}.", T[dep.Str("Status")]) + (dep.Dec("DeductedAmount") > 0 ? " " + T.F("Deducted {0}.", Fmt.Money(dep.Dec("DeductedAmount"), cur)) : "") + (dep.Dec("ReleasedAmount") > 0 ? " " + T.F("Released {0}.", Fmt.Money(dep.Dec("ReleasedAmount"), cur)) : "") + (dep.Has("ReleaseDueUtc") && dep.Str("Status") == "Refundable" ? " " + T.F("Release due {0}.", Fmt.DateTime(dep.Date("ReleaseDueUtc"))) : ""))
+                }
+            </div>
+        </section>
+
+        @if (confirmedOrLater && !(status is BookingStatus.Completed or BookingStatus.Returned))
+        {
+            <section class="panel mb-3 text-center">
+                <div class="panel-head"><h2>@T["Handover code"]</h2></div>
+                <div class="panel-body qr-box">
+                    <img src="/customer/bookings/@id/qr" alt="@T["QR code"] @b.Str("BookingRef")">
+                    <div class="small text-muted mt-2">@T["Show this at pickup and return so the owner can match your booking."]</div>
+                </div>
+            </section>
+        }
+
+        @if (Model.Payments.Count > 0 || Model.Refunds.Count > 0)
+        {
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T["Payments and refunds"]</h2></div>
+                <div class="panel-body small">
+                    @foreach (var p in Model.Payments)
+                    {
+                        <div class="d-flex justify-content-between border-bottom py-1"><span>@p.Str("PaymentRef") · @T[p.Str("Purpose")]@(p.Str("Provider") == "Sandbox" ? " (" + T["Sandbox"] + ")" : "")</span><span>@Fmt.Money(p.Dec("Amount"), cur) @UI.Status(p.Str("Status"))</span></div>
+                    }
+                    @foreach (var r in Model.Refunds)
+                    {
+                        <div class="d-flex justify-content-between border-bottom py-1"><span>@r.Str("RefundRef") · @T[r.Str("Kind") == "Deposit" ? "Deposit return" : "Refund"]</span><span>@Fmt.Money(r.Dec("Amount"), cur) @UI.Status(r.Str("Status"))</span></div>
+                    }
+                    <div class="mt-2"><a href="/customer/refunds">@T["How refunds work"]</a></div>
+                </div>
+            </section>
+        }
+
+        @if (BookingStatus.IsCancellable(status) || status == BookingStatus.PendingPayment)
+        {
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T["Cancel booking"]</h2></div>
+                <div class="panel-body">
+                    @if (Model.CancelPreview is { } cp)
+                    {
+                        <p class="small mb-1">@T.Msg(cp.Rule)</p>
+                        <p class="small">@T["You'd get back"] <strong>@Fmt.Money(cp.Total, cur)</strong>@(b.Dec("DepositAmount") > 0 ? " " + T.F("plus your deposit of {0}", Fmt.Money(b.Dec("DepositAmount"), cur)) : "").</p>
+                    }
+                    <form method="post" action="/customer/bookings/@id/cancel" data-confirm="@T["Cancel this booking? This can't be undone."]" data-danger data-confirm-button="@T["Cancel booking"]">
+                        @Html.AntiForgeryToken()
+                        <label class="form-label small" for="creason">@T["Reason"]</label>
+                        <select class="form-select mb-2" id="creason" name="reason" required>@foreach (var r in CustomerLists.CancelReasons) { <option value="@r">@T[r]</option> }</select>
+                        <input class="form-control mb-2" name="details" maxlength="300" placeholder="@T["Anything else? (optional)"]" aria-label="@T["Details"]">
+                        <button class="btn btn-outline-danger w-100" type="submit">@T["Cancel booking"]</button>
+                    </form>
+                    <a class="small d-block mt-2" href="/p/cancellation-policy">@T["Cancellation policy"]</a>
+                </div>
+            </section>
+        }
+
+        @if (paid && !(status is BookingStatus.Cancelled or BookingStatus.Refunded or BookingStatus.Expired or BookingStatus.Rejected))
+        {
+            <section class="panel mb-3">
+                <div class="panel-head"><h2>@T["Report an issue"]</h2></div>
+                <div class="panel-body">
+                    @foreach (var c in Model.Cases) { <div class="small border-bottom py-1">@c.Str("CaseRef") · @T[c.Str("IssueType")] @UI.Status(c.Str("Status"))</div> }
+                    <details class="mt-2">
+                        <summary class="small fw-600">@T["Something's wrong?"]</summary>
+                        <form method="post" action="/customer/bookings/@id/issue" enctype="multipart/form-data" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <select class="form-select mb-2" name="issueType" required aria-label="@T["Issue type"]">@foreach (var t in CustomerLists.IssueTypesFor(b)) { <option value="@t">@T[t]</option> }</select>
+                            <select class="form-select mb-2" name="urgency" aria-label="@T["Urgency"]"><option value="Normal">@T["Normal"]</option><option value="High">@T["High"]</option><option value="Low">@T["Low"]</option></select>
+                            <textarea class="form-control mb-2" name="description" rows="3" minlength="20" maxlength="2000" required placeholder="@T["Describe what happened"]" aria-label="@T["Description"]"></textarea>
+                            <input class="form-control mb-2" type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,application/pdf" data-preview="#iprev" aria-label="@T["Attachments"]">
+                            <div class="thumbs" id="iprev"></div>
+                            <button class="btn btn-light w-100 mt-2" type="submit">@T["Send to Rently support"]</button>
+                        </form>
+                    </details>
+                </div>
+            </section>
+        }
+    </div>
+</div>

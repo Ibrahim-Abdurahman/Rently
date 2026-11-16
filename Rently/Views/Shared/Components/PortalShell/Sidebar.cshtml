@@ -1,0 +1,49 @@
+@model ShellModel
+@{
+    // The most specific matching link is marked active. Portal home links (/customer, /member, /admin) match only themselves,
+    // otherwise "Dashboard" would light up on every page without its own menu item (profile, security, become a member…).
+    var path = Model.ActivePath;
+    string? active = null; var best = -1;
+    foreach (var g in Model.Nav) foreach (var i in g.Items)
+    {
+        var href = i.Href;
+        var isPortalHome = !href.Contains('?') && href.Count(ch => ch == '/') == 1;
+        var matches = path == href || (!isPortalHome && path.StartsWith(href.Split('?')[0] + "/", StringComparison.OrdinalIgnoreCase) && !href.Contains('?')) || (href.Contains('?') && path == href) || (!href.Contains('?') && path.Split('?')[0] == href);
+        if (matches && href.Length > best) { best = href.Length; active = href; }
+    }
+}
+@if (Model.Area == "member" && Model.Available is { } avail)
+{
+    <div class="balance-chip">@T["Available to withdraw"]<strong class="money">@Fmt.Money(avail)</strong><a href="/member/payouts">@T["Request payout"]</a></div>
+}
+<nav class="sb-nav">
+    @foreach (var g in Model.Nav)
+    {
+        if (g.Title is not null) { <div class="sb-group">@T[g.Title]</div> }
+        foreach (var i in g.Items)
+        {
+            var isActive = i.Href == active;
+            var count = i.CountKey is not null && Model.Counts.TryGetValue(i.CountKey, out var c) && c > 0 ? c : 0;
+            <a class="sb-link@(isActive ? " active" : "")" href="@i.Href" aria-current="@(isActive ? "page" : null)"><i class="bi bi-@i.Icon"></i>@T[i.Label]@if (count > 0) {<span class="sb-count">@count</span>}</a>
+        }
+    }
+</nav>
+<div class="sb-foot">
+    @if (Model.Area == "customer")
+    {
+        if (User.IsMember()) { <a class="btn btn-outline-primary btn-sm w-100 mb-2" href="/member"><i class="bi bi-person-badge"></i> @T["Member portal"]</a> }
+        else { <a class="btn btn-outline-primary btn-sm w-100 mb-2" href="/customer/become-member"><i class="bi bi-stars"></i> @T["Become a member"]</a> }
+        <a class="small text-muted d-block text-center" href="/">@T.F("Back to {0}", Settings.Get(SettingKeys.SiteName))</a>
+        <div class="text-center mt-2"><partial name="_LangSwitch" /></div>
+    }
+    else if (Model.Area == "member")
+    {
+        <a class="small d-block text-center mb-1" href="/customer"><i class="bi bi-arrow-left-right"></i> @T["Switch to renting"]</a>
+        <a class="small text-muted d-block text-center" href="/">@T.F("Back to {0}", Settings.Get(SettingKeys.SiteName))</a>
+        <div class="text-center mt-2"><partial name="_LangSwitch" /></div>
+    }
+    else
+    {
+        <span>Signed in as @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+    }
+</div>

@@ -1,0 +1,47 @@
+@model Rently.Areas.Admin.Controllers.LocationFormModel
+@{
+    var f = Model.Form;
+    var isNew = f.LocationId == 0;
+    ViewData["Title"] = isNew ? "Add location" : f.Name;
+    var head = Rently.Areas.Admin.AdminOps.Head(isNew ? "Add location" : f.Name, isNew ? null : $"{f.Code} · {Model.Items} item(s) stored here", "Rently locations", "/admin/locations");
+    string? Err(string k) => ViewData.ModelState.TryGetValue(k, out var s) && s.Errors.Count > 0 ? s.Errors[0].ErrorMessage : null;
+    string Inv(string k) => Err(k) is null ? "" : " is-invalid";
+    var emirates = Settings.GetList(SettingKeys.Emirates);
+}
+<partial name="_PageHead" model="head" />
+<form method="post" action="/admin/locations/save" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="LocationId" value="@f.LocationId">
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <section class="panel mb-3"><div class="panel-head"><h2>Location</h2></div><div class="panel-body"><div class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="Code">Code <span class="req">*</span></label><input class="form-control@(Inv("Code"))" id="Code" name="Code" value="@f.Code" maxlength="20" required><div class="invalid-feedback">@Err("Code")</div></div>
+                <div class="col-md-8"><label class="form-label" for="Name">Name <span class="req">*</span></label><input class="form-control@(Inv("Name"))" id="Name" name="Name" value="@f.Name" maxlength="120" required><div class="invalid-feedback">@Err("Name")</div></div>
+                <div class="col-md-8"><label class="form-label" for="Address">Address <span class="req">*</span></label><input class="form-control@(Inv("Address"))" id="Address" name="Address" value="@f.Address" maxlength="300" required><div class="invalid-feedback">@Err("Address")</div></div>
+                <div class="col-md-4"><label class="form-label" for="Emirate">Emirate</label><select class="form-select@(Inv("Emirate"))" id="Emirate" name="Emirate">@foreach (var e in emirates) { <option selected="@(e == f.Emirate)">@e</option> }</select></div>
+                <div class="col-md-6"><label class="form-label" for="Latitude">Latitude</label><input class="form-control@(Inv("Latitude"))" type="number" step="0.000001" id="Latitude" name="Latitude" value="@f.Latitude"><div class="invalid-feedback">@Err("Latitude")</div></div>
+                <div class="col-md-6"><label class="form-label" for="Longitude">Longitude</label><input class="form-control" type="number" step="0.000001" id="Longitude" name="Longitude" value="@f.Longitude"></div>
+                <div class="col-md-6"><label class="form-label" for="Phone">Phone <span class="req">*</span></label><input class="form-control@(Inv("Phone"))" id="Phone" name="Phone" value="@f.Phone" maxlength="30" required><div class="invalid-feedback">@Err("Phone")</div></div>
+                <div class="col-md-6"><label class="form-label" for="Email">Email</label><input class="form-control@(Inv("Email"))" type="email" id="Email" name="Email" value="@f.Email" maxlength="256"><div class="invalid-feedback">@Err("Email")</div></div>
+                <div class="col-md-6"><label class="form-label" for="ManagerStaffId">Manager</label><select class="form-select" id="ManagerStaffId" name="ManagerStaffId"><option value="">None</option>@foreach (var s in Model.Staff) { <option value="@s.Int("StaffId")" selected="@(s.Int("StaffId") == f.ManagerStaffId)">@s.Str("FullName")</option> }</select></div>
+                <div class="col-md-6"><label class="form-label" for="Status">Status</label><select class="form-select@(Inv("Status"))" id="Status" name="Status"><option selected="@(f.Status == "Active")">Active</option><option selected="@(f.Status == "Inactive")">Inactive</option></select><div class="invalid-feedback">@Err("Status")</div></div>
+                <div class="col-12"><label class="form-label" for="PickupInstructions">Pickup instructions</label><textarea class="form-control" id="PickupInstructions" name="PickupInstructions" rows="3" maxlength="1000">@f.PickupInstructions</textarea><div class="form-text">Shown to renters on confirmed bookings.</div></div>
+            </div></div></section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel mb-3"><div class="panel-head"><h2>Opening hours</h2></div><div class="panel-body">
+                @if (Err("Hours") is { } he) { <div class="small text-danger mb-2">@he</div> }
+                @for (var d = 0; d < 7; d++)
+                {
+                    <div class="row g-2 align-items-center mb-2">
+                        <div class="col-4 small fw-600">@Rently.Areas.Admin.Controllers.LocationsController.Days[d]</div>
+                        <div class="col-3"><input class="form-control form-control-sm" type="time" name="Opens[@d]" value="@f.Opens[d]" aria-label="Opens"></div>
+                        <div class="col-3"><input class="form-control form-control-sm" type="time" name="Closes[@d]" value="@f.Closes[d]" aria-label="Closes"></div>
+                        <div class="col-2"><div class="form-check"><input class="form-check-input" type="checkbox" id="cl@d" name="Closed[@d]" value="true" checked="@f.Closed[d]"><label class="form-check-label small" for="cl@d">Closed</label></div><input type="hidden" name="Closed[@d]" value="false"></div>
+                    </div>
+                }
+            </div></section>
+            <div class="d-grid gap-2"><button class="btn btn-primary" type="submit">Save location</button><a class="btn btn-light" href="/admin/locations">Cancel</a></div>
+        </div>
+    </div>
+</form>

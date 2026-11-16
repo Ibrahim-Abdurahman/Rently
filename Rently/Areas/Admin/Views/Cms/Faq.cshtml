@@ -1,0 +1,12 @@
+@using Rently.Areas.Admin
+@model List<Row>
+@{ ViewData["Title"] = "FAQ"; }
+<partial name="_PageHead" model='new PageHead("Frequently asked questions", "Shown on the help centre; marked questions also appear on the homepage.", new[] { Fin.Home, new Crumb("Website content", "/admin/cms"), new Crumb("FAQ") }, Fin.Links(("New question", "/admin/cms/faq/0", "primary")))' />
+<section class="panel">
+    @if (Model.Count == 0) { @UI.Empty("question-circle", "No questions", "Add the questions customers ask most.") }
+    else {
+    <div class="table-wrap"><table class="table table-rn align-middle"><thead><tr><th>Question</th><th>Arabic</th><th>Category</th><th>Order</th><th>Homepage</th><th>Status</th><th></th></tr></thead><tbody>
+    @foreach (var f in Model) { <tr><td><a class="fw-600" href="/admin/cms/faq/@f.Int("FaqId")">@f.Str("Question")</a></td><td>@(f.Has("QuestionAr") ? "Yes" : "No")</td><td>@f.Str("Category")</td><td>@f.Int("SortOrder")</td><td>@(f.Bool("ShowOnHomepage") ? "Yes" : "No")</td><td>@UI.Status(f.Str("Status"))</td>
+        <td class="text-end">@Fin.PostButton(Context, "/admin/cms/faq/" + f.Int("FaqId") + "/delete", "Delete", "light", "Delete this question?")</td></tr> }
+    </tbody></table></div> }
+</section>

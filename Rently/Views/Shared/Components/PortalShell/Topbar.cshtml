@@ -1,0 +1,47 @@
+@model ShellModel
+@{
+    var area = Model.Area;
+    var home = area == "admin" ? "/admin" : area == "member" ? "/member" : "/customer";
+    var notifHref = area == "admin" ? "/admin/notifications/inbox" : area == "member" ? "/member/notifications" : "/customer/notifications";
+    var searchAction = area == "admin" ? "/admin/search" : area == "member" ? "/member/bookings" : "/customer/bookings";
+    var logout = area == "admin" ? "/admin/logout" : "/account/logout";
+    var role = area == "admin" ? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value : area == "member" ? T["Verified member"] : T["Customer account"];
+    string L(string s) => area == "admin" ? s : T[s];
+    var menu = area switch
+    {
+        "admin" => new[] { ("My account", "person-circle", "/admin/settings/account"), ("System information", "info-circle", "/admin/settings/system") },
+        "member" => new[] { ("Member profile", "person-badge", "/member/profile"), ("Bank account", "bank", "/member/bank"), ("Customer portal", "bag", "/customer") },
+        _ => User.IsMember()
+            ? new[] { ("Profile", "person", "/customer/profile"), ("Security", "shield-lock", "/customer/security"), ("Member portal", "person-badge", "/member") }
+            : new[] { ("Profile", "person", "/customer/profile"), ("Security", "shield-lock", "/customer/security") },
+    };
+}
+<header class="rn-topbar">
+    <button class="btn btn-light btn-icon d-lg-none" type="button" data-sb-toggle aria-label="@L("Open navigation")"><i class="bi bi-list"></i></button>
+    <a class="d-lg-none" href="@home"><img src="/images/logo/rently-mark.png" alt="Home" height="34"></a>
+    <form class="tb-search" role="search" method="get" action="@searchAction"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" maxlength="100" placeholder="@(area == "admin" ? "Search bookings, users, listings…" : T["Search your bookings…"])" aria-label="@L("Search")"></form>
+    <div class="tb-right">
+        @if (area == "admin") { <a class="btn btn-light btn-sm d-none d-md-inline-flex" href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>&nbsp;View site</a> }
+        <div class="dropdown">
+            <button class="btn btn-light btn-icon tb-bell" data-bs-toggle="dropdown" aria-label="@L("Notifications") (@Model.Unread)" aria-expanded="false"><i class="bi bi-bell"></i>@if (Model.Unread > 0) {<span class="dot"></span>}</button>
+            <ul class="dropdown-menu dropdown-menu-end" style="width:320px">
+                <li class="px-3 py-2 fw-600 small d-flex justify-content-between"><span>@L("Notifications")</span>@if (Model.Unread > 0) {<span class="text-muted">@(area == "admin" ? Model.Unread + " unread" : T.F("{0} unread", Model.Unread))</span>}</li>
+                @if (Model.Latest.Count == 0) { <li class="px-3 py-2 small text-muted">@L("You're all caught up.")</li> }
+                @foreach (var n in Model.Latest)
+                {
+                    <li><a class="dropdown-item small py-2 @(n.Bool("IsRead") ? "" : "fw-600")" href="@(n.StrOrNull("Link") ?? notifHref)">@(area == "admin" ? n.Str("Title") : T.Msg(n.Str("Title")))<br><span class="text-muted fw-normal">@Fmt.Ago(n.Date("CreatedUtc"))</span></a></li>
+                }
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item small fw-600" href="@notifHref">@L("View all notifications")</a></li>
+            </ul>
+        </div>
+        <div class="dropdown">
+            <button class="tb-user" data-bs-toggle="dropdown" aria-expanded="false">@UI.Avatar(User.DisplayName(), Model.PhotoId)<span>@User.DisplayName()<small>@role</small></span><i class="bi bi-chevron-down small"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                @foreach (var (label, icon, href) in menu) { <li><a class="dropdown-item" href="@href"><i class="bi bi-@icon"></i>@L(label)</a></li> }
+                <li><hr class="dropdown-divider"></li>
+                <li><form method="post" action="@logout">@Html.AntiForgeryToken()<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i>@L("Log out")</button></form></li>
+            </ul>
+        </div>
+    </div>
+</header>

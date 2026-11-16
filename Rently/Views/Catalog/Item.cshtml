@@ -1,0 +1,248 @@
+@model ItemVm
+@{
+    var l = Model.Listing;
+    var id = l.Int("ListingId");
+    var memberOwned = l.Str("OwnerType") == "M";
+    var head = new PageHead(l.Str("Name"), null, new[] { new Crumb("Home", "/"), new Crumb("Browse", "/browse"), new Crumb(T.Pick(l, "CategoryName"), "/c/" + l.Str("CategorySlug")), new Crumb(l.Str("Name")) });
+    string Img(Row r, int w = 0) => r.Has("FileId") ? "/files/" + r.Guid("FileId") + (w > 0 ? "?w=" + w : "") : r.StrOrNull("StaticPath") ?? "/images/categories/other.svg";
+    var mainImg = Model.Images.Count > 0 ? Img(Model.Images[0], 1200) : "/images/categories/other.svg";
+    string Hm(string col) => l.Str(col).Length >= 5 ? l.Str(col)[..5] : l.Str(col);
+    // Allowed times for the pickup / return lists: every 15 minutes inside the item's window (inclusive).
+    List<string> Slots(string fromCol, string toCol)
+    {
+        var from = TimeSpan.TryParse(Hm(fromCol), out var f) ? f : TimeSpan.FromHours(8);
+        var to = TimeSpan.TryParse(Hm(toCol), out var t) ? t : TimeSpan.FromHours(20);
+        var first = TimeSpan.FromMinutes(Math.Ceiling(from.TotalMinutes / 15) * 15);
+        var list = new List<string>();
+        for (var s = first; s <= to; s += TimeSpan.FromMinutes(15)) list.Add(s.ToString(@"hh\:mm"));
+        return list;
+    }
+    // Pre-selected time: 10:00 when the window allows it, otherwise the first allowed time.
+    string DefaultSlot(string fromCol, string toCol) { var s = Slots(fromCol, toCol); return s.Contains("10:00") ? "10:00" : s.FirstOrDefault() ?? ""; }
+    var reviewTotal = Model.RatingBars.Sum();
+    var nowLocal = Fmt.Local(DateTime.UtcNow);
+    var minStart = nowLocal.AddHours(Math.Max(l.Int("MinNoticeHours"), Settings.GetInt(SettingKeys.BookingMinNoticeHours, 2)));
+    // The date pickers use 15-minute steps counted from "min", so min must sit on a quarter hour;
+    // otherwise browsers only accept odd times like 2:39 / 2:54 and reject 2:45 or 3:00.
+    minStart = new DateTime(minStart.Ticks - minStart.Ticks % TimeSpan.TicksPerMinute, minStart.Kind);
+    if (minStart.Minute % 15 != 0) minStart = minStart.AddMinutes(15 - minStart.Minute % 15);
+    var loginUrl = "/account/login?returnUrl=" + Uri.EscapeDataString("/item/" + id);
+    var hours = ViewData["Hours"] as List<Row>;
+    string[] days = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+}
+<div class="container pt-3"><partial name="_PageHead" model="head" /></div>
+<section class="pb-5"><div class="container"><div class="row g-4">
+<div class="col-lg-7">
+    <div class="gallery-main"><img src="@mainImg" alt="@l.Str("Name")"></div>
+    @if (Model.Images.Count > 1)
+    {
+        <div class="gallery-thumbs">@foreach (var im in Model.Images) { <a href="@Img(im, 1200)" target="_blank" rel="noopener" aria-label="@T["Open photo"]"><img src="@Img(im, 480)" alt=""></a> }</div>
+    }
+    <div class="d-flex flex-wrap gap-2 align-items-center mt-4">
+        @UI.Owner(l.Str("OwnerType"))
+        <a class="chip" href="/c/@l.Str("CategorySlug")">@T.Pick(l, "CategoryName")</a>
+        @if (l.Has("SubcategoryName")) { <a class="chip" href="/c/@l.Str("CategorySlug")?sub=@Uri.EscapeDataString(l.Str("SubcategorySlug"))">@T.Pick(l, "SubcategoryName")</a> }
+        <span class="chip">@T["Condition:"] @T[l.Str("Condition")]</span>
+        @UI.Rating(l.Dec("Rating"), l.Int("ReviewCount"))
+        <span class="small text-muted">@T["Ref"] <span class="ltr">@l.Str("PublicRef")</span></span>
+    </div>
+    <h2 class="h4 mt-4">@T["About this item"]</h2>
+    <p style="white-space:pre-line">@l.Str("Description")</p>
+    <h2 class="h4 mt-4">@T["Specifications"]</h2>
+    <table class="spec-table"><tbody>
+        @if (l.Has("Brand")) { <tr><td>@T["Brand"]</td><td>@l.Str("Brand")</td></tr> }
+        @if (l.Has("Model")) { <tr><td>@T["Model"]</td><td>@l.Str("Model")</td></tr> }
+        <tr><td>@T["Category"]</td><td>@T.Pick(l, "CategoryName")@(l.Has("SubcategoryName") ? " / " + T.Pick(l, "SubcategoryName") : "")</td></tr>
+        <tr><td>@T["Condition"]</td><td>@T[l.Str("Condition")]</td></tr>
+        @foreach (var s in Model.Specs) { <tr><td>@s.Str("Name")</td><td>@s.Str("Value")</td></tr> }
+    </tbody></table>
+
+    <h2 class="h4 mt-5">@T["Availability"]</h2>
+    <p class="small text-muted">@T["Shaded days are booked or blocked. Availability is checked again when you pay, so two people can never book the same dates."]</p>
+    <div class="panel p-3" style="max-width:620px"><div class="cal" data-calendar="@Model.CalendarJson" data-months="2"></div></div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-6"><h2 class="h5">@T["Pickup"]</h2>
+            <dl class="dl-grid">
+                @if (memberOwned)
+                {
+                    <dt>@T["Area"]</dt><dd><i class="bi bi-geo-alt"></i> @(Model.Location?.Str("PublicArea") ?? l.Str("PublicArea")), @T[l.Str("Emirate")]</dd>
+                    @if (Model.ShowExactAddress && Model.Location is not null) { <dt>@T["Address"]</dt><dd>@Model.Location.Str("Address")</dd> }
+                }
+                else if (Model.Location is not null)
+                {
+                    <dt>@T["Rently store"]</dt><dd><i class="bi bi-shop"></i> @Model.Location.Str("Name")</dd>
+                    <dt>@T["Address"]</dt><dd>@Model.Location.Str("Address"), @T[Model.Location.Str("Emirate")]</dd>
+                    <dt>@T["Phone"]</dt><dd class="ltr">@Model.Location.Str("Phone")</dd>
+                }
+                <dt>@T["Collection hours"]</dt><dd>@T["Daily"] <span class="ltr">@Hm("PickupFrom")–@Hm("PickupTo")</span></dd>
+                <dt>@T["Notice"]</dt><dd>@T.F("Book at least {0} hours ahead", l.Int("MinNoticeHours"))</dd>
+                @if (l.Has("PickupInstructions")) { <dt>@T["Instructions"]</dt><dd>@l.Str("PickupInstructions")</dd> }
+            </dl>
+            @if (memberOwned && !Model.ShowExactAddress) { <div class="notice private mt-3"><i class="bi bi-lock"></i><div>@T["The exact address is shared in your booking once it's confirmed."]</div></div> }
+            @if (hours is { Count: > 0 })
+            {
+                <details class="mt-2 small"><summary>@T["Store opening hours"]</summary><ul class="list-unstyled mt-2 mb-0">@foreach (var h in hours) { <li>@T[days[h.Int("DayOfWeek")]]: @(h.Bool("IsClosed") || !h.Has("OpensAt") || !h.Has("ClosesAt") ? T["Closed"] : $"{h.Str("OpensAt")[..5]}–{h.Str("ClosesAt")[..5]}")</li> }</ul></details>
+            }
+        </div>
+        <div class="col-md-6"><h2 class="h5">@T["Return"]</h2>
+            <dl class="dl-grid">
+                <dt>@T["Return window"]</dt><dd>@T.F("{0} on your end date", Hm("ReturnFrom") + "–" + Hm("ReturnTo"))</dd>
+                <dt>@T["Grace period"]</dt><dd>@T.F("{0} minutes", l.Int("GraceMinutes"))</dd>
+                @if (Settings.GetBool(SettingKeys.LateEnabled, true))
+                {
+                    var hourly = l.Has("LateFeeHourly") ? l.Dec("LateFeeHourly") : Settings.GetDec(SettingKeys.LateHourlyFee, 20);
+                    var cap = l.Has("LateFeeDailyMax") ? l.Dec("LateFeeDailyMax") : Settings.GetDec(SettingKeys.LateDailyMax, 150);
+                    <dt>@T["Late fee"]</dt><dd>@T.F("{0} per hour, up to {1} per day", Fmt.MoneyShort(hourly), Fmt.MoneyShort(cap))</dd>
+                }
+                @if (l.Has("ReturnInstructions")) { <dt>@T["Instructions"]</dt><dd>@l.Str("ReturnInstructions")</dd> }
+            </dl>
+        </div>
+    </div>
+
+    <h2 class="h4 mt-5">@T["Rental terms"]</h2>
+    <ul class="small text-muted">
+        <li>@T.F("Minimum rental {0} day(s), maximum {1} days.", l.Int("MinDays"), Math.Min(l.Int("MaxDays"), Settings.GetInt(SettingKeys.BookingMaxDays, 90)))</li>
+        <li>@T.F("Free cancellation up to {0} hours before pickup; {1} refund of the rental after that until pickup; no refund after the pickup time.", Settings.GetInt(SettingKeys.CancelFreeHours, 48), Fmt.Percent(Settings.GetDec(SettingKeys.CancelPartialPercent, 50)))</li>
+        <li>@T["Deposit returned after the return, minus any deductions decided through Rently's claims process."]</li>
+        @if (l.Has("RentalTerms")) { <li style="white-space:pre-line">@l.Str("RentalTerms")</li> }
+        @if (l.Has("DamageTerms")) { <li style="white-space:pre-line">@l.Str("DamageTerms")</li> }
+    </ul>
+    <a class="small" href="/p/rental-policy">@T["Read the full rental policy"]</a>
+
+    @if (memberOwned && Model.Owner is { } o)
+    {
+        <div class="owner-box mt-4">@UI.Avatar(o.Str("DisplayName"), o.Has("ProfileFileId") ? o.Guid("ProfileFileId") : null, "avatar-lg")
+            <div class="flex-grow-1"><div class="d-flex align-items-center gap-2 flex-wrap"><strong>@o.Str("DisplayName")</strong>@if (o.Bool("IdentityVerified")) {<span class="small verified"><i class="bi bi-patch-check-fill"></i> @T["ID verified"]</span>}@UI.Owner("M")</div>
+                <div class="small text-muted">@T.F("Member since {0}", Fmt.Date(o.Date("ApprovedUtc"))) · @o.Str("PublicArea"), @T[o.Str("Emirate")]</div>
+                <div class="small mt-1">@UI.Rating(o.Dec("Rating"), o.Int("RatingCount")) &nbsp;<span class="text-muted">@T.F("{0} completed rentals", o.Int("CompletedRentals"))</span></div></div>
+            <div class="d-flex flex-column gap-2">
+                <a class="btn btn-light btn-sm" href="/m/@o.Int("UserId")">@T["View profile"]</a>
+                @if (User.IsUser() && User.UserId() != o.Int("UserId"))
+                {
+                    <form method="post" action="/customer/messages/start">@Html.AntiForgeryToken()<input type="hidden" name="listingId" value="@id"><button class="btn btn-light btn-sm w-100" type="submit"><i class="bi bi-chat-dots"></i> @T["Message"]</button></form>
+                }
+            </div>
+        </div>
+    }
+    else if (!memberOwned)
+    {
+        <div class="owner-box mt-4"><img src="/images/logo/rently-mark.png" class="avatar-lg" alt=""><div class="flex-grow-1"><strong>Rently</strong><div class="small text-muted">@T.F("Owned, stored and checked by {0}.", Settings.Get(SettingKeys.SiteName))</div></div>
+            @if (User.IsUser()) { <form method="post" action="/customer/messages/start">@Html.AntiForgeryToken()<input type="hidden" name="listingId" value="@id"><button class="btn btn-light btn-sm" type="submit"><i class="bi bi-chat-dots"></i> @T["Ask a question"]</button></form> }
+        </div>
+    }
+
+    <h2 class="h4 mt-5">@T["Reviews"]</h2>
+    @if (reviewTotal == 0)
+    {
+        <p class="text-muted">@T["No reviews yet. Reviews come only from completed rentals."]</p>
+    }
+    else
+    {
+        <div class="row g-4 align-items-center mb-2">
+            <div class="col-auto"><div class="display-font" style="font-size:2.6rem;font-weight:600;line-height:1">@l.Dec("Rating").ToString("0.0")</div>@UI.Stars((int)Math.Round(l.Dec("Rating")))<div class="small text-muted">@T.F("{0} verified reviews", reviewTotal)</div></div>
+            <div class="col rating-bars">
+                @for (var s = 5; s >= 1; s--)
+                {
+                    var pct = reviewTotal == 0 ? 0 : (int)Math.Round(100.0 * Model.RatingBars[s - 1] / reviewTotal);
+                    <div class="rb"><span>@T.F("{0} stars", s)</span><div class="progress" role="progressbar" aria-label="@T.F("{0} stars", s)" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@pct%"></div></div><span class="text-muted">@pct%</span></div>
+                }
+            </div>
+        </div>
+        @foreach (var r in Model.Reviews)
+        {
+            <div class="review"><div class="d-flex justify-content-between flex-wrap gap-2"><div class="d-flex gap-2 align-items-center">@UI.Avatar(r.Str("FullName"), r.Has("ProfileFileId") ? r.Guid("ProfileFileId") : null)<div><strong>@PublicName.Short(r.Str("FullName"))</strong><div class="small text-muted">@Fmt.Date(r.Date("CreatedUtc")) · @T["Verified rental"]</div></div></div>@UI.Stars(r.Int("ItemRating"))</div>
+                <p class="mt-2 mb-0"><strong>@r.Str("Headline")</strong><br>@r.Str("Body")</p>
+                @if (r.Has("Response")) { <div class="small mt-2 ps-3 border-start"><strong>@T["Owner's response:"]</strong> @r.Str("Response")</div> }
+            </div>
+        }
+    }
+
+    @if (User.IsUser())
+    {
+        <details class="mt-4 small">
+            <summary class="text-muted">@T["Report this listing"]</summary>
+            <form method="post" action="/item/@id/report" class="mt-2" style="max-width:520px">@Html.AntiForgeryToken()
+                <label class="form-label" for="rr">@T["Reason"]</label>
+                <select class="form-select form-select-sm mb-2" id="rr" name="reason" required><option value="">@T["Choose…"]</option>@foreach (var reason in CatalogController.ReportReasons) { <option value="@reason">@T[reason]</option> }</select>
+                <label class="form-label" for="rd">@T["Details"]</label>
+                <textarea class="form-control form-control-sm" id="rd" name="details" rows="3" minlength="10" maxlength="1000" required></textarea>
+                <button class="btn btn-light btn-sm mt-2" type="submit">@T["Send report"]</button>
+            </form>
+        </details>
+    }
+</div>
+
+<div class="col-lg-5"><div class="book-box">
+    <div class="d-flex justify-content-between align-items-start">
+        <div><span class="bb-price">@Fmt.MoneyShort(l.Dec("DailyPrice"))</span> <span class="text-muted">@T["/ day"]</span></div>
+        @if (User.IsUser())
+        {
+            <form method="post" action="/item/@id/favourite" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/item/@id"><button class="btn btn-light btn-icon" type="submit" aria-pressed="@(Model.IsFavourite ? "true" : "false")" aria-label="@(Model.IsFavourite ? T["Remove from favourites"] : T["Save to favourites"])"><i class="bi bi-heart@(Model.IsFavourite ? "-fill text-danger" : "")"></i></button></form>
+        }
+    </div>
+    <div class="rate-grid mt-3">
+        <div>@T["Daily"]<strong>@Fmt.MoneyShort(l.Dec("DailyPrice"))</strong></div>
+        @if (l.Has("WeeklyPrice")) { <div>@T["Weekly"]<strong>@Fmt.MoneyShort(l.Dec("WeeklyPrice"))</strong></div> }
+        @if (l.Has("MonthlyPrice")) { <div>@T["Monthly"]<strong>@Fmt.MoneyShort(l.Dec("MonthlyPrice"))</strong></div> }
+        <div>@T["Deposit"]<strong>@Fmt.MoneyShort(l.Dec("Deposit"))</strong></div>
+    </div>
+    @if (Settings.GetBool(SettingKeys.AllowDiscounts, true) && (l.Has("Discount3Days") || l.Has("Discount7Days") || l.Has("Discount28Days")))
+    {
+        <div class="small text-muted mt-2">@T["Long-rental discounts:"]
+            @if (l.Dec("Discount3Days") > 0) { <span>@T["3+ days"] @Fmt.Percent(l.Dec("Discount3Days")) </span> }
+            @if (l.Dec("Discount7Days") > 0) { <span>· @T["7+ days"] @Fmt.Percent(l.Dec("Discount7Days")) </span> }
+            @if (l.Dec("Discount28Days") > 0) { <span>· @T["28+ days"] @Fmt.Percent(l.Dec("Discount28Days"))</span> }
+        </div>
+    }
+    <form method="post" action="/checkout/reserve" data-quote="/item/@id/quote" class="mt-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="ListingId" value="@id">
+        <input type="hidden" name="IdempotencyKey" value="@Model.IdempotencyKey">
+        <div class="row g-2">
+            @* Date picker + a list of only the allowed times (15-minute steps inside the item's pickup / return hours).
+               A single date-time picker let browsers fill in the current clock time (e.g. 3:51) and then reject it. *@
+            <div class="col-12"><label class="form-label small" for="bs">@T["Pickup"]</label>
+                <div class="d-flex gap-2"><input type="date" class="form-control" id="bs" name="StartDate" required min="@minStart.ToString("yyyy-MM-dd")">
+                    <select class="form-select time-pick" name="StartTime" required aria-label="@T["Pickup time"]" data-min-date="@minStart.ToString("yyyy-MM-dd")" data-min-time="@minStart.ToString("HH:mm")" data-date-input="#bs">
+                        @foreach (var slot in Slots("PickupFrom", "PickupTo")) { <option value="@slot" selected="@(slot == DefaultSlot("PickupFrom", "PickupTo"))">@slot</option> }
+                    </select></div></div>
+            <div class="col-12"><label class="form-label small" for="be">@T["Return"]</label>
+                <div class="d-flex gap-2"><input type="date" class="form-control" id="be" name="EndDate" required min="@minStart.AddDays(Math.Max(1, l.Int("MinDays"))).ToString("yyyy-MM-dd")" data-min-days="@Math.Max(1, l.Int("MinDays"))">
+                    <select class="form-select time-pick" name="EndTime" required aria-label="@T["Return time"]">
+                        @foreach (var slot in Slots("ReturnFrom", "ReturnTo")) { <option value="@slot" selected="@(slot == DefaultSlot("ReturnFrom", "ReturnTo"))">@slot</option> }
+                    </select></div></div>
+        </div>
+        <div class="small text-muted mt-2">@T.F("Pickup {0} · return {1} · {2} days", Hm("PickupFrom") + "–" + Hm("PickupTo"), Hm("ReturnFrom") + "–" + Hm("ReturnTo"), l.Int("MinDays") + "–" + Math.Min(l.Int("MaxDays"), Settings.GetInt(SettingKeys.BookingMaxDays, 90)))</div>
+        @if (Model.Charges.Count > 0)
+        {
+            <div class="mt-3"><div class="small fw-600 mb-1">@T["Optional extras"]</div>
+                @foreach (var c in Model.Charges)
+                {
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="ChargeIds" value="@c.Int("ChargeId")" id="ch@(c.Int("ChargeId"))"><label class="form-check-label small" for="ch@(c.Int("ChargeId"))">@c.Str("Name") – @Fmt.MoneyShort(c.Dec("Amount")) @(c.Str("Basis") == "Per day" ? T["per day"] : T["per booking"])</label></div>
+                }
+            </div>
+        }
+        <div class="mt-3"><label class="form-label small" for="promo">@T["Promo code (optional)"]</label><input class="form-control form-control-sm" id="promo" name="PromoCode" maxlength="30" autocomplete="off"></div>
+        <div class="mt-3" data-quote-out aria-live="polite"><p class="small text-muted mb-0">@T["Choose dates to see the full price, including service fee, VAT and the refundable deposit."]</p></div>
+        @if (User.IsUser())
+        {
+            <div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="AcceptTerms" value="true" id="terms" required><label class="form-check-label small" for="terms">@T["I accept the rental terms above,"] <a href="/p/rental-policy" target="_blank" rel="noopener">@T["the rental policy"]</a> @T["and"] <a href="/p/cancellation-policy" target="_blank" rel="noopener">@T["the cancellation policy"]</a>.</label></div>
+            <button class="btn btn-primary btn-lg w-100 mt-3" type="submit">@T["Continue to payment"]</button>
+            <p class="small text-muted text-center mt-2 mb-0">@T["Your dates are held while you pay. You'll see the total before paying."]</p>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg w-100 mt-3" href="@loginUrl">@T["Log in to book"]</a>
+            <p class="small text-muted text-center mt-2 mb-0">@T["New here?"] <a href="/account/register">@T["Create an account"]</a>. @T["ID verification is required before your first booking."]</p>
+        }
+    </form>
+</div></div>
+</div></div></section>
+
+@if (Model.Similar.Count > 0)
+{
+    <section class="section-tight bg-mist"><div class="container"><div class="section-head"><div><h2>@T["Similar items"]</h2></div><a href="/c/@l.Str("CategorySlug")" class="fw-600 text-decoration-none">@T.F("Browse {0}", T.Pick(l, "CategoryName")) <i class="bi bi-arrow-right-short"></i></a></div>
+        <partial name="~/Views/Catalog/_Grid.cshtml" model="(Model.Similar, Model.Favourites)" />
+    </div></section>
+}

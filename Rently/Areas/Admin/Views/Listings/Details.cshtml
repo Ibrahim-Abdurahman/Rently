@@ -1,0 +1,103 @@
+@model Rently.Areas.Admin.Controllers.ListingDetailModel
+@{
+    var l = Model.Listing;
+    var id = l.Int("ListingId");
+    var st = l.Str("Status");
+    var isR = l.Str("OwnerType") == "R";
+    ViewData["Title"] = l.Str("Name");
+    var head = Rently.Areas.Admin.AdminOps.Head(l.Str("Name"), $"{l.Str("PublicRef")} · {l.Str("CategoryName")}{(l.Has("SubcategoryName") ? " › " + l.Str("SubcategoryName") : "")}", "Listings", "/admin/listings",
+        new HtmlString((isR ? $"<a class=\"btn btn-light\" href=\"/admin/inventory/{id}\">Inventory record</a> " : "") + (st == "Published" ? $"<a class=\"btn btn-light\" href=\"/item/{id}\" target=\"_blank\" rel=\"noopener\">View on site</a>" : "")));
+}
+<partial name="_PageHead" model="head" />
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Photos</h2>@UI.Owner(l.Str("OwnerType"))</div><div class="panel-body">
+            @if (Model.Images.Count == 0) { <p class="text-muted mb-0">No photos uploaded.</p> }
+            else
+            {
+                <div class="thumbs">@foreach (var i in Model.Images) { var src = i.Has("FileId") ? "/files/" + i.Guid("FileId") : i.Str("StaticPath"); <a class="thumb" href="@src" target="_blank" rel="noopener"><img src="@src" alt="Listing photo"></a> }</div>
+            }
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Details</h2></div><div class="panel-body">
+            <p style="white-space:pre-line">@l.Str("Description")</p>
+            @UI.Dl(("Brand / model", $"{l.Str("Brand")} {l.Str("Model")}".Trim()), ("Condition", l.Str("Condition")), ("Location", isR ? l.Str("LocationName") : l.Str("MemberLocationName") + " – " + l.Str("MemberLocationAddress")),
+                ("Public area", l.Str("PublicArea") + ", " + l.Str("Emirate")), ("Rental length", $"{l.Int("MinDays")}–{l.Int("MaxDays")} days, {l.Int("MinNoticeHours")} h notice, {l.Int("BufferHours")} h buffer"),
+                ("Pickup window", $"{l.Str("PickupFrom")} – {l.Str("PickupTo")}"), ("Return window", $"{l.Str("ReturnFrom")} – {l.Str("ReturnTo")}"),
+                ("Instant booking", l.Bool("InstantBooking") ? "Yes" : "No (owner approves)"), ("Cancellation policy", l.Str("CancellationPolicy")))
+            @if (Model.Specs.Count > 0) { <h3 class="h6 mt-3">Specifications</h3> @UI.Dl(Model.Specs.Select(s => (s.Str("Name"), (string?)s.Str("Value"))).ToArray()) }
+            @if (l.Has("RentalTerms")) { <h3 class="h6 mt-3">Rental terms</h3><p class="small" style="white-space:pre-line">@l.Str("RentalTerms")</p> }
+            @if (l.Has("DamageTerms")) { <h3 class="h6 mt-3">Damage terms</h3><p class="small" style="white-space:pre-line">@l.Str("DamageTerms")</p> }
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Availability</h2></div><div class="panel-body"><div data-calendar="@Model.CalendarJson" data-months="2"></div></div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Recent bookings</h2></div>
+            @if (Model.Bookings.Count == 0) { @UI.Empty("journal", "No bookings yet", "") }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Booking</th><th>Renter</th><th>Dates</th><th class="text-end">Total</th><th>Status</th></tr></thead><tbody>
+                @foreach (var b in Model.Bookings) { <tr><td><a href="/admin/bookings/@b.Int("BookingId")">@b.Str("BookingRef")</a></td><td>@b.Str("FullName")</td><td class="text-nowrap">@Fmt.Date(b.Date("StartUtc")) – @Fmt.Date(b.Date("EndUtc"))</td><td class="text-end">@Fmt.Money(b.Dec("TotalAmount"))</td><td>@UI.Status(b.Str("Status"))</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Reports from users</h2></div>
+            @if (Model.Reports.Count == 0) { <p class="p-3 text-muted small mb-0">No reports.</p> }
+            else
+            {
+                <div class="list-group list-group-flush">
+                @foreach (var r in Model.Reports)
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between"><strong>@r.Str("Reason")</strong>@UI.Status(r.Str("Status"))</div>
+                        <p class="small mb-1">@r.Str("Details")</p>
+                        <div class="small text-muted">@(r.StrOrNull("ReporterName") ?? "Visitor") · @Fmt.DateTime(r.Date("CreatedUtc"))@(r.Has("Resolution") ? " · Resolution: " + r.Str("Resolution") : "")</div>
+                        @if (r.Str("Status") != "Resolved")
+                        {
+                            <form method="post" action="/admin/listings/reports/@r.Int("ReportId")/resolve" class="mt-2" data-confirm="Mark this report as resolved?" data-reason="How was it resolved?">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/admin/listings/@id"><button class="btn btn-light btn-sm" type="submit">Resolve</button></form>
+                        }
+                    </div>
+                }
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Status</h2>@UI.Status(st)</div><div class="panel-body">
+            @if (l.Has("StatusReason")) { <p class="small"><strong>Reason:</strong> @l.Str("StatusReason")</p> }
+            @if (st == "Pending Approval")
+            {
+                <form method="post" action="/admin/listings/@id/approve" data-confirm="Publish this listing?">@Html.AntiForgeryToken()<button class="btn btn-primary w-100 mb-2" type="submit"><i class="bi bi-check2-circle"></i> Approve and publish</button></form>
+                <form method="post" action="/admin/listings/@id/reject" data-confirm="Reject this listing?" data-reason="What should the member change?" data-reason-min="10" data-danger>@Html.AntiForgeryToken()<button class="btn btn-outline-danger w-100 mb-2" type="submit">Reject</button></form>
+            }
+            @if (st == "Published")
+            {
+                <form method="post" action="/admin/listings/@id/status" data-confirm="Hide this listing from the website?" data-reason="Reason">@Html.AntiForgeryToken()<input type="hidden" name="status" value="Hidden"><button class="btn btn-light w-100 mb-2" type="submit">Hide</button></form>
+                <form method="post" action="/admin/listings/@id/status" data-confirm="Suspend this listing for a policy breach?" data-reason="Reason shown to the owner" data-danger>@Html.AntiForgeryToken()<input type="hidden" name="status" value="Suspended"><button class="btn btn-outline-danger w-100 mb-2" type="submit">Suspend</button></form>
+            }
+            @if (st is "Suspended" or "Hidden")
+            {
+                <form method="post" action="/admin/listings/@id/status" data-confirm="Publish this listing again?" data-reason="Reason">@Html.AntiForgeryToken()<input type="hidden" name="status" value="Published"><button class="btn btn-primary w-100 mb-2" type="submit">Restore</button></form>
+            }
+            @if (st == "Published")
+            {
+                <form method="post" action="/admin/listings/@id/feature" class="mt-2">@Html.AntiForgeryToken()
+                    @if (Model.Featured) { <input type="hidden" name="on" value="false"><button class="btn btn-light btn-sm w-100" type="submit"><i class="bi bi-star-fill"></i> Remove from featured</button> }
+                    else { <input type="hidden" name="on" value="true"><label class="form-label small" for="until">Feature until (optional)</label><div class="input-group input-group-sm"><input class="form-control" type="date" id="until" name="until"><button class="btn btn-light" type="submit"><i class="bi bi-star"></i> Feature</button></div> }
+                </form>
+            }
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Pricing</h2></div><div class="panel-body">
+            @UI.Dl(("Per day", Fmt.Money(l.Dec("DailyPrice"))), ("Per week", l.Has("WeeklyPrice") ? Fmt.Money(l.Dec("WeeklyPrice")) : null), ("Per month", l.Has("MonthlyPrice") ? Fmt.Money(l.Dec("MonthlyPrice")) : null),
+                ("Discounts", $"3+ days {l.Dec("Discount3Days"):0.##}% · 7+ {l.Dec("Discount7Days"):0.##}% · 28+ {l.Dec("Discount28Days"):0.##}%"), ("Deposit", Fmt.Money(l.Dec("Deposit"))),
+                ("Replacement value", l.Has("ReplacementValue") ? Fmt.Money(l.Dec("ReplacementValue")) : null), ("Late fee", l.Has("LateFeeHourly") ? $"{Fmt.Money(l.Dec("LateFeeHourly"))}/h, max {Fmt.Money(l.Dec("LateFeeDailyMax"))}/day" : "Marketplace default"))
+            @if (Model.Charges.Count > 0) { <h3 class="h6 mt-2">Optional extras</h3> foreach (var c in Model.Charges) { <div class="small">@c.Str("Name") – @Fmt.Money(c.Dec("Amount")) @c.Str("Basis").ToLowerInvariant()</div> } }
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Owner</h2></div><div class="panel-body">
+            @if (isR) { <p class="mb-0">Rently – @l.Str("LocationName")</p> }
+            else { <p class="mb-1"><a href="/admin/members/@l.Int("OwnerUserId")">@l.Str("OwnerName")</a></p><p class="small text-muted mb-0">@l.Str("OwnerEmail")</p> }
+            @UI.Dl(("Rating", l.Dec("Rating") > 0 ? $"{l.Dec("Rating"):0.0} ({l.Int("ReviewCount")})" : null), ("Bookings", l.Int("BookingCount").ToString()), ("Created", Fmt.Date(l.Date("CreatedUtc"))), ("Published", Fmt.Date(l.DateOrNull("PublishedUtc"))))
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2>Status history</h2></div><div class="panel-body">
+            @if (Model.History.Count == 0) { <p class="small text-muted mb-0">No changes recorded.</p> }
+            else { @UI.Timeline(Model.History.Select(h => ($"{h.Str("NewStatus")}{(h.Has("Reason") ? " – " + h.Str("Reason") : "")}", Fmt.DateTime(h.Date("CreatedUtc")) + " · " + h.Str("ActorName"), true))) }
+        </div></section>
+    </div>
+</div>

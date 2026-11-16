@@ -1,0 +1,38 @@
+@model string
+@using Microsoft.Extensions.Hosting
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@*
+    Click-to-fill demo accounts for the login pages. Model: "user" (customer/member login) or "staff" (admin login).
+    Shown in Development, or on a demo server whose own config sets Rently:ShowDemoLogins = true.
+    Accounts come from Rently:DemoLogins (appsettings.Development.json locally, the server's appsettings.Production.json on the demo site).
+    An optional "Group" splits the list (e.g. customers vs members).
+*@
+@{
+    var demo = !Env.IsDevelopment();
+    var show = Env.IsDevelopment() || Config.GetValue<bool>("Rently:ShowDemoLogins");
+    var demos = new List<(string Group, string Label, string Email, string Password)>();
+    if (show)
+        foreach (var s in Config.GetSection("Rently:DemoLogins").GetChildren())
+            if (s["Kind"] == Model && !string.IsNullOrWhiteSpace(s["Email"]) && !string.IsNullOrEmpty(s["Password"]))
+                demos.Add((s["Group"] ?? "", s["Label"] ?? s["Email"]!, s["Email"]!, s["Password"]!));
+}
+@if (demos.Count > 0)
+{
+    <section class="demo-logins mb-4" aria-labelledby="demo-logins-title">
+        <div class="demo-logins-head" id="demo-logins-title"><i class="bi bi-person-badge"></i> @T["Demo accounts"] <span>@(demo ? T["Demo site. Click an account to fill in the form."] : T["Local development only. Click one to fill in the form."])</span></div>
+        @foreach (var g in demos.GroupBy(d => d.Group))
+        {
+            if (g.Key != "") { <div class="demo-logins-group">@T[g.Key]</div> }
+            <div class="demo-logins-list">
+                @foreach (var d in g)
+                {
+                    <button type="button" class="demo-login" data-demo-email="@d.Email" data-demo-password="@d.Password" aria-label="@T.F("Fill in {0}", d.Label)">
+                        <span class="demo-login-label">@T[d.Label]</span>
+                        <span class="demo-login-cred"><span>@d.Email</span><span>@d.Password</span></span>
+                    </button>
+                }
+            </div>
+        }
+    </section>
+}

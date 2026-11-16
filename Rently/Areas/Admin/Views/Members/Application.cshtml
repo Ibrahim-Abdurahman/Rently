@@ -1,0 +1,78 @@
+@model Rently.Areas.Admin.Controllers.ApplicationDetailModel
+@{
+    var a = Model.App;
+    var id = a.Int("ApplicationId");
+    ViewData["Title"] = "Application MA-" + id;
+    var open = a.Str("Status") is "Pending" or "Info requested";
+    var head = Rently.Areas.Admin.AdminOps.Head("Application MA-" + id, $"{a.Str("FullName")} · submitted {Fmt.DateTime(a.Date("SubmittedUtc"))}", "Member applications", "/admin/members/applications");
+}
+<partial name="_PageHead" model="head" />
+@if (Model.Overdue) { @UI.Notice("This application is past the approval target time.", "warning") <div class="mb-3"></div> }
+@if (open && Model.RequireVerifiedId && !a.Bool("IdentityVerified")) { @UI.Notice("Approval is blocked until the applicant's identity is verified. Review their documents below.", "private") <div class="mb-3"></div> }
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="panel mb-3"><div class="panel-head"><h2>Applicant</h2>@UI.Status(a.Str("Status"))</div><div class="panel-body">
+            @UI.Dl(("Full name", a.Str("FullName")), ("Email", a.Str("Email") + (a.Bool("EmailVerified") ? " (verified)" : " (not verified)")), ("Mobile", a.Str("Mobile")),
+                ("Account status", a.Str("UserStatus")), ("Identity", a.Bool("IdentityVerified") ? "Verified" : "Not verified"), ("Joined", Fmt.Date(a.Date("JoinedUtc"))))
+            <a class="btn btn-light btn-sm mt-2" href="/admin/users/@a.Int("UserId")">Open user account</a>
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Member profile</h2></div><div class="panel-body">
+            @UI.Dl(("Display name", a.Str("DisplayName")), ("Bio", a.Str("Bio")), ("Pickup address", a.Str("PickupAddress")), ("Public area", a.Str("PublicArea") + ", " + a.Str("Emirate")))
+        </div></section>
+        <section class="panel mb-3"><div class="panel-head"><h2>Identity and payout</h2></div><div class="panel-body">
+            @UI.Dl(("ID type", a.Str("IdType")), ("ID number", "•••• " + a.Str("IdNumberLast4")), ("ID expiry", Fmt.Date(a.DateOrNull("IdExpiry"))),
+                ("Bank", a.Str("BankName")), ("Account holder", a.Str("AccountHolder")), ("IBAN", "AE•• •••• •••• •••• •••" + a.Str("IbanLast4")))
+            <p class="small text-muted mb-0">Full ID numbers and IBANs are stored encrypted and are never shown in the admin panel.</p>
+        </div></section>
+        @if (a.Has("InfoRequest"))
+        {
+            <section class="panel mb-3"><div class="panel-head"><h2>Information request</h2></div><div class="panel-body">
+                <p><strong>We asked:</strong> @a.Str("InfoRequest")</p>
+                <p class="mb-0"><strong>Applicant replied:</strong> @(a.StrOrNull("ApplicantReply") ?? "No reply yet.")</p>
+            </div></section>
+        }
+        <section class="panel mb-3"><div class="panel-head"><h2>ID documents</h2><a class="btn btn-light btn-sm" href="/admin/users/documents?status=review">Verification queue</a></div>
+            @if (Model.Documents.Count == 0) { @UI.Empty("patch-check", "No documents uploaded", "Ask the applicant to upload their ID in their account.") }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Document</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody>
+                @foreach (var d in Model.Documents)
+                {
+                    <tr><td>@d.Str("DocType")</td><td>@Fmt.Date(d.DateOrNull("ExpiryDate"))</td><td>@UI.Status(d.Str("Status"))</td>
+                        <td class="text-end text-nowrap"><a class="btn btn-light btn-sm" href="/admin/files/@d.Guid("FileId")">Open</a>
+                        @if (d.Str("Status") == "Under Review")
+                        {
+                            <form method="post" action="/admin/users/documents/@d.Int("DocumentId")/verify" class="d-inline" data-confirm="Confirm this document is genuine and matches the applicant.">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/admin/members/applications/@id"><button class="btn btn-primary btn-sm" type="submit">Verify</button></form>
+                            <form method="post" action="/admin/users/documents/@d.Int("DocumentId")/reject" class="d-inline" data-confirm="Reject this document?" data-reason="Reason shown to the user" data-danger>@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/admin/members/applications/@id"><button class="btn btn-outline-danger btn-sm" type="submit">Reject</button></form>
+                        }</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel mb-3"><div class="panel-head"><h2>Decision</h2></div><div class="panel-body">
+            @if (open)
+            {
+                <form method="post" action="/admin/members/applications/@id/approve" data-confirm="Approve this application? The user gets member access, their pickup address and payout account are created.">@Html.AntiForgeryToken()
+                    <button class="btn btn-primary w-100 mb-2" type="submit" disabled="@(Model.RequireVerifiedId && !a.Bool("IdentityVerified"))"><i class="bi bi-check2-circle"></i> Approve member</button></form>
+                <form method="post" action="/admin/members/applications/@id/request-info" data-confirm="Ask the applicant for more information?" data-reason="What do you need from the applicant?" data-reason-min="10">@Html.AntiForgeryToken()
+                    <button class="btn btn-light w-100 mb-2" type="submit">Request more information</button></form>
+                <form method="post" action="/admin/members/applications/@id/reject" data-confirm="Reject this application?" data-reason="Reason shown to the applicant" data-reason-min="10" data-danger>@Html.AntiForgeryToken()
+                    <button class="btn btn-outline-danger w-100" type="submit">Reject</button></form>
+            }
+            else
+            {
+                <p class="mb-1">@UI.Status(a.Str("Status")) on @Fmt.DateTime(a.DateOrNull("DecidedUtc"))</p>
+                <p class="small text-muted mb-0">By @(a.StrOrNull("DeciderName") ?? "—")@(a.Has("DecisionReason") ? ": " + a.Str("DecisionReason") : "")</p>
+            }
+            <p class="audit-note mt-3 mb-0"><i class="bi bi-shield-check"></i>Decisions are recorded in the audit log.</p>
+        </div></section>
+        @if (Model.Others.Count > 0)
+        {
+            <section class="panel"><div class="panel-head"><h2>Earlier applications</h2></div><div class="list-group list-group-flush">
+                @foreach (var o in Model.Others) { <a class="list-group-item list-group-item-action" href="/admin/members/applications/@o.Int("ApplicationId")">MA-@o.Int("ApplicationId") · @Fmt.Date(o.Date("SubmittedUtc")) <span class="float-end">@UI.Status(o.Str("Status"))</span></a> }
+            </div></section>
+        }
+    </div>
+</div>

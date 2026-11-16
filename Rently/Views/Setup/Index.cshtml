@@ -1,0 +1,23 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["AdminAuth"] = true;
+}
+<h1>Set up @Settings.Get(SettingKeys.SiteName)</h1>
+<p class="text-muted">Create the first administrator account. This page closes permanently once it's done.</p>
+@if (ViewData["TokenMissing"] is true)
+{
+    @UI.Notice("No setup code was found. Make sure the database is reachable and restart the application – a new code is written at start-up.", "warning")
+}
+<div class="notice private mb-3"><i class="bi bi-key"></i><div>Enter the one-time setup code from the server file <code>@ViewData["TokenPath"]</code>. Only someone with access to the server can read it.</div></div>
+<form method="post" action="/setup" novalidate autocomplete="off">
+    @Html.AntiForgeryToken()
+    <div class="row g-3">
+        <div class="col-12"><label class="form-label" for="sc">Setup code <span class="req">*</span></label><input class="form-control secret-mask" id="sc" name="setupCode" required maxlength="64" autocomplete="off"></div>
+        <div class="col-12"><label class="form-label" for="fn">Your full name <span class="req">*</span></label><input class="form-control" id="fn" name="fullName" value="@ViewData["FullName"]" required maxlength="120" autocomplete="name"></div>
+        <div class="col-12"><label class="form-label" for="em">Email <span class="req">*</span></label><input class="form-control" type="email" id="em" name="email" value="@ViewData["Email"]" required maxlength="256" autocomplete="username"></div>
+        <div class="col-md-6"><label class="form-label" for="pw">Password <span class="req">*</span></label><input class="form-control" type="password" id="pw" name="password" required maxlength="128" autocomplete="new-password" aria-describedby="pwh"></div>
+        <div class="col-md-6"><label class="form-label" for="pw2">Confirm password <span class="req">*</span></label><input class="form-control" type="password" id="pw2" name="confirmPassword" required maxlength="128" autocomplete="new-password"></div>
+        <div class="col-12 form-text" id="pwh">At least 12 characters with upper and lower case letters, a number and a symbol. There is no default password – choose your own.</div>
+    </div>
+    <button class="btn btn-primary btn-lg w-100 mt-4" type="submit">Create administrator</button>
+</form>

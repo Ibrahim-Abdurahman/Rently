@@ -1,0 +1,83 @@
+@model SecurityVm
+<partial name="_PageHead" model='new PageHead("Security", "Your password, signed-in devices and recent log-ins.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Security") })' />
+<div class="row g-3">
+    <div class="col-lg-5">
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Change password"]</h2></div>
+            <div class="panel-body">
+                <form method="post" action="/customer/security/password">
+                    @Html.AntiForgeryToken()
+                    <label class="form-label" for="cp">@T["Current password"]</label>
+                    <input class="form-control mb-3" type="password" id="cp" name="currentPassword" required autocomplete="current-password">
+                    <label class="form-label" for="np">@T["New password"]</label>
+                    <div class="input-group mb-1"><input class="form-control" type="password" id="np" name="newPassword" required minlength="@Settings.GetInt(SettingKeys.PwMinLength, 10)" maxlength="128" autocomplete="new-password"><button class="btn btn-light" type="button" data-toggle-password="np" aria-label="@T["Show password"]"><i class="bi bi-eye"></i></button></div>
+                    <div class="form-text mb-3">@T.F("At least {0} characters", Settings.GetInt(SettingKeys.PwMinLength, 10))@(Settings.GetBool(SettingKeys.PwUpperLower, true) ? T[", upper and lower case"] : "")@(Settings.GetBool(SettingKeys.PwNumber, true) ? T[", a number"] : "")@(Settings.GetBool(SettingKeys.PwSymbol) ? T[", a symbol"] : "").</div>
+                    <label class="form-label" for="cnp">@T["Confirm new password"]</label>
+                    <input class="form-control mb-3" type="password" id="cnp" name="confirmPassword" required autocomplete="new-password">
+                    <button class="btn btn-primary w-100" type="submit">@T["Change password"]</button>
+                    <div class="small text-muted mt-2">@T["You'll stay signed in here; other devices are signed out."]</div>
+                </form>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@T["Close account"]</h2></div>
+            <div class="panel-body">
+                @if (Model.User?.Has("ClosureRequestedUtc") == true)
+                {
+                    <p class="small mb-0">@T.F("You asked to close your account on {0}. Our team will confirm by email.", Fmt.Date(Model.User.Date("ClosureRequestedUtc")))</p>
+                }
+                else
+                {
+                    <p class="small text-muted">@T["We'll close your account once all bookings are completed and settled. Booking and payment records are kept as required by law."]</p>
+                    <form method="post" action="/customer/security/close" data-confirm="@T["Request to close your account?"]" data-danger data-confirm-button="@T["Request closure"]">
+                        @Html.AntiForgeryToken()
+                        <label class="form-label small" for="cr">@T["Why are you leaving? (optional)"]</label>
+                        <input class="form-control mb-2" id="cr" name="reason" maxlength="300">
+                        <label class="form-label small" for="cc">@T["Type CLOSE to confirm"]</label>
+                        <input class="form-control mb-2" id="cc" name="confirm" required pattern="CLOSE" autocomplete="off">
+                        <button class="btn btn-outline-danger w-100" type="submit">@T["Request account closure"]</button>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-7">
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>@T["Signed-in devices"]</h2>
+                @if (Model.Sessions.Count > 1)
+                {
+                    <form method="post" action="/customer/security/sessions/revoke-others" data-confirm="@T["Sign out all other devices?"]">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm" type="submit">@T["Sign out all others"]</button></form>
+                }
+            </div>
+            <div class="table-wrap"><table class="table table-rn">
+                <thead><tr><th>@T["Device"]</th><th>@T["IP address"]</th><th>@T["Last active"]</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.Sessions)
+                {
+                    var current = s.Guid("SessionId") == Model.CurrentSession;
+                    <tr><td class="small">@(s.Str("UserAgent").Length > 70 ? s.Str("UserAgent")[..70] + "…" : s.Str("UserAgent"))@if (current) {<span class="status status-success ms-1">@T["This device"]</span>}</td>
+                        <td class="small">@s.Str("Ip")</td><td class="small">@Fmt.Ago(s.Date("LastSeenUtc"))</td>
+                        <td class="text-end">@if (!current) {<form method="post" action="/customer/security/sessions/@s.Guid("SessionId")/revoke">@Html.AntiForgeryToken()<button class="btn btn-light btn-sm" type="submit">@T["Sign out"]</button></form>}</td></tr>
+                }
+                </tbody>
+            </table></div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@T["Recent log-in attempts"]</h2></div>
+            @if (Model.Attempts.Count == 0) { <div class="panel-body text-muted small">@T["No log-in attempts recorded."]</div> }
+            else
+            {
+                <div class="table-wrap"><table class="table table-rn">
+                    <thead><tr><th>@T["When"]</th><th>@T["IP address"]</th><th>@T["Result"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.Attempts)
+                    {
+                        <tr><td class="small">@Fmt.DateTime(a.Date("CreatedUtc"))</td><td class="small">@a.Str("Ip")</td><td>@UI.Status(a.Bool("Succeeded") ? "Successful" : "Failed")@if (!a.Bool("Succeeded")) {<span class="small text-muted ms-1">@T[a.Str("Reason")]</span>}</td></tr>
+                    }
+                    </tbody>
+                </table></div>
+                <div class="panel-body small text-muted pt-0">@T["Don't recognise an attempt? Change your password and sign out other devices."]</div>
+            }
+        </section>
+    </div>
+</div>

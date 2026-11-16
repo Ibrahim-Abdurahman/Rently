@@ -1,0 +1,21 @@
+@model List<Row>
+@{
+    ViewData["Title"] = "Categories";
+    var head = Rently.Areas.Admin.AdminOps.Head("Categories", "Categories shown in browse, search filters and the homepage.", "Categories",
+        actions: new HtmlString("<a class=\"btn btn-primary\" href=\"/admin/categories/new\"><i class=\"bi bi-plus-lg\"></i> New category</a>"));
+}
+<partial name="_PageHead" model="head" />
+<section class="panel">
+    @if (Model.Count == 0) { @UI.Empty("tags", "No categories", "Create the first category to let members list items.", "/admin/categories/new", "New category") }
+    else
+    {
+        <div class="table-wrap"><table class="table table-rn table-hover"><thead><tr><th>Category</th><th>Slug</th><th class="text-end">Subcategories</th><th class="text-end">Live / all listings</th><th class="text-end">Order</th><th>Featured</th><th>Status</th></tr></thead><tbody>
+        @foreach (var c in Model)
+        {
+            <tr><td><div class="cell-item"><img src="@(c.Has("ImageFileId") ? "/files/" + c.Guid("ImageFileId") : c.StrOrNull("ImagePath") ?? "/images/categories/other.svg")" alt=""><div><a class="fw-600 text-reset" href="/admin/categories/@c.Int("CategoryId")"><i class="bi bi-@c.Str("Icon") me-1"></i>@c.Str("Name")</a>@if (c.Has("NameAr")) {<div class="small text-muted" dir="rtl" lang="ar">@c.Str("NameAr")</div>} else {<div class="small"><span class="status status-warning">No Arabic name</span></div>}</div></div></td>
+                <td><code>@c.Str("Slug")</code></td><td class="text-end">@c.Int("Subs")</td><td class="text-end">@c.Int("Live") / @c.Int("Listings")</td><td class="text-end">@c.Int("SortOrder")</td>
+                <td>@(c.Bool("IsFeatured") ? "Yes" : "No")</td><td>@UI.Status(c.Str("Status") == "Active" ? "Active" : "Hidden")</td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>

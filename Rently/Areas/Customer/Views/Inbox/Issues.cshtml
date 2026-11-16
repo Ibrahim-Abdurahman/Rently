@@ -1,0 +1,44 @@
+@{
+    var cases = (List<Row>)ViewData["Cases"]!;
+    var disputes = (List<Row>)ViewData["Disputes"]!;
+    var replies = ((List<Row>)ViewData["Replies"]!).ToLookup(r => r.Int("CaseId"));
+}
+<partial name="_PageHead" model='new PageHead("Claims and issues", "Problems you’ve reported and claims on your bookings.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("Claims and issues") })' />
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T["Claims"]</h2></div>
+    @if (disputes.Count == 0) { @UI.Empty("exclamation-diamond", "No claims", "Claims opened by you or an owner on your bookings appear here.") }
+    else
+    {
+        <div class="table-wrap"><table class="table table-rn">
+            <thead><tr><th>@T["Claim"]</th><th>@T["Booking"]</th><th>@T["Type"]</th><th>@T["Raised by"]</th><th class="text-end">@T["Amount"]</th><th>@T["Status"]</th><th>@T["Decision due"]</th></tr></thead>
+            <tbody>
+            @foreach (var d in disputes)
+            {
+                <tr><td><a href="/customer/bookings/@d.Int("BookingId")#claims">@d.Str("DisputeRef")</a></td><td>@d.Str("BookingRef")</td><td>@T[d.Str("DisputeType")]</td>
+                    <td>@T[d.Str("RaisedByType") == "Renter" ? "You" : "Owner"]</td><td class="text-end">@Fmt.Money(d.Dec("ClaimAmount"))</td><td>@UI.Status(d.Str("Status"))</td><td class="small">@Fmt.Date(d.Date("DecisionDueUtc"))</td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="panel">
+    <div class="panel-head"><h2>@T["Support cases"]</h2></div>
+    @if (cases.Count == 0) { @UI.Empty("life-preserver", "No issues reported", "Report a problem from the booking page and track it here.") }
+    else
+    {
+        <div class="table-wrap"><table class="table table-rn">
+            <thead><tr><th>@T["Case"]</th><th>@T["Booking"]</th><th>@T["Issue"]</th><th>@T["Urgency"]</th><th>@T["Status"]</th><th>@T["Opened"]</th><th>@T["Resolution"]</th></tr></thead>
+            <tbody>
+            @foreach (var c in cases)
+            {
+                <tr><td>@c.Str("CaseRef")</td><td>@if (c.Has("BookingId")) {<a href="/customer/bookings/@c.Int("BookingId")">@c.Str("BookingRef")</a>} else {<span>—</span>}</td>
+                    <td>@T[c.Str("IssueType")]</td><td>@T[c.Str("Urgency")]</td><td>@UI.Status(c.Str("Status"))</td><td class="small">@Fmt.Date(c.Date("CreatedUtc"))</td><td class="small">@c.Str("Resolution")</td></tr>
+                @foreach (var r in replies[c.Int("CaseId")])
+                {
+                    <tr class="case-reply"><td colspan="7" class="small"><i class="bi bi-reply"></i> <span class="fw-600">@T["Rently support"]</span> · @Fmt.DateTime(r.Date("CreatedUtc"))<div style="white-space:pre-line">@r.Str("Body")</div></td></tr>
+                }
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

@@ -1,0 +1,11 @@
+@model string
+<nav class="sub-nav" aria-label="Settings sections">
+@foreach (var g in SettingsCatalog.Pages.GroupBy(p => p.Group))
+{
+    <div class="sub-group">@g.Key</div>
+    foreach (var p in g)
+    {
+        <a href="/admin/settings/@p.Key" class="@(p.Key == Model ? "active" : "")" aria-current="@(p.Key == Model ? "page" : null)"><i class="bi bi-@p.Icon"></i>@p.Title</a>
+    }
+}
+</nav>

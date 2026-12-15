@@ -15,3 +15,4 @@ Tests/Rently.Uat/results-*.json
 # QA screenshots (472MB) and local test build outputs
 qa/screenshots/
 .testrun/
+release/

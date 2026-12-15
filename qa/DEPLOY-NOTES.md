@@ -19,7 +19,12 @@ This is the only genuine blocker. Everything else below we can do or has default
 **Status 15 Dec 2026:**
 
 - **Database — DONE.** The production database is on `144.91.105.186` (connection string from `appsettings.Production.json`). Upgrade scripts 005–008 were applied on 15 Dec; `dbo.SchemaVersions` is now at **8**. Nothing further needed on the DB.
-- **Website files — still needed.** `rently.x1980.com` resolves to `144.91.105.186` (same server as the DB). The FTP login we have is for `194.76.27.223`, a *different* machine whose `/rently.x1980.com/` folder is empty — so it cannot be used to deploy. **Please provide FTP (or web-deploy/RDP) access to the IIS site folder on `144.91.105.186`.** With that, deployment is: upload the published build → recycle the app pool.
+- **Website files — still needed.** `rently.x1980.com` resolves to `144.91.105.186` (same server as the DB). The FTP login we have is for `194.76.27.223`, a *different* machine whose `/rently.x1980.com/` folder is empty — so it cannot be used to deploy. On `144.91.105.186` only **RDP (3389)** is open; FTP (21/990), SFTP (22) and Web Deploy (8172) are all closed. So either:
+  - **(a)** give us RDP access to `144.91.105.186` and we copy the build into the IIS site folder ourselves, or
+  - **(b)** the server team copies the release zip we provide into the site folder and recycles the app pool, or
+  - **(c)** enable FTP/Web Deploy for the site on `144.91.105.186`.
+
+  Deployment itself is: stop/recycle app pool → copy the published build over the site folder (keep the existing `appsettings.Production.json` and `App_Data/`) → start app pool.
 
 Important: the new code expects schema version 8, which production now has — so the build can go up as soon as file access exists.
 

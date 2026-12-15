@@ -16,12 +16,12 @@ This is the only genuine blocker. Everything else below we can do or has default
 | 2 | **Deploy access** to the IIS site: FTP/web-deploy path or RDP, plus the site/app-pool name and the public hostname (e.g. `rently.x1980.com`). | To publish the build and set the app-pool to "No Managed Code" (it's self-contained). |
 | 3 | Confirmation the app pool runs as a user that can write the app's `App_Data` folder. | First-run writes a one-time setup token there (`App_Data/setup-token.txt`). |
 
-**Checked 15 Dec 2026 with the credentials supplied — two things need fixing on the server before we can deploy:**
+**Status 15 Dec 2026:**
 
-1. **SQL:** the login `rently_user` authenticates to `194.76.27.223` but gets *"Cannot open database 'Rently' requested by the login"*. Either grant it access (e.g. on that database: `CREATE USER rently_user FOR LOGIN rently_user; ALTER ROLE db_owner ADD MEMBER rently_user;`) or tell us the actual database name if it isn't `Rently`.
-2. **FTP:** the login works, but `/rently.x1980.com/` is **empty** while https://rently.x1980.com is live and serving the current build — so IIS is not reading from that folder. Please confirm the real physical path of the IIS site (or re-point the FTP folder to it). Uploading into the empty folder would not change the live site.
+- **Database — DONE.** The production database is on `144.91.105.186` (connection string from `appsettings.Production.json`). Upgrade scripts 005–008 were applied on 15 Dec; `dbo.SchemaVersions` is now at **8**. Nothing further needed on the DB.
+- **Website files — still needed.** `rently.x1980.com` resolves to `144.91.105.186` (same server as the DB). The FTP login we have is for `194.76.27.223`, a *different* machine whose `/rently.x1980.com/` folder is empty — so it cannot be used to deploy. **Please provide FTP (or web-deploy/RDP) access to the IIS site folder on `144.91.105.186`.** With that, deployment is: upload the published build → recycle the app pool.
 
-Once both are fixed, deployment is: run upgrade scripts 005–008 → upload the published build → recycle the app pool.
+Important: the new code expects schema version 8, which production now has — so the build can go up as soon as file access exists.
 
 ---
 

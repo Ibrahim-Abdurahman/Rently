@@ -256,6 +256,7 @@ CREATE TABLE dbo.MemberApplications (
     AccountHolder   NVARCHAR(120) NOT NULL,
     IbanEncrypted   NVARCHAR(500) NOT NULL,
     IbanLast4       NVARCHAR(4)   NOT NULL,
+    BankCode        NVARCHAR(20)  NULL,          -- routing / IFSC / sort code where the country doesn't use IBANs
     Status          NVARCHAR(20)  NOT NULL CONSTRAINT DF_MemberApps_Status DEFAULT N'Pending'
                     CONSTRAINT CK_MemberApps_Status CHECK (Status IN (N'Pending', N'Info requested', N'Approved', N'Rejected')),
     InfoRequest     NVARCHAR(600) NULL,
@@ -299,6 +300,7 @@ CREATE TABLE dbo.MemberPayoutAccounts (
     AccountHolder   NVARCHAR(120) NOT NULL,
     IbanEncrypted   NVARCHAR(500) NOT NULL,
     IbanLast4       NVARCHAR(4)   NOT NULL,
+    BankCode        NVARCHAR(20)  NULL,          -- routing / IFSC / sort code where the country doesn't use IBANs
     IsDefault       BIT NOT NULL CONSTRAINT DF_PayoutAccounts_Default DEFAULT 1,
     ActiveFromUtc   DATETIME2 NOT NULL CONSTRAINT DF_PayoutAccounts_Active DEFAULT SYSUTCDATETIME(),
     CreatedUtc      DATETIME2 NOT NULL CONSTRAINT DF_PayoutAccounts_Created DEFAULT SYSUTCDATETIME(),

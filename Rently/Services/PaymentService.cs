@@ -362,7 +362,7 @@ public sealed class PaymentService : IPaymentService
                 var b = await _db.QuerySingleAsync("SELECT RenterUserId, BookingRef FROM dbo.Bookings WHERE BookingId = @id", new { id = r.Int("BookingId") }, tx);
                 if (b is not null)
                     await _sp.GetRequiredService<INotificationService>().NotifyUserAsync(b.Int("RenterUserId"), "refund.completed", "Customer",
-                        new Dictionary<string, string?> { ["booking_ref"] = b.Str("BookingRef"), ["amount"] = new Fmt(_s).Money(r.Dec("Amount")), ["kind"] = r.Str("Kind") == "Deposit" ? "deposit" : "refund" },
+                        new Dictionary<string, string?> { ["booking_ref"] = b.Str("BookingRef"), ["amount"] = new Fmt(_s, _cur).Money(r.Dec("Amount")), ["kind"] = r.Str("Kind") == "Deposit" ? "deposit" : "refund" },
                         $"/customer/bookings/{r.Int("BookingId")}", tx);
             }
             return 1;

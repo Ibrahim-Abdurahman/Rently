@@ -111,7 +111,10 @@ public sealed class MoneyController : MemberBaseController
         form.BankName = MemberSupport.Cut(form.BankName, 60); form.AccountHolder = MemberSupport.Cut(form.AccountHolder, 120);
         if (form.BankName is null) ModelState.AddModelError(nameof(form.BankName), "Enter your bank's name.");
         if (form.AccountHolder is null || form.AccountHolder.Length < 3) ModelState.AddModelError(nameof(form.AccountHolder), "Enter the account holder name as shown by your bank.");
-        if (Validation.UaeIbanError(form.Iban) is { } ibanError) ModelState.AddModelError(nameof(form.Iban), ibanError);
+        var profile = Country;
+        if (Validation.BankAccountError(form.Iban, profile.UsesIban) is { } ibanError) ModelState.AddModelError(nameof(form.Iban), ibanError);
+        form.BankCode = MemberSupport.Cut(form.BankCode, 20);
+        if (!profile.UsesIban && (form.BankCode is null || form.BankCode.Length < 4)) ModelState.AddModelError(nameof(form.BankCode), $"Enter your bank's {profile.BankCodeLabel?.ToLowerInvariant() ?? "bank code"}.");
         var hash = await _db.ScalarAsync<string>("SELECT PasswordHash FROM dbo.Users WHERE UserId = @uid", new { uid });
         if (string.IsNullOrEmpty(form.CurrentPassword) || hash is null || !Passwords.Verify(form.CurrentPassword, hash))
         {
@@ -129,8 +132,8 @@ public sealed class MoneyController : MemberBaseController
         await _db.InTransactionAsync(async tx =>
         {
             await _db.ExecuteAsync("UPDATE dbo.MemberPayoutAccounts SET IsDefault = 0 WHERE UserId = @uid", new { uid }, tx);
-            await _db.ExecuteAsync(@"INSERT INTO dbo.MemberPayoutAccounts (UserId, BankName, AccountHolder, IbanEncrypted, IbanLast4, IsDefault) VALUES (@uid, @bank, @holder, @enc, @last4, 1)",
-                new { uid, bank = form.BankName, holder = form.AccountHolder, enc = _protector.Protect(iban), last4 = iban[^4..] }, tx);
+            await _db.ExecuteAsync(@"INSERT INTO dbo.MemberPayoutAccounts (UserId, BankName, AccountHolder, IbanEncrypted, IbanLast4, IsDefault, BankCode) VALUES (@uid, @bank, @holder, @enc, @last4, 1, @bankCode)",
+                new { uid, bank = form.BankName, holder = form.AccountHolder, enc = _protector.Protect(iban), last4 = iban[^4..], bankCode = form.BankCode }, tx);
             await _audit.LogAsync("Changed payout bank account", "Payouts", "U-" + uid, null, $"{form.BankName} ••••{iban[^4..]}", tx: tx);
             await _db.ExecuteAsync(@"INSERT INTO dbo.Notifications (UserId, Audience, EventKey, Title, Body, Link) VALUES (@uid, N'Member', N'account.bank_changed', N'Your payout bank account was changed',
                 @body, N'/member/bank')", new { uid, body = $"New account ending {iban[^4..]}. If this wasn't you, contact support immediately. Payouts are paused for {_s.GetInt(SettingKeys.PayoutHoldDaysAfterIbanChange, 7)} days for your security." }, tx);

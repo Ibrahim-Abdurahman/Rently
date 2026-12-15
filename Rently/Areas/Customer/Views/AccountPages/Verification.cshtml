@@ -10,12 +10,12 @@ else { @UI.Notice("Upload your documents below. Our team checks them, usually wi
         <section class="panel mb-3">
             <div class="panel-head"><h2>@T["What we need"]</h2></div>
             <div class="panel-body small">
-                <p class="fw-600 mb-1">@T["UAE residents"]</p>
-                <ul><li>@T["Emirates ID – front"]</li><li>@T["Emirates ID – back"]</li><li>@T["A selfie holding your ID"]</li></ul>
+                <p class="fw-600 mb-1">@T.F("{0} residents", T[Fmt.Country])</p>
+                <ul><li>@Fmt.IdDoc – @T["front"]</li><li>@Fmt.IdDoc – @T["back"]</li><li>@T["A selfie holding your ID"]</li></ul>
                 <p class="fw-600 mb-1">@T["Visitors"]</p>
-                <ul><li>@T["Passport photo page"]</li><li>@T["UAE visa or entry stamp"]</li><li>@T["A selfie holding your passport"]</li></ul>
+                <ul><li>@T["Passport photo page"]</li><li>@T.F("{0} visa or entry stamp", T[Fmt.Country])</li><li>@T["A selfie holding your passport"]</li></ul>
                 <p class="fw-600 mb-1">@T["Vehicles and mobility"]</p>
-                <ul class="mb-2"><li>@T["A valid UAE driving licence"]</li></ul>
+                <ul class="mb-2"><li>@T.F("A valid {0} driving licence", T[Fmt.Country])</li></ul>
                 <p class="text-muted mb-0"><i class="bi bi-lock"></i> @T.F("Documents are stored privately and only authorised Rently staff can see them. JPG, PNG, WEBP or PDF, up to {0} MB.", Settings.GetInt(SettingKeys.UploadMaxMb, 8))</p>
             </div>
         </section>
@@ -26,7 +26,7 @@ else { @UI.Notice("Upload your documents below. Our team checks them, usually wi
                     @Html.AntiForgeryToken()
                     <label class="form-label" for="docType">@T["Document type"] <span class="req">*</span></label>
                     <select class="form-select mb-3" id="docType" name="docType" required>
-                        @foreach (var t in CustomerLists.DocTypes) { <option value="@t">@T[t]</option> }
+                        @foreach (var t in CustomerLists.DocTypes) { <option value="@t">@T[Fmt.DocLabel(t)]</option> }
                     </select>
                     <div id="expiryWrap" class="mb-3"><label class="form-label" for="expiry">@T["Expiry date"]</label><input class="form-control" type="date" id="expiry" name="expiry" min="@DateTime.UtcNow.AddDays(1).ToString("yyyy-MM-dd")"><div class="form-text">@T["Required for all documents except the selfie."]</div></div>
                     <label class="form-label" for="docFile">@T["File"] <span class="req">*</span></label>
@@ -48,7 +48,7 @@ else { @UI.Notice("Upload your documents below. Our team checks them, usually wi
                     <tbody>
                     @foreach (var d in docs)
                     {
-                        <tr><td>@T[d.Str("DocType")]@if (d.Has("ReviewNote")) {<div class="small text-muted">@d.Str("ReviewNote")</div>}</td><td class="small">@Fmt.Date(d.Date("CreatedUtc"))</td>
+                        <tr><td>@T[Fmt.DocLabel(d.Str("DocType"))]@if (d.Has("ReviewNote")) {<div class="small text-muted">@d.Str("ReviewNote")</div>}</td><td class="small">@Fmt.Date(d.Date("CreatedUtc"))</td>
                             <td class="small">@(d.Has("ExpiryDate") ? Fmt.Date(d.Date("ExpiryDate")) : "—")</td><td>@UI.Status(d.Str("Status"))</td>
                             <td><a class="btn btn-light btn-sm" href="/files/@d.Guid("FileId")" target="_blank" rel="noopener">@T["View"]</a></td></tr>
                     }

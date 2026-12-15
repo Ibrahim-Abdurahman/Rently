@@ -241,17 +241,17 @@ public sealed class PayoutsController : AdminBaseController
     [RequirePermission("Payouts.Export")]
     public async Task<IActionResult> Batch([FromServices] ISecretProtector protector, [FromServices] IExportService export, [FromServices] ISettingsService s)
     {
-        var rows = await _db.QueryAsync(@"SELECT p.PayoutId, p.PayoutRef, COALESCE(mp.DisplayName, u.FullName) AS Member, a.AccountHolder, a.BankName, a.IbanEncrypted, p.Amount, p.Status
+        var rows = await _db.QueryAsync(@"SELECT p.PayoutId, p.PayoutRef, COALESCE(mp.DisplayName, u.FullName) AS Member, a.AccountHolder, a.BankName, a.IbanEncrypted, a.BankCode, p.Amount, p.Status
             FROM dbo.MemberPayouts p JOIN dbo.Users u ON u.UserId = p.MemberUserId JOIN dbo.MemberPayoutAccounts a ON a.AccountId = p.AccountId LEFT JOIN dbo.MemberProfiles mp ON mp.UserId = p.MemberUserId
             WHERE p.Status IN (N'Approved', N'Processing') ORDER BY p.PayoutId");
         var cur = s.Get(SettingKeys.Currency);
         var cells = rows.Select(r => (IReadOnlyList<string>)new[]
         {
-            r.Str("PayoutRef"), r.Str("Member"), r.Str("AccountHolder"), r.Str("BankName"), protector.Unprotect(r.Str("IbanEncrypted")) ?? "DECRYPTION FAILED – re-enter IBAN",
+            r.Str("PayoutRef"), r.Str("Member"), r.Str("AccountHolder"), r.Str("BankName"), protector.Unprotect(r.Str("IbanEncrypted")) ?? "DECRYPTION FAILED – re-enter account", r.StrOrNull("BankCode") ?? "",
             r.Dec("Amount").ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), cur, r.Str("PayoutRef"), r.Str("Status")
         }).ToList();
         await _audit.LogAsync("Downloaded payout bank batch (full IBANs)", "Payouts", null, null, $"{cells.Count} payouts, total {rows.Sum(r => r.Dec("Amount")):0.00} {cur}");
-        var bytes = export.Csv(new[] { "Payout", "Member", "Account holder", "Bank", "IBAN", "Amount", "Currency", "Payment reference", "Status" }, cells);
+        var bytes = export.Csv(new[] { "Payout", "Member", "Account holder", "Bank", "IBAN / account number", "Bank code", "Amount", "Currency", "Payment reference", "Status" }, cells);
         return File(bytes, "text/csv", $"payout-batch-{DateTime.UtcNow:yyyyMMdd-HHmm}.csv");
     }
 }

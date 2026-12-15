@@ -87,7 +87,12 @@ public sealed class SettingsService : ISettingsService
     private static TimeZoneInfo ResolveZone(string id)
     {
         try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
-        catch (Exception) { return TimeZoneInfo.CreateCustomTimeZone("GST", TimeSpan.FromHours(4), "Gulf Standard Time", "Gulf Standard Time"); }
+        catch (Exception)
+        {
+            // Older Windows without ICU can't resolve IANA ids: use the Windows id for the zones we offer, else UTC.
+            if (CountryProfiles.WindowsZoneIds.TryGetValue(id, out var win)) { try { return TimeZoneInfo.FindSystemTimeZoneById(win); } catch (Exception) { } }
+            return TimeZoneInfo.Utc;
+        }
     }
 
     public string Get(string key)

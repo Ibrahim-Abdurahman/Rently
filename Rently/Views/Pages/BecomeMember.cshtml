@@ -8,7 +8,7 @@
 <section class="section-tight"><div class="container"><div class="row g-4">
     <div class="col-lg-7">
         <div class="steps-row">
-            <div class="step"><h3>@T["Apply"]</h3><p>@T["Tell us your display name, pickup area and bank account (UAE IBAN), and verify your Emirates ID or passport."]</p></div>
+            <div class="step"><h3>@T["Apply"]</h3><p>@T.F("Tell us your display name, pickup area and bank account, and verify your {0} or passport.", Fmt.IdDoc)</p></div>
             <div class="step"><h3>@T["Get approved"]</h3><p>@(Settings.GetInt(SettingKeys.MemberApprovalSlaHours, 24) <= 48 ? T.F("Our team checks your application, usually within {0} hours.", Settings.GetInt(SettingKeys.MemberApprovalSlaHours, 24)) : T["Our team checks your application."])</p></div>
             <div class="step"><h3>@T["List items"]</h3><p>@T["Add photos, prices, deposit and pickup times."] @(Settings.GetBool(SettingKeys.ListingRequireApproval, true) ? T["Listings are reviewed before they go live."] : T["Listings go live straight away."])</p></div>
             <div class="step"><h3>@T["Get paid"]</h3><p>@T["Earnings become available after the item is returned. Then request a payout to your bank account."]</p></div>

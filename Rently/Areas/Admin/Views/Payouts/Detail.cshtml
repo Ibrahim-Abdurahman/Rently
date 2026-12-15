@@ -10,10 +10,10 @@
     <div class="col-lg-8">
         <section class="panel mb-3"><div class="panel-head"><h2>Payout</h2>@UI.Status(st)</div><div class="panel-body">
             @UI.Dl(("Member", p.Str("Member") + " (" + p.Str("FullName") + ")"), ("Email", p.Str("Email")), ("Amount", Fmt.Money(p.Dec("Amount"))), ("Bank", p.Str("BankName")), ("Account holder", p.Str("AccountHolder")),
-                ("IBAN", Fin.MaskIban(p.Str("IbanLast4"))), ("Account active since", Fmt.DateTime(p.Date("ActiveFromUtc"))), ("Member note", p.StrOrNull("Note")), ("Requested", Fmt.DateTime(p.Date("RequestedUtc"))),
+                (Fmt.Profile.UsesIban ? "IBAN" : "Account number", Fin.MaskIban(p.Str("IbanLast4"))), ("Account active since", Fmt.DateTime(p.Date("ActiveFromUtc"))), ("Member note", p.StrOrNull("Note")), ("Requested", Fmt.DateTime(p.Date("RequestedUtc"))),
                 ("Approved", p.Has("ApprovedUtc") ? Fmt.DateTime(p.Date("ApprovedUtc")) + " by " + p.Str("ApprovedByName") : null), ("Bank reference", p.StrOrNull("BankReference")),
                 ("Completed", Fmt.DateTime(p.DateOrNull("CompletedUtc"))), ("Reason", p.StrOrNull("DecisionReason")))
-            <p class="small text-muted mb-0">The full IBAN is only included in the audited bank batch file.</p>
+            <p class="small text-muted mb-0">The full account number is only included in the audited bank batch file.</p>
         </div></section>
         <section class="panel"><div class="panel-head"><h2>Earnings in this payout</h2></div>
             <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Booking</th><th>Item</th><th class="text-end">Rental</th><th class="text-end">Commission</th><th class="text-end">Adj.</th><th class="text-end">Net</th><th>Status</th></tr></thead><tbody>

@@ -26,6 +26,10 @@ public abstract class AppController : Controller
     /// source for every emirate dropdown and filter (QA F-10).</summary>
     protected string[] Emirates() => HttpContext.RequestServices.GetRequiredService<ISettingsService>().GetList(SettingKeys.Emirates);
 
+    /// <summary>Presentation profile of the operating country: what a region is called, the ID document, dial code, bank account style.</summary>
+    protected CountryProfile Country => CountryProfiles.For(HttpContext.RequestServices.GetRequiredService<ISettingsService>().Get(SettingKeys.OperatingCountry));
+    protected string RegionLabel => Country.Region;
+
     /// <summary>Reads standard list query-string parameters: q, sort, dir, page, size, status, from, to, f_*.</summary>
     protected ListRequest ListRequestFromQuery()
     {
@@ -81,7 +85,7 @@ public abstract class AppController : Controller
         {
             "csv" => File(ex.Csv(headers, cells), "text/csv", name + ".csv"),
             "xlsx" => File(ex.Xlsx(title, headers, cells), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name + ".xlsx"),
-            _ => File(HttpContext.RequestServices.GetRequiredService<IPdfService>().Table(title, "Exported " + new Fmt(HttpContext.RequestServices.GetRequiredService<ISettingsService>()).DateTime(DateTime.UtcNow), headers, cells.Take(5000).ToList()), "application/pdf", name + ".pdf"),
+            _ => File(HttpContext.RequestServices.GetRequiredService<IPdfService>().Table(title, "Exported " + HttpContext.RequestServices.GetRequiredService<Fmt>().DateTime(DateTime.UtcNow), headers, cells.Take(5000).ToList()), "application/pdf", name + ".pdf"),
         };
     }
 

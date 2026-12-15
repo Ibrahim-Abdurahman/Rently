@@ -44,7 +44,7 @@ public static class Fin
         return new HtmlString($"<form method=\"post\" action=\"{E(action)}\" class=\"d-inline\"{attrs}><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{E(token)}\"><button class=\"btn btn-{E(css)} btn-sm\" type=\"submit\">{E(label)}</button></form>");
     }
 
-    public static string MaskIban(string? last4) => "AE** **** **** **** *** " + (last4 ?? "????");
+    public static string MaskIban(string? last4) => "•••• " + (last4 ?? "????");
 
     public static string Gateway(string provider, string mode) => provider == "Sandbox" ? "Sandbox (simulated)" : $"{provider} · {mode}";
 

@@ -40,7 +40,7 @@ else
     {
         @if (!Model.IdentityVerified)
         {
-            @UI.Notice("Tip: upload your Emirates ID or passport on the verification page first – applications are approved only after your ID is verified.", "info")
+            @UI.Notice(T.F("Tip: upload your {0} or passport on the verification page first – applications are approved only after your ID is verified.", Fmt.IdDoc), "info")
             <div class="mb-3"></div>
         }
         <form method="post" action="/customer/become-member" novalidate>
@@ -58,13 +58,13 @@ else
                 <div class="panel-head"><h2>@T["Pickup location"]</h2></div>
                 <div class="panel-body"><div class="row g-3">
                     <div class="col-md-8"><label class="form-label" for="PickupAddress">@T["Pickup address"] <span class="req">*</span></label><input class="form-control @(Err("PickupAddress") is null ? "" : "is-invalid")" id="PickupAddress" name="PickupAddress" value="@F("PickupAddress")" maxlength="300" required><div class="invalid-feedback">@T.Msg(Err("PickupAddress"))</div><div class="form-text">@T["Only shared with renters after a booking is confirmed."]</div></div>
-                    <div class="col-md-4"><label class="form-label" for="Emirate">@T["Emirate"] <span class="req">*</span></label><select class="form-select @(Err("Emirate") is null ? "" : "is-invalid")" id="Emirate" name="Emirate" required><option value="">@T["Choose…"]</option>@foreach (var e in Model.Emirates) { <option value="@e" selected="@(F("Emirate") == e)">@T[e]</option> }</select><div class="invalid-feedback">@T.Msg(Err("Emirate"))</div></div>
+                    <div class="col-md-4"><label class="form-label" for="Emirate">@T[Fmt.Region] <span class="req">*</span></label><select class="form-select @(Err("Emirate") is null ? "" : "is-invalid")" id="Emirate" name="Emirate" required><option value="">@T["Choose…"]</option>@foreach (var e in Model.Emirates) { <option value="@e" selected="@(F("Emirate") == e)">@T[e]</option> }</select><div class="invalid-feedback">@T.Msg(Err("Emirate"))</div></div>
                 </div></div>
             </section>
             <section class="panel mb-3">
                 <div class="panel-head"><h2>@T["Identity"]</h2></div>
                 <div class="panel-body"><div class="row g-3">
-                    <div class="col-md-4"><label class="form-label" for="IdType">@T["ID type"] <span class="req">*</span></label><select class="form-select @(Err("IdType") is null ? "" : "is-invalid")" id="IdType" name="IdType">@foreach (var t in new[] { "Emirates ID", "Passport" }) { <option value="@t" selected="@(F("IdType") == t)">@T[t]</option> }</select><div class="invalid-feedback">@T.Msg(Err("IdType"))</div></div>
+                    <div class="col-md-4"><label class="form-label" for="IdType">@T["ID type"] <span class="req">*</span></label><select class="form-select @(Err("IdType") is null ? "" : "is-invalid")" id="IdType" name="IdType">@foreach (var t in new[] { "National ID", "Passport" }) { <option value="@t" selected="@(F("IdType") == t)">@T[Fmt.DocLabel(t)]</option> }</select><div class="invalid-feedback">@T.Msg(Err("IdType"))</div></div>
                     <div class="col-md-4"><label class="form-label" for="IdNumber">@T["ID number"] <span class="req">*</span></label><input class="form-control @(Err("IdNumber") is null ? "" : "is-invalid")" id="IdNumber" name="IdNumber" value="@F("IdNumber")" maxlength="25" required autocomplete="off" placeholder="@T["e.g."] 784-XXXX-XXXXXXX-X"><div class="invalid-feedback">@T.Msg(Err("IdNumber"))</div><div class="form-text">@T["We keep only the last 4 digits and a secure fingerprint."]</div></div>
                     <div class="col-md-4"><label class="form-label" for="IdExpiry">@T["Expiry date"] <span class="req">*</span></label><input class="form-control @(Err("IdExpiry") is null ? "" : "is-invalid")" type="date" id="IdExpiry" name="IdExpiry" value="@F("IdExpiry")" required><div class="invalid-feedback">@T.Msg(Err("IdExpiry"))</div></div>
                 </div></div>
@@ -74,7 +74,8 @@ else
                 <div class="panel-body"><div class="row g-3">
                     <div class="col-md-4"><label class="form-label" for="BankName">@T["Bank"] <span class="req">*</span></label><input class="form-control @(Err("BankName") is null ? "" : "is-invalid")" id="BankName" name="BankName" value="@F("BankName")" maxlength="60" required><div class="invalid-feedback">@T.Msg(Err("BankName"))</div></div>
                     <div class="col-md-4"><label class="form-label" for="AccountHolder">@T["Account holder"] <span class="req">*</span></label><input class="form-control @(Err("AccountHolder") is null ? "" : "is-invalid")" id="AccountHolder" name="AccountHolder" value="@F("AccountHolder")" maxlength="120" required><div class="invalid-feedback">@T.Msg(Err("AccountHolder"))</div></div>
-                    <div class="col-md-4"><label class="form-label" for="Iban">IBAN <span class="req">*</span></label><input class="form-control @(Err("Iban") is null ? "" : "is-invalid")" id="Iban" name="Iban" value="@F("Iban")" maxlength="34" required placeholder="AE__ ____ ____ ____ ____ ___" autocomplete="off" spellcheck="false"><div class="invalid-feedback">@T.Msg(Err("Iban"))</div><div class="form-text">@T["Stored encrypted."]</div></div>
+                    <div class="col-md-4"><label class="form-label" for="Iban">@(Fmt.Profile.UsesIban ? "IBAN" : T["Account number"]) <span class="req">*</span></label><input class="form-control @(Err("Iban") is null ? "" : "is-invalid")" id="Iban" name="Iban" value="@F("Iban")" maxlength="34" required placeholder="@(Fmt.Profile.UsesIban ? "AE__ ____ ____ ____ ____ ___" : "")" autocomplete="off" spellcheck="false"><div class="invalid-feedback">@T.Msg(Err("Iban"))</div><div class="form-text">@T["Stored encrypted."]</div></div>
+                    @if (!Fmt.Profile.UsesIban) { <div class="col-md-4"><label class="form-label" for="BankCode">@T[Fmt.Profile.BankCodeLabel ?? "Bank code"] <span class="req">*</span></label><input class="form-control @(Err("BankCode") is null ? "" : "is-invalid")" id="BankCode" name="BankCode" value="@F("BankCode")" maxlength="20" required autocomplete="off"><div class="invalid-feedback">@T.Msg(Err("BankCode"))</div></div> }
                 </div></div>
             </section>
             <div class="form-check mb-3">

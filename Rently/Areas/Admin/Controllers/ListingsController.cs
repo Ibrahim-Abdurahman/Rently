@@ -67,11 +67,11 @@ public sealed class ListingsController : AdminBaseController
             Columns = new[]
             {
                 new Col("Name", "Listing", ColKind.Item, SubKey: "PublicRef", ImageKey: "Img"), new Col("CategoryName", "Category"), new Col("OwnerName", "Owner"),
-                new Col("OwnerType", "Ownership", ColKind.Ownership), new Col("Emirate", "Emirate"), new Col("DailyPrice", "Per day", ColKind.Money),
+                new Col("OwnerType", "Ownership", ColKind.Ownership), new Col("Emirate", RegionLabel), new Col("DailyPrice", "Per day", ColKind.Money),
                 new Col("BookingCount", "Bookings", ColKind.Number), new Col("UpdatedUtc", "Updated", ColKind.Date), new Col("Status", "Status", ColKind.Status),
             },
             SearchSql = new[] { "l.Name", "l.PublicRef", "l.Brand", "mp.DisplayName" },
-            Filters = new[] { new Filter("cat", "Category", "l.CategoryId", cats), new Filter("owner", "Ownership", "l.OwnerType", OwnerTypes), new Filter("emirate", "Emirate", "l.Emirate", Opts(Emirates())) },
+            Filters = new[] { new Filter("cat", "Category", "l.CategoryId", cats), new Filter("owner", "Ownership", "l.OwnerType", OwnerTypes), new Filter("emirate", RegionLabel, "l.Emirate", Opts(Emirates())) },
             StatusSql = "Tab",
             Tabs = new[]
             {

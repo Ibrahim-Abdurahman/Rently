@@ -36,7 +36,7 @@ public static class SettingsCatalog
             {
                 new SettingField("currency.code", "Platform currency", FieldType.Select, "AED", "The currency the platform runs in: listing prices, the ledger, commission, payouts and reports are kept in it. Customers in other countries see and pay in their own currency, converted at the rates under Currencies. Set it before adding listings or taking bookings: amounts already stored keep their numbers and are read in the new currency.", new[] { "AED" }),
                 new SettingField("pricing.operatingCountry", "Operating country", FieldType.Select, "United Arab Emirates", "Where the business operates. Its tax rate and currency apply to visitors who haven't chosen a country yet. Add countries and set each one's tax rate under Countries & tax.", new[] { "United Arab Emirates" }),
-                new SettingField("region.timezone", "Time zone", FieldType.Select, "Asia/Dubai", "All times are stored in UTC and shown in this time zone.", new[] { "Asia/Dubai" }),
+                new SettingField("region.timezone", "Time zone", FieldType.Select, "Asia/Dubai", "All times are stored in UTC and shown in this time zone. It follows the operating country automatically unless you pick another zone here.", CountryProfiles.TimeZones),
                 new SettingField("region.dateFormat", "Date format", FieldType.Select, "dd MMM yyyy", "", new[] { "dd MMM yyyy", "dd/MM/yyyy", "yyyy-MM-dd" }),
                 new SettingField("region.timeFormat", "Time format", FieldType.Select, "HH:mm", "", new[] { "HH:mm", "h:mm tt" }),
             }),
@@ -87,7 +87,7 @@ public static class SettingsCatalog
                 new SettingField("reg.enabled", "Enable registration", FieldType.Bool, "true", "Turn off to stop all new sign-ups."),
                 new SettingField("reg.requireEmailVerification", "Email verification required before booking", FieldType.Bool, "true"),
                 new SettingField("reg.requireMobileVerification", "Mobile verification required before booking", FieldType.Bool, "false", "Needs SMS to be configured."),
-                new SettingField("reg.requireIdForBooking", "Verified ID required before booking", FieldType.Bool, "true", "Renter must have an Emirates ID or passport approved by staff."),
+                new SettingField("reg.requireIdForBooking", "Verified ID required before booking", FieldType.Bool, "true", "Renter must have a national ID or passport approved by staff."),
             }),
             new SettingSection("Password rules", "Applied to customers, members and staff.", new[]
             {
@@ -209,7 +209,7 @@ public static class SettingsCatalog
         }),
         new("locations", "Rentals", "Locations and privacy", "geo-alt", "Service area and what renters can see before booking.", new[]
         {
-            new SettingSection("Service area", "Emirates served are managed on the Locations → Emirates page.", new[]
+            new SettingSection("Service area", "The regions served (emirates, states, governorates…) are managed on the Locations → Regions page.", new[]
             {
                 new SettingField("locations.hideExactAddress", "Hide exact pickup address until the booking is confirmed", FieldType.Bool, "true"),
             }),

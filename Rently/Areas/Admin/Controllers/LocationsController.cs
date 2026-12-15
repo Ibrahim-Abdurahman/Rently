@@ -17,7 +17,7 @@ public sealed class LocationForm
     public string Code { get; set; } = "";
     public string Name { get; set; } = "";
     public string Address { get; set; } = "";
-    public string Emirate { get; set; } = "Dubai";
+    public string Emirate { get; set; } = "";
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }
     public string Phone { get; set; } = "";
@@ -64,7 +64,7 @@ public sealed class LocationsController : AdminBaseController
             Select = @"SELECT r.LocationId, r.Code, r.Name, r.Address, r.Emirate, r.Phone, r.Status, s.FullName AS ManagerName,
                        (SELECT COUNT(1) FROM dbo.Listings l WHERE l.RentlyLocationId = r.LocationId AND l.IsDeleted = 0) AS Items FROM dbo.RentlyLocations r LEFT JOIN dbo.StaffAccounts s ON s.StaffId = r.ManagerStaffId",
             Where = "r.IsDeleted = 0",
-            Columns = new[] { new Col("Name", "Location"), new Col("Code", "Code"), new Col("Emirate", "Emirate"), new Col("Address", "Address", Sortable: false), new Col("Phone", "Phone"), new Col("ManagerName", "Manager"), new Col("Items", "Items", ColKind.Number), new Col("Status", "Status", ColKind.Status) },
+            Columns = new[] { new Col("Name", "Location"), new Col("Code", "Code"), new Col("Emirate", RegionLabel), new Col("Address", "Address", Sortable: false), new Col("Phone", "Phone"), new Col("ManagerName", "Manager"), new Col("Items", "Items", ColKind.Number), new Col("Status", "Status", ColKind.Status) },
             SearchSql = new[] { "r.Name", "r.Code", "r.Address" },
             StatusSql = "Status",
             Tabs = new[] { new StatusTab("all", "All", Array.Empty<string>()), new StatusTab("active", "Active", new[] { "Active" }), new StatusTab("inactive", "Inactive", new[] { "Inactive" }) },
@@ -177,7 +177,7 @@ public sealed class LocationsController : AdminBaseController
     [RequirePermission("Locations.View")]
     public async Task<IActionResult> EmiratesList()
     {
-        ViewData["Head"] = Head("Emirates", "The served areas shown in every emirate dropdown and filter across the site.", "Locations", "/admin/locations");
+        ViewData["Head"] = Head(Country.Regions, $"The served areas shown in every {RegionLabel.ToLowerInvariant()} dropdown and filter across the site.", "Locations", "/admin/locations");
         return View("Emirates", await _db.QueryAsync("SELECT EmirateId, NameEn, NameAr, SortOrder, IsActive FROM dbo.Emirates ORDER BY SortOrder, NameEn"));
     }
 
@@ -202,7 +202,7 @@ public sealed class LocationsController : AdminBaseController
                 await _audit.LogAsync(f.EmirateId == 0 ? "Added emirate" : "Updated emirate", "Locations", f.NameEn, null, f.NameEn, tx: tx);
             });
             await _s.LoadAsync();
-            Flash("Emirate saved.");
+            Flash($"{RegionLabel} saved.");
         }
         catch (BusinessException ex) { FlashError(ex.Message); }
         catch (Exception ex) when (SqlErrors.IsDuplicate(ex)) { FlashError("Another emirate already uses that name."); }
@@ -222,7 +222,7 @@ public sealed class LocationsController : AdminBaseController
             await _audit.LogAsync(e.Bool("IsActive") ? "Deactivated emirate" : "Activated emirate", "Locations", e.Str("NameEn"), tx: tx);
         });
         await _s.LoadAsync();
-        Flash(e.Bool("IsActive") ? "Emirate deactivated. It no longer appears in dropdowns; existing records keep their value." : "Emirate activated.");
+        Flash(e.Bool("IsActive") ? $"{RegionLabel} deactivated. It no longer appears in dropdowns; existing records keep their value." : $"{RegionLabel} activated.");
         return Redirect("/admin/locations/emirates");
     }
 

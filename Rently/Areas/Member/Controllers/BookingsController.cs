@@ -139,7 +139,7 @@ public sealed class BookingsController : MemberBaseController
     public async Task<IActionResult> Pickup(int id, string? idCheck, string? condition, string? accessories, string? notes)
     {
         if (await Own(id) is null) return NotFound();
-        if (idCheck is not ("Emirates ID checked" or "Passport checked")) { FlashError("Confirm that you checked the renter's ID."); return Redirect($"/member/bookings/{id}"); }
+        if (idCheck is not ("ID checked" or "Emirates ID checked" or "Passport checked")) { FlashError("Confirm that you checked the renter's ID."); return Redirect($"/member/bookings/{id}"); }
         return await Act(id, () => _bookings.ConfirmHandoverAsync(id, "Pickup", "Owner", CurrentActor, MemberSupport.Cut(condition, 60), notes, accessories, idCheck), "Handover confirmed.");
     }
 

@@ -24,8 +24,8 @@ public sealed class DisputeService : IDisputeService
     private readonly IFileStorage _files;
     private readonly Fmt _fmt;
 
-    public DisputeService(IDb db, ISettingsService s, IAuditService audit, INotificationService notify, IFinanceService finance, IFileStorage files)
-    { _db = db; _s = s; _audit = audit; _notify = notify; _finance = finance; _files = files; _fmt = new Fmt(s); }
+    public DisputeService(IDb db, ISettingsService s, IAuditService audit, INotificationService notify, IFinanceService finance, IFileStorage files, Fmt fmt)
+    { _db = db; _s = s; _audit = audit; _notify = notify; _finance = finance; _files = files; _fmt = fmt; }
 
     public async Task<int> OpenAsync(int bookingId, string party, int userId, string userName, string disputeType, decimal claimAmount, string description, IFormFileCollection? files)
     {

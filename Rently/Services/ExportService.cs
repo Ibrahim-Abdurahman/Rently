@@ -18,7 +18,7 @@ public interface IExportService
 public sealed class ExportService : IExportService
 {
     private readonly Fmt _fmt;
-    public ExportService(ISettingsService s) { _fmt = new Fmt(s); }
+    public ExportService(Fmt fmt) { _fmt = fmt; }
 
     /// <summary>Prefixes cells that spreadsheet apps would treat as formulas.</summary>
     public static string SafeCell(string? v)

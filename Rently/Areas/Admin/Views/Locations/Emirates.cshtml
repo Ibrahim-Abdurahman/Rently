@@ -1,8 +1,8 @@
 @model List<Row>
 @{
-    ViewData["Title"] = "Emirates";
+    ViewData["Title"] = Fmt.Regions;
 }
-<partial name="_PageHead" model='new PageHead("Emirates", "The served areas shown in every emirate dropdown and filter. Active emirates appear to customers; existing records keep their value if you deactivate one.", new[] { new Crumb("Dashboard", "/admin"), new Crumb("Locations", "/admin/locations"), new Crumb("Emirates") })' />
+<partial name="_PageHead" model='new PageHead(Fmt.Regions, $"The served areas shown in every {Fmt.Region.ToLowerInvariant()} dropdown and filter. Active {Fmt.Regions.ToLowerInvariant()} appear to customers; existing records keep their value if you deactivate one.", new[] { new Crumb("Dashboard", "/admin"), new Crumb("Locations", "/admin/locations"), new Crumb("Emirates") })' />
 
 <section class="panel mb-3">
     <div class="panel-head"><h2>Served emirates</h2><span class="small text-muted">@Model.Count(e => e.Bool("IsActive")) active</span></div>

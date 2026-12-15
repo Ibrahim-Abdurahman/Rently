@@ -67,7 +67,7 @@ public sealed class BookingService : IBookingService
     private const int RescheduleMinHours = 24;
 
     public BookingService(IDb db, ISettingsService s, IAuditService audit, INotificationService notify, IFinanceService finance, IServiceProvider sp)
-    { _db = db; _s = s; _audit = audit; _notify = notify; _finance = finance; _sp = sp; _fmt = new Fmt(s); }
+    { _db = db; _s = s; _audit = audit; _notify = notify; _finance = finance; _sp = sp; _fmt = sp.GetRequiredService<Fmt>(); }
 
     // VAT follows the visitor's market (country); without one, the operating country's rate mirrored into pricing.vatRate.
     private PriceRules Rules(Market? market) => new(_s.GetDec(SettingKeys.ServiceFee, 15), market?.VatRate ?? _s.GetDec(SettingKeys.VatRate, 5), _s.GetBool(SettingKeys.AllowDiscounts, true), _s.GetDec(SettingKeys.MaxDiscount, 40), _s.CurrentCommissionRate());
@@ -160,7 +160,7 @@ public sealed class BookingService : IBookingService
         if (u.Str("Status") != "Active") throw new BusinessException("Your account can't make bookings right now. Contact support.");
         if (_s.GetBool(SettingKeys.RequireEmailVerification, true) && !u.Bool("EmailVerified")) throw new BusinessException("Verify your email address before booking. We've sent you a link.");
         if (_s.GetBool(SettingKeys.RequireMobileVerification) && !u.Bool("MobileVerified")) throw new BusinessException("Verify your mobile number before booking.");
-        if (_s.GetBool(SettingKeys.RequireIdForBooking, true) && !u.Bool("IdentityVerified")) throw new BusinessException("Upload your Emirates ID or passport and wait for verification before booking.");
+        if (_s.GetBool(SettingKeys.RequireIdForBooking, true) && !u.Bool("IdentityVerified")) throw new BusinessException($"Upload your {CountryProfiles.For(_s.Get(SettingKeys.OperatingCountry)).IdDocument} or passport and wait for verification before booking.");
 
         var (q, error, l) = await QuoteAsync(req, userId, market);
         if (q is null || l is null) throw new BusinessException(error ?? "This item can't be booked.");

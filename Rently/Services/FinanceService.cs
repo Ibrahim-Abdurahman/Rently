@@ -35,8 +35,8 @@ public sealed class FinanceService : IFinanceService
     private readonly INotificationService _notify;
     private readonly Fmt _fmt;
 
-    public FinanceService(IDb db, ISettingsService s, IAuditService audit, INotificationService notify)
-    { _db = db; _s = s; _audit = audit; _notify = notify; _fmt = new Fmt(s); }
+    public FinanceService(IDb db, ISettingsService s, IAuditService audit, INotificationService notify, Fmt fmt)
+    { _db = db; _s = s; _audit = audit; _notify = notify; _fmt = fmt; }
 
     private static Dictionary<string, string?> D(params (string K, string? V)[] kv) => kv.ToDictionary(x => x.K, x => x.V);
 

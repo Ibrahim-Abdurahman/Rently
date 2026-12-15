@@ -55,11 +55,11 @@ public sealed class MembersController : AdminBaseController
             Columns = new[]
             {
                 new Col("FullName", "Applicant", ColKind.Person, SubKey: "Email", ImageKey: "Photo"),
-                new Col("DisplayName", "Display name"), new Col("Emirate", "Emirate"), new Col("IdentityVerified", "ID verified", ColKind.Bool),
+                new Col("DisplayName", "Display name"), new Col("Emirate", RegionLabel), new Col("IdentityVerified", "ID verified", ColKind.Bool),
                 new Col("SubmittedUtc", "Submitted", ColKind.DateTime), new Col("Sla", $"SLA ({sla} h)", ColKind.Status), new Col("Status", "Status", ColKind.Status),
             },
             SearchSql = new[] { "u.FullName", "u.Email", "a.DisplayName" },
-            Filters = new[] { new Filter("emirate", "Emirate", "a.Emirate", Opts(Emirates())) },
+            Filters = new[] { new Filter("emirate", RegionLabel, "a.Emirate", Opts(Emirates())) },
             StatusSql = "Status",
             Tabs = new[]
             {
@@ -117,9 +117,9 @@ public sealed class MembersController : AdminBaseController
                     await _db.ExecuteAsync("INSERT INTO dbo.MemberProfiles (UserId, DisplayName, Bio, PublicArea, Emirate) VALUES (@uid, @dn, @bio, @pa, @em)",
                         new { uid, dn = a.Str("DisplayName"), bio = a.Str("Bio"), pa = a.Str("PublicArea"), em = a.Str("Emirate") }, tx);
                 await _db.ExecuteAsync("UPDATE dbo.MemberPayoutAccounts SET IsDefault = 0 WHERE UserId = @uid", new { uid }, tx);
-                await _db.ExecuteAsync(@"INSERT INTO dbo.MemberPayoutAccounts (UserId, BankName, AccountHolder, IbanEncrypted, IbanLast4, IsDefault, ActiveFromUtc)
-                                         VALUES (@uid, @bank, @holder, @iban, @last4, 1, SYSUTCDATETIME())",
-                    new { uid, bank = a.Str("BankName"), holder = a.Str("AccountHolder"), iban = a.Str("IbanEncrypted"), last4 = a.Str("IbanLast4") }, tx);
+                await _db.ExecuteAsync(@"INSERT INTO dbo.MemberPayoutAccounts (UserId, BankName, AccountHolder, IbanEncrypted, IbanLast4, BankCode, IsDefault, ActiveFromUtc)
+                                         VALUES (@uid, @bank, @holder, @iban, @last4, @bankCode, 1, SYSUTCDATETIME())",
+                    new { uid, bank = a.Str("BankName"), holder = a.Str("AccountHolder"), iban = a.Str("IbanEncrypted"), last4 = a.Str("IbanLast4"), bankCode = a.Has("BankCode") ? a.StrOrNull("BankCode") : null }, tx);
                 if (await _db.ScalarAsync<int>("SELECT COUNT(1) FROM dbo.MemberLocations WHERE UserId = @uid AND IsDeleted = 0", new { uid }, tx) == 0)
                     await _db.ExecuteAsync("INSERT INTO dbo.MemberLocations (UserId, Name, Address, PublicArea, Emirate, IsDefault) VALUES (@uid, N'Main pickup', @addr, @pa, @em, 1)",
                         new { uid, addr = a.Str("PickupAddress"), pa = a.Str("PublicArea"), em = a.Str("Emirate") }, tx);
@@ -174,11 +174,11 @@ public sealed class MembersController : AdminBaseController
             Columns = new[]
             {
                 new Col("DisplayName", "Member", ColKind.Person, SubKey: "Email", ImageKey: "Photo"),
-                new Col("Emirate", "Emirate"), new Col("Tier", "Tier"), new Col("Listings", "Live listings", ColKind.Number), new Col("CompletedRentals", "Rentals", ColKind.Number),
+                new Col("Emirate", RegionLabel), new Col("Tier", "Tier"), new Col("Listings", "Live listings", ColKind.Number), new Col("CompletedRentals", "Rentals", ColKind.Number),
                 new Col("Rating", "Rating", ColKind.Number), new Col("Earnings", "Lifetime net", ColKind.Money), new Col("ApprovedUtc", "Member since", ColKind.Date), new Col("Status", "Status", ColKind.Status),
             },
             SearchSql = new[] { "p.DisplayName", "u.Email", "u.FullName" },
-            Filters = new[] { new Filter("emirate", "Emirate", "p.Emirate", Opts(Emirates())), new Filter("tier", "Tier", "p.Tier", Opts(Tiers)) },
+            Filters = new[] { new Filter("emirate", RegionLabel, "p.Emirate", Opts(Emirates())), new Filter("tier", "Tier", "p.Tier", Opts(Tiers)) },
             StatusSql = "Status",
             Tabs = new[] { new StatusTab("all", "All", Array.Empty<string>()), new StatusTab("approved", "Active", new[] { "Approved" }), new StatusTab("suspended", "Suspended", new[] { "Suspended" }) },
             DefaultSort = "x.ApprovedUtc DESC",

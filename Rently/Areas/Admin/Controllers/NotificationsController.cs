@@ -154,7 +154,7 @@ public sealed class NotificationsController : AdminBaseController
             if (channel == "SMS")
             {
                 if (!Validation.IsPhone(to)) { FlashError("Enter a valid mobile number."); return LocalRedirect(back); }
-                await sms.SendAsync(Validation.NormalizePhone(to), bodyText, HttpContext.RequestAborted);
+                await sms.SendAsync(Validation.NormalizePhone(to, CountryProfiles.For(s.Get(SettingKeys.OperatingCountry)).DialCode), bodyText, HttpContext.RequestAborted);
             }
             else
             {
@@ -245,7 +245,7 @@ public sealed class NotificationsController : AdminBaseController
             if (channel == "SMS")
             {
                 if (!Validation.IsPhone(to)) { FlashError("Enter a valid mobile number."); return LocalRedirect(back); }
-                await sms.SendAsync(Validation.NormalizePhone(to), $"{s.Get(SettingKeys.SiteName)} test SMS sent at {DateTime.UtcNow:HH:mm} UTC.", HttpContext.RequestAborted);
+                await sms.SendAsync(Validation.NormalizePhone(to, CountryProfiles.For(s.Get(SettingKeys.OperatingCountry)).DialCode), $"{s.Get(SettingKeys.SiteName)} test SMS sent at {DateTime.UtcNow:HH:mm} UTC.", HttpContext.RequestAborted);
             }
             else
             {

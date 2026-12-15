@@ -82,6 +82,7 @@ public sealed class BankForm
     public string? BankName { get; set; }
     public string? AccountHolder { get; set; }
     public string? Iban { get; set; }
+    public string? BankCode { get; set; }
     public string? CurrentPassword { get; set; }
 }
 
@@ -120,7 +121,7 @@ public static class MemberSupport
 
     public static string Ago(int hours) => hours <= 0 ? "now" : hours < 24 ? $"{hours} h" : $"{hours / 24} d";
 
-    public static string MaskIban(string last4) => "AE•• •••• •••• •••• ••" + last4;
+    public static string MaskIban(string last4) => "•••• " + last4;
 
     /// <summary>A one-button POST form with anti-forgery token and optional confirm/reason dialog (handled by site.js).</summary>
     public static IHtmlContent PostButton(IHtmlHelper html, string url, string label, string css, string? confirm = null, bool danger = false, string? reasonLabel = null, int reasonMin = 5, string? icon = null)

@@ -55,7 +55,7 @@ public sealed class BackgroundJobs : BackgroundService
         var db = sp.GetRequiredService<IDb>();
         var s = sp.GetRequiredService<ISettingsService>();
         var notify = sp.GetRequiredService<INotificationService>();
-        var fmt = new Fmt(s);
+        var fmt = sp.GetRequiredService<Fmt>();
         var sent = 0;
         var pickups = await db.QueryAsync(@"SELECT b.BookingId, b.BookingRef, b.RenterUserId, b.OwnerUserId, b.StartUtc, l.Name FROM dbo.Bookings b JOIN dbo.Listings l ON l.ListingId = b.ListingId
             WHERE b.Status IN (N'Confirmed', N'Ready for Pickup') AND b.StartUtc BETWEEN SYSUTCDATETIME() AND DATEADD(HOUR, @h, SYSUTCDATETIME())

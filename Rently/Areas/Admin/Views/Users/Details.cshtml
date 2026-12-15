@@ -13,7 +13,7 @@
             <h2 class="h5 mt-2 mb-1">@u.Str("FullName")</h2>
             <div class="mb-2">@UI.Status(u.Str("Status")) @if (u.Bool("IsMember")) { <span class="status status-info">Member</span> }</div>
             @UI.Dl(("Email", u.Str("Email") + (u.Bool("EmailVerified") ? " (verified)" : " (not verified)")), ("Mobile", u.Str("Mobile") + (u.Bool("MobileVerified") ? " (verified)" : "")),
-                ("Identity", u.Bool("IdentityVerified") ? "Verified" : "Not verified"), ("Country", u.Str("Country")), ("Emirate", u.StrOrNull("Emirate")),
+                ("Identity", u.Bool("IdentityVerified") ? "Verified" : "Not verified"), ("Country", u.Str("Country")), (Fmt.Region, u.StrOrNull("Emirate")),
                 ("Last login", Fmt.DateTime(u.DateOrNull("LastLoginUtc"))), ("Closure requested", u.Has("ClosureRequestedUtc") ? Fmt.DateTime(u.Date("ClosureRequestedUtc")) + " – " + u.Str("ClosureReason") : null))
             @if (Model.Member is { } mp) { <a class="btn btn-light btn-sm mt-2" href="/admin/members/@id"><i class="bi bi-person-badge"></i> Member profile: @mp.Str("DisplayName")</a> }
         </div></section>
@@ -58,7 +58,7 @@
                     <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Document</th><th>Uploaded</th><th>Expiry</th><th>Status</th><th>Reviewed</th><th></th></tr></thead><tbody>
                     @foreach (var d in Model.Documents)
                     {
-                        <tr><td>@d.Str("DocType")</td><td>@Fmt.Date(d.Date("CreatedUtc"))</td><td>@Fmt.Date(d.DateOrNull("ExpiryDate"))</td><td>@UI.Status(d.Str("Status"))@if (d.Has("ReviewNote")) {<div class="small text-muted">@d.Str("ReviewNote")</div>}</td>
+                        <tr><td>@Fmt.DocLabel(d.Str("DocType"))</td><td>@Fmt.Date(d.Date("CreatedUtc"))</td><td>@Fmt.Date(d.DateOrNull("ExpiryDate"))</td><td>@UI.Status(d.Str("Status"))@if (d.Has("ReviewNote")) {<div class="small text-muted">@d.Str("ReviewNote")</div>}</td>
                             <td class="small">@(d.Has("ReviewerName") ? d.Str("ReviewerName") + ", " + Fmt.Date(d.DateOrNull("ReviewedUtc")) : "—")</td>
                             <td class="text-end text-nowrap"><a class="btn btn-light btn-sm" href="/admin/files/@d.Guid("FileId")">Open</a>
                                 @if (d.Str("Status") == "Under Review")

@@ -41,10 +41,11 @@ public sealed class AccountPagesController : CustomerBaseController
         var me = await Me();
         if (me is null) return NotFound();
         var name = Validation.Clean(fullName, 120);
+        var profile = CountryProfiles.For(_s.Get(SettingKeys.OperatingCountry));
         if (name.Length < 3 || !name.Contains(' ')) ModelState.AddModelError("FullName", "Enter your first and last name.");
-        if (!Validation.IsPhone(mobile)) ModelState.AddModelError("Mobile", "Enter a valid mobile number, e.g. +971 50 123 4567.");
+        if (!Validation.IsPhone(mobile)) ModelState.AddModelError("Mobile", $"Enter a valid mobile number in international format, starting with {profile.DialCode}.");
         var emirates = _s.GetList(SettingKeys.Emirates);
-        if (!string.IsNullOrEmpty(emirate) && !emirates.Contains(emirate)) ModelState.AddModelError("Emirate", "Choose a valid emirate.");
+        if (!string.IsNullOrEmpty(emirate) && !emirates.Contains(emirate)) ModelState.AddModelError("Emirate", $"Choose a valid {profile.Region.ToLowerInvariant()}.");
         DateTime? dob = null;
         if (!string.IsNullOrWhiteSpace(dateOfBirth))
         {
@@ -58,7 +59,7 @@ public sealed class AccountPagesController : CustomerBaseController
             ViewData["Title"] = "Profile";
             return View(new ProfileVm { User = me, Emirates = emirates, SmsEnabled = _s.GetBool(SettingKeys.SmsEnabled) });
         }
-        var normMobile = Validation.NormalizePhone(mobile!);
+        var normMobile = Validation.NormalizePhone(mobile!, profile.DialCode);
         var mobileChanged = normMobile != me.Str("Mobile");
         try
         {
@@ -253,11 +254,12 @@ public sealed class AccountPagesController : CustomerBaseController
         var address = Validation.Clean(V("PickupAddress"), 300);
         if (address.Length < 8) ModelState.AddModelError("PickupAddress", "Enter your pickup address.");
         var emirate = V("Emirate");
-        if (!vm.Emirates.Contains(emirate)) ModelState.AddModelError("Emirate", "Choose your emirate.");
+        var profile = CountryProfiles.For(_s.Get(SettingKeys.OperatingCountry));
+        if (!vm.Emirates.Contains(emirate)) ModelState.AddModelError("Emirate", $"Choose your {profile.Region.ToLowerInvariant()}.");
         var area = Validation.Clean(V("PublicArea"), 80);
         if (area.Length < 2) ModelState.AddModelError("PublicArea", "Enter the area shown publicly, e.g. JLT.");
         var idType = V("IdType");
-        if (idType is not ("Emirates ID" or "Passport")) ModelState.AddModelError("IdType", "Choose an ID type.");
+        if (idType is not ("National ID" or "Emirates ID" or "Passport")) ModelState.AddModelError("IdType", "Choose an ID type.");
         var idNumber = new string(V("IdNumber").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
         if (idNumber.Length < 6 || idNumber.Length > 20) ModelState.AddModelError("IdNumber", "Enter your ID number.");
         if (!DateTime.TryParseExact(V("IdExpiry"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var idExpiry) || idExpiry <= DateTime.UtcNow.Date)
@@ -267,7 +269,9 @@ public sealed class AccountPagesController : CustomerBaseController
         var holder = Validation.Clean(V("AccountHolder"), 120);
         if (holder.Length < 3) ModelState.AddModelError("AccountHolder", "Enter the account holder name.");
         var iban = Validation.NormalizeIban(V("Iban"));
-        if (Validation.UaeIbanError(iban) is { } ibanError) ModelState.AddModelError("Iban", ibanError);
+        if (Validation.BankAccountError(iban, profile.UsesIban) is { } ibanError) ModelState.AddModelError("Iban", ibanError);
+        var bankCode = Validation.Clean(V("BankCode"), 20);
+        if (!profile.UsesIban && bankCode.Length < 4) ModelState.AddModelError("BankCode", $"Enter your bank's {profile.BankCodeLabel?.ToLowerInvariant() ?? "bank code"}.");
         if (V("AcceptPolicy") != "true") ModelState.AddModelError("AcceptPolicy", "Accept the member listing policy to continue.");
         if (!ModelState.IsValid)
         {
@@ -277,10 +281,10 @@ public sealed class AccountPagesController : CustomerBaseController
         var appId = await _db.InTransactionAsync(async tx =>
         {
             var id = await _db.ScalarAsync<int>(@"INSERT INTO dbo.MemberApplications (UserId, DisplayName, Bio, PickupAddress, Emirate, PublicArea, IdType, IdNumberLast4, IdNumberHash, IdExpiry,
-                BankName, AccountHolder, IbanEncrypted, IbanLast4) OUTPUT INSERTED.ApplicationId
-                VALUES (@uid, @display, @bio, @address, @emirate, @area, @idType, @last4, @hash, @idExpiry, @bank, @holder, @ibanEnc, @ibanLast4)",
+                BankName, AccountHolder, IbanEncrypted, IbanLast4, BankCode) OUTPUT INSERTED.ApplicationId
+                VALUES (@uid, @display, @bio, @address, @emirate, @area, @idType, @last4, @hash, @idExpiry, @bank, @holder, @ibanEnc, @ibanLast4, @bankCode)",
                 new { uid = UserId, display, bio, address, emirate, area, idType, last4 = idNumber[^4..], hash = Tokens.Sha256(idNumber), idExpiry, bank, holder,
-                      ibanEnc = _protector.Protect(iban), ibanLast4 = iban[^4..] }, tx);
+                      ibanEnc = _protector.Protect(iban), ibanLast4 = iban[^4..], bankCode = bankCode.Length > 0 ? bankCode : null }, tx);
             await _audit.LogAsync("Applied to become a member", "Members", "MA-" + id, null, display, tx: tx);
             await _notify.NotifyAdminsAsync("member.application_received", new Dictionary<string, string?> { ["applicant"] = User.DisplayName() }, "/admin/members/applications", tx);
             return id;

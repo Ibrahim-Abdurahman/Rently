@@ -47,7 +47,7 @@ public sealed class AccountController : AppController
         ViewData["Title"] = "Create your account";
         ViewData["ReturnUrl"] = HtmlSanitizer.IsLocalUrl(returnUrl) ? returnUrl : null;
         ViewData["Emirates"] = _s.GetList(SettingKeys.Emirates);
-        return View(new RegisterInput());
+        return View(new RegisterInput { Country = _s.Get(SettingKeys.OperatingCountry) is { Length: > 0 } oc ? oc : "United Arab Emirates" });
     }
 
     [AllowAnonymous, HttpPost("register"), EnableRateLimiting("auth")]

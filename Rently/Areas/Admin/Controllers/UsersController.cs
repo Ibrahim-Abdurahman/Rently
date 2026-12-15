@@ -45,14 +45,14 @@ public sealed class UsersController : AdminBaseController
             Columns = new[]
             {
                 new Col("FullName", "User", ColKind.Person, SubKey: "Email", ImageKey: "Photo"),
-                new Col("Mobile", "Mobile"), new Col("Emirate", "Emirate"),
+                new Col("Mobile", "Mobile"), new Col("Emirate", RegionLabel),
                 new Col("IsMember", "Member", ColKind.Bool), new Col("IdentityVerified", "ID verified", ColKind.Bool),
                 new Col("Status", "Status", ColKind.Status), new Col("CreatedUtc", "Joined", ColKind.Date), new Col("LastLoginUtc", "Last login", ColKind.DateTime),
             },
             SearchSql = new[] { "u.FullName", "u.Email", "u.Mobile" },
             Filters = new[]
             {
-                new Filter("emirate", "Emirate", "u.Emirate", Opts(Emirates())),
+                new Filter("emirate", RegionLabel, "u.Emirate", Opts(Emirates())),
                 new Filter("member", "Member", "CAST(u.IsMember AS int)", YesNo),
                 new Filter("verified", "ID verified", "CAST(u.IdentityVerified AS int)", YesNo),
             },
@@ -143,7 +143,7 @@ public sealed class UsersController : AdminBaseController
     {
         note = Clean(note, 1000);
         if (note.Length < 3) { FlashError("Write a note."); return Redirect($"/admin/users/{id}#notes"); }
-        var line = $"[{new Fmt(_s).DateTime(DateTime.UtcNow)} · {User.DisplayName()}] {note}";
+        var line = $"[{HttpContext.RequestServices.GetRequiredService<Fmt>().DateTime(DateTime.UtcNow)} · {User.DisplayName()}] {note}";
         await _db.ExecuteAsync("UPDATE dbo.Users SET InternalNotes = CASE WHEN InternalNotes IS NULL THEN @line ELSE InternalNotes + CHAR(10) + @line END WHERE UserId = @id", new { id, line });
         await _audit.LogAsync("Added internal note", "Users", "U-" + id, null, note);
         Flash("Note added.");
@@ -194,7 +194,7 @@ public sealed class UsersController : AdminBaseController
             DefaultSort = "x.CreatedUtc ASC",
         };
         var ctx = HttpContext;
-        ViewData["Head"] = Head("ID verification", "Check each document against the selfie. A user is verified with Emirates ID front + back + selfie, or passport + selfie.", "Users", "/admin/users");
+        ViewData["Head"] = Head("ID verification", $"Check each document against the selfie. A user is verified with {Country.IdDocument} front + back + selfie, or passport + selfie.", "Users", "/admin/users");
         ViewData["Table"] = new TableOptions
         {
             EmptyIcon = "patch-check", EmptyTitle = "No documents waiting", EmptyText = "New uploads appear here for review.",
@@ -233,7 +233,8 @@ public sealed class UsersController : AdminBaseController
             {
                 var types = (await _db.QueryAsync("SELECT DocType FROM dbo.UserDocuments WHERE UserId = @uid AND Status = N'Verified' AND IsDeleted = 0 AND (ExpiryDate IS NULL OR ExpiryDate >= CAST(SYSUTCDATETIME() AS date))", new { uid }, tx))
                     .Select(r => r.Str("DocType")).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var ok = types.Contains("Selfie") && ((types.Contains("Emirates ID (front)") && types.Contains("Emirates ID (back)")) || types.Contains("Passport"));
+                bool HasId(string side) => types.Any(t => t.EndsWith($"ID ({side})", StringComparison.OrdinalIgnoreCase)); // "National ID (front)" or legacy "Emirates ID (front)"
+                var ok = types.Contains("Selfie") && ((HasId("front") && HasId("back")) || types.Contains("Passport"));
                 if (ok)
                 {
                     var n = await _db.ExecuteAsync("UPDATE dbo.Users SET IdentityVerified = 1, Status = CASE WHEN Status = N'Pending verification' THEN N'Active' ELSE Status END, UpdatedUtc = SYSUTCDATETIME() WHERE UserId = @uid AND IdentityVerified = 0", new { uid }, tx);

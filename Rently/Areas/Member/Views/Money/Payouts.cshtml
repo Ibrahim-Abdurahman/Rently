@@ -11,7 +11,7 @@
     var held = holdUntil is { } hu && hu > DateTime.UtcNow;
     var canRequest = acct is not null && !held && open == 0 && b.Available >= min && b.Available <= max;
 }
-<partial name="_PageHead" model="@(new PageHead("Payouts", "Withdraw your available earnings to your UAE bank account.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Payouts") }))" />
+<partial name="_PageHead" model="@(new PageHead("Payouts", "Withdraw your available earnings to your bank account.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Payouts") }))" />
 <div class="row g-3">
     <div class="col-lg-5">
         <section class="panel" id="request"><div class="panel-head"><h2>@T["Request a payout"]</h2></div><div class="panel-body">

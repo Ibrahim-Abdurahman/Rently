@@ -16,7 +16,7 @@
                     @if (Sub("hero") is { } hs) { <p class="lede">@hs</p> }
                     <form class="sentence-search" action="/browse" method="get" role="search" aria-label="@T["Search rentals"]">
                         <div class="ss-line"><span>@T["I need"]</span><input class="ss-field ss-what" name="q" maxlength="100" placeholder="@T["a camera, a drill, a tent…"]" aria-label="@T["What do you need?"]">
-                            <span>@T["in"]</span><select class="ss-field" name="emirate" aria-label="@T["Emirate"]"><option value="">@T["any emirate"]</option>@foreach (var e in Model.Emirates) { <option value="@e">@T[e]</option> }</select>
+                            <span>@T["in"]</span><select class="ss-field" name="emirate" aria-label="@T[Fmt.Region]"><option value="">@T["any emirate"]</option>@foreach (var e in Model.Emirates) { <option value="@e">@T[e]</option> }</select>
                             <span>@T["from"]</span><input class="ss-field" type="date" name="from" aria-label="@T["Start date"]">
                             <span>@T["to"]</span><input class="ss-field" type="date" name="to" aria-label="@T["End date"]"></div>
                         <div class="ss-foot"><span><a href="/categories">@T["See all categories"]</a></span>

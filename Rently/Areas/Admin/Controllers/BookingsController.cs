@@ -39,7 +39,7 @@ public sealed class BookingsController : AdminBaseController
     private readonly IPdfService _pdf;
     public BookingsController(IDb db, IAuditService audit, IBookingService bookings, IPdfService pdf) { _db = db; _audit = audit; _bookings = bookings; _pdf = pdf; }
 
-    public static ListDef ListDefinition(string? where = null, string name = "Bookings", string[]? emirates = null) => new()
+    public static ListDef ListDefinition(string? where = null, string name = "Bookings", string[]? emirates = null, string regionLabel = "Emirate") => new()
     {
         Name = name,
         Select = @"SELECT b.BookingId, b.BookingRef, b.Status, b.PaymentStatus, b.OwnerType, b.StartUtc, b.EndUtc, b.TotalAmount, b.DepositAmount, b.CommissionAmount, b.CreatedUtc, b.LateFeeAmount,
@@ -56,7 +56,7 @@ public sealed class BookingsController : AdminBaseController
             new Col("StartUtc", "Pickup", ColKind.DateTime), new Col("EndUtc", "Return", ColKind.DateTime), new Col("TotalAmount", "Total", ColKind.Money), new Col("Status", "Status", ColKind.Status),
         },
         SearchSql = new[] { "b.BookingRef", "l.Name", "u.FullName", "u.Email", "u.Mobile", "mp.DisplayName" },
-        Filters = new[] { new Filter("owner", "Ownership", "b.OwnerType", OwnerTypes), new Filter("emirate", "Emirate", "l.Emirate", Opts(emirates ?? SettingsCatalog.Emirates)) },
+        Filters = new[] { new Filter("owner", "Ownership", "b.OwnerType", OwnerTypes), new Filter("emirate", regionLabel, "l.Emirate", Opts(emirates ?? SettingsCatalog.Emirates)) },
         StatusSql = "Status",
         Tabs = new[]
         {
@@ -75,7 +75,7 @@ public sealed class BookingsController : AdminBaseController
     {
         ViewData["Head"] = Head("Bookings", "Every booking on the marketplace. Date filter applies to pickup date.", "Bookings");
         ViewData["Table"] = new TableOptions { RowHref = "/admin/bookings/{BookingId}", SearchPlaceholder = "Ref, item, renter, owner…", EmptyIcon = "journal-text" };
-        return ListPage(ListDefinition(emirates: Emirates()), ListView, null, "Bookings");
+        return ListPage(ListDefinition(emirates: Emirates(), regionLabel: RegionLabel), ListView, null, "Bookings");
     }
 
     [HttpGet("{id:int}")]

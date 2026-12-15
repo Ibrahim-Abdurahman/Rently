@@ -20,9 +20,9 @@
             @UI.Dl(("Display name", a.Str("DisplayName")), ("Bio", a.Str("Bio")), ("Pickup address", a.Str("PickupAddress")), ("Public area", a.Str("PublicArea") + ", " + a.Str("Emirate")))
         </div></section>
         <section class="panel mb-3"><div class="panel-head"><h2>Identity and payout</h2></div><div class="panel-body">
-            @UI.Dl(("ID type", a.Str("IdType")), ("ID number", "•••• " + a.Str("IdNumberLast4")), ("ID expiry", Fmt.Date(a.DateOrNull("IdExpiry"))),
-                ("Bank", a.Str("BankName")), ("Account holder", a.Str("AccountHolder")), ("IBAN", "AE•• •••• •••• •••• •••" + a.Str("IbanLast4")))
-            <p class="small text-muted mb-0">Full ID numbers and IBANs are stored encrypted and are never shown in the admin panel.</p>
+            @UI.Dl(("ID type", Fmt.DocLabel(a.Str("IdType"))), ("ID number", "•••• " + a.Str("IdNumberLast4")), ("ID expiry", Fmt.Date(a.DateOrNull("IdExpiry"))),
+                ("Bank", a.Str("BankName")), ("Account holder", a.Str("AccountHolder")), (Fmt.Profile.UsesIban ? "IBAN" : "Account number", "•••• " + a.Str("IbanLast4")), (Fmt.Profile.BankCodeLabel ?? "Bank code", a.Has("BankCode") ? a.StrOrNull("BankCode") : null))
+            <p class="small text-muted mb-0">Full ID numbers and bank account numbers are stored encrypted and are never shown in the admin panel.</p>
         </div></section>
         @if (a.Has("InfoRequest"))
         {
@@ -38,7 +38,7 @@
                 <div class="table-wrap"><table class="table table-rn"><thead><tr><th>Document</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody>
                 @foreach (var d in Model.Documents)
                 {
-                    <tr><td>@d.Str("DocType")</td><td>@Fmt.Date(d.DateOrNull("ExpiryDate"))</td><td>@UI.Status(d.Str("Status"))</td>
+                    <tr><td>@Fmt.DocLabel(d.Str("DocType"))</td><td>@Fmt.Date(d.DateOrNull("ExpiryDate"))</td><td>@UI.Status(d.Str("Status"))</td>
                         <td class="text-end text-nowrap"><a class="btn btn-light btn-sm" href="/admin/files/@d.Guid("FileId")">Open</a>
                         @if (d.Str("Status") == "Under Review")
                         {

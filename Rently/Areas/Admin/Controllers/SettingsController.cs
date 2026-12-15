@@ -83,6 +83,7 @@ public sealed class SettingsController : AdminBaseController
         }
         var oldCurrency = _s.Get(SettingKeys.Currency);
         var oldCountry = _s.Get(SettingKeys.OperatingCountry);
+        var oldZone = _s.Get(SettingKeys.TimeZone);
         var errors = await _s.SavePageAsync(key, form, User.DisplayName(), StaffId);
         if (errors.Count > 0)
         {
@@ -96,7 +97,13 @@ public sealed class SettingsController : AdminBaseController
             var newCurrency = _s.Get(SettingKeys.Currency);
             var newCountry = _s.Get(SettingKeys.OperatingCountry);
             if (newCurrency != oldCurrency) await ApplyBaseCurrencyAsync(oldCurrency, newCurrency);
-            if (newCountry != oldCountry) { await SyncOperatingVatAsync(); await _audit.LogAsync("Changed operating country", "Settings", "general", oldCountry, newCountry); }
+            if (newCountry != oldCountry)
+            {
+                await SyncOperatingVatAsync();
+                await _audit.LogAsync("Changed operating country", "Settings", "general", oldCountry, newCountry);
+                // The time zone follows the country unless the admin picked a different zone in the same save.
+                if (_s.Get(SettingKeys.TimeZone) == oldZone) await FollowCountryTimeZoneAsync(newCountry);
+            }
             if (newCurrency != oldCurrency)
             {
                 Flash($"Platform currency changed from {oldCurrency} to {newCurrency}. Exchange rates were re-expressed in {newCurrency}. Review the amounts set in the platform currency: service fee, deposit limits, late fees, payout limits and the refund approval threshold.");
@@ -193,7 +200,7 @@ public sealed class SettingsController : AdminBaseController
     {
         const string back = "/admin/settings/integrations";
         to = (to ?? "").Trim();
-        if (!Validation.IsPhone(to)) { FlashError("Enter a valid mobile number in international format, e.g. +9715..."); return LocalRedirect(back); }
+        if (!Validation.IsPhone(to)) { FlashError($"Enter a valid mobile number in international format, starting with {CountryProfiles.For(_s.Get(SettingKeys.OperatingCountry)).DialCode}."); return LocalRedirect(back); }
         var endpoint = _s.Get(SettingKeys.WhatsAppEndpoint);
         var token = _s.GetSecret(SettingKeys.WhatsAppToken);
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || string.IsNullOrEmpty(token))
@@ -201,7 +208,7 @@ public sealed class SettingsController : AdminBaseController
             FlashError("Add the WhatsApp endpoint and access token, then save, before sending a test.");
             return LocalRedirect(back);
         }
-        var number = Validation.NormalizePhone(to).TrimStart('+');
+        var number = Validation.NormalizePhone(to, CountryProfiles.For(_s.Get(SettingKeys.OperatingCountry)).DialCode).TrimStart('+');
         var payload = new { messaging_product = "whatsapp", to = number, type = "text", text = new { body = $"Test message from {_s.Get(SettingKeys.SiteName)}. If you received this, WhatsApp is configured correctly." } };
         try
         {
@@ -300,12 +307,23 @@ public sealed class SettingsController : AdminBaseController
         { FlashError("Choose a country that has an active tax rate."); return LocalRedirect("/admin/settings/tax"); }
         await SetSettingAsync(SettingKeys.OperatingCountry, countryC, "pricing");
         await SyncOperatingVatAsync();
+        await FollowCountryTimeZoneAsync(countryC);
         await _audit.LogAsync("Changed operating country", "Settings", "tax", null, countryC);
         Flash($"Operating country set to {countryC}. Checkout VAT now follows its rate.");
         return LocalRedirect("/admin/settings/tax");
     }
 
     // Mirror the operating country's active tax rate into pricing.vatRate so the pricing engine (unchanged) uses it.
+    /// <summary>Set the display time zone to the operating country's default.</summary>
+    private async Task FollowCountryTimeZoneAsync(string country)
+    {
+        var zone = CountryProfiles.For(country).TimeZone;
+        if (_s.Get(SettingKeys.TimeZone) == zone) return;
+        await SetSettingAsync(SettingKeys.TimeZone, zone, "region");
+        await _audit.LogAsync("Time zone follows operating country", "Settings", "general", null, zone);
+        await _s.LoadAsync();
+    }
+
     private async Task SyncOperatingVatAsync()
     {
         var rate = await _db.ScalarAsync<decimal?>("SELECT RatePercent FROM dbo.TaxRates WHERE Country = @country AND IsActive = 1", new { country = OperatingCountry() });
@@ -354,7 +372,7 @@ public sealed class SettingsController : AdminBaseController
             catch (BusinessException ex) { FlashError(ex.Message); return LocalRedirect("/admin/settings/account"); }
         }
         await _db.ExecuteAsync("UPDATE dbo.StaffAccounts SET FullName = @name, Mobile = @mobile, JobTitle = @job, ProfileFileId = COALESCE(@photo, ProfileFileId), UpdatedUtc = SYSUTCDATETIME() WHERE StaffId = @sid",
-            new { name, mobile = string.IsNullOrWhiteSpace(mobile) ? null : Validation.NormalizePhone(mobile), job = Validation.Clean(jobTitle, 120) is { Length: > 0 } j ? j : null, photo, sid = StaffId });
+            new { name, mobile = string.IsNullOrWhiteSpace(mobile) ? null : Validation.NormalizePhone(mobile, CountryProfiles.For(_s.Get(SettingKeys.OperatingCountry)).DialCode), job = Validation.Clean(jobTitle, 120) is { Length: > 0 } j ? j : null, photo, sid = StaffId });
         await _audit.LogAsync("Updated own staff profile", "Staff", "S-" + StaffId);
         Flash("Profile saved. Your new name shows after your next sign-in.");
         return LocalRedirect("/admin/settings/account");

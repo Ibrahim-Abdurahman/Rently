@@ -6,7 +6,7 @@
 }
 <!doctype html>
 @{ var rtl = area != "admin" && T.Dir == "rtl"; }
-<html lang="@(area == "admin" ? "en" : T.Lang)" dir="@(rtl ? "rtl" : "ltr")" data-currency="@Fmt.Currency">
+<html lang="@(area == "admin" ? "en" : T.Lang)" dir="@(rtl ? "rtl" : "ltr")" data-currency="@Fmt.Symbol">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

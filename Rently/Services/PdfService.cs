@@ -27,7 +27,7 @@ public sealed class PdfService : IPdfService
 
     public PdfService(IDb db, ISettingsService s, IConfiguration cfg, ICurrencyService cur)
     {
-        _db = db; _s = s; _cfg = cfg; _cur = cur; _fmt = new Fmt(s);
+        _db = db; _s = s; _cfg = cfg; _cur = cur; _fmt = new Fmt(s, cur);
         QuestPDF.Settings.License = LicenseType.Community;
     }
 

@@ -6,12 +6,12 @@
     string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
     string Inv(string key) => Err(key) is null ? "" : " is-invalid";
 }
-<partial name="_PageHead" model="@(new PageHead("Bank account", "Where Rently sends your payouts. Your IBAN is stored encrypted and only the last 4 digits are shown.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Bank account") }))" />
+<partial name="_PageHead" model="@(new PageHead("Bank account", "Where your payouts are sent. Your account number is stored encrypted and only the last 4 digits are shown.", new[] { new Crumb("Dashboard", "/member"), new Crumb("Bank account") }))" />
 <div class="row g-3">
     <div class="col-lg-5">
         <section class="panel mb-3"><div class="panel-head"><h2>@T["Current account"]</h2></div><div class="panel-body">
             @if (current is null) { <p class="text-muted small mb-0">@T["No bank account yet."]</p> }
-            else { @UI.Dl(("Bank", current.Str("BankName")), ("Account holder", current.Str("AccountHolder")), ("IBAN", MemberSupport.MaskIban(current.Str("IbanLast4"))), ("Active since", Fmt.Date(current.Date("ActiveFromUtc")))) }
+            else { @UI.Dl(("Bank", current.Str("BankName")), ("Account holder", current.Str("AccountHolder")), (Fmt.Profile.UsesIban ? "IBAN" : "Account number", MemberSupport.MaskIban(current.Str("IbanLast4"))), ("Active since", Fmt.Date(current.Date("ActiveFromUtc")))) }
         </div></section>
         @if (accounts.Count > 1)
         {
@@ -28,7 +28,8 @@
                 <div class="row g-3">
                     <div class="col-md-6"><label class="form-label" for="BankName">@T["Bank name"] <span class="req">*</span></label><input class="form-control@(Inv("BankName"))" id="BankName" name="BankName" value="@Model.BankName" maxlength="60"><div class="invalid-feedback">@Err("BankName")</div></div>
                     <div class="col-md-6"><label class="form-label" for="AccountHolder">@T["Account holder"] <span class="req">*</span></label><input class="form-control@(Inv("AccountHolder"))" id="AccountHolder" name="AccountHolder" value="@Model.AccountHolder" maxlength="120"><div class="invalid-feedback">@Err("AccountHolder")</div></div>
-                    <div class="col-12"><label class="form-label" for="Iban">@T["IBAN"] <span class="req">*</span></label><input class="form-control@(Inv("Iban"))" id="Iban" name="Iban" value="@Model.Iban" maxlength="34" placeholder="AE__ ____ ____ ____ ____ ___" spellcheck="false"><div class="invalid-feedback">@Err("Iban")</div></div>
+                    <div class="col-12"><label class="form-label" for="Iban">@(Fmt.Profile.UsesIban ? "IBAN" : T["Account number"]) <span class="req">*</span></label><input class="form-control@(Inv("Iban"))" id="Iban" name="Iban" value="@Model.Iban" maxlength="34" placeholder="@(Fmt.Profile.UsesIban ? "AE__ ____ ____ ____ ____ ___" : "")" spellcheck="false"><div class="invalid-feedback">@Err("Iban")</div></div>
+                    @if (!Fmt.Profile.UsesIban) { <div class="col-md-6"><label class="form-label" for="BankCode">@T[Fmt.Profile.BankCodeLabel ?? "Bank code"] <span class="req">*</span></label><input class="form-control@(Inv("BankCode"))" id="BankCode" name="BankCode" value="@Model.BankCode" maxlength="20"><div class="invalid-feedback">@Err("BankCode")</div></div> }
                     <div class="col-md-6"><label class="form-label" for="CurrentPassword">@T["Your Rently password"] <span class="req">*</span></label><input class="form-control@(Inv("CurrentPassword"))" type="password" id="CurrentPassword" name="CurrentPassword" autocomplete="current-password"><div class="invalid-feedback">@Err("CurrentPassword")</div><div class="form-text">@T["Required to change payout details."]</div></div>
                 </div>
                 <button class="btn btn-primary mt-3" type="submit">@T["Save bank account"]</button>

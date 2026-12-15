@@ -7,7 +7,7 @@
     var checks = new List<(string Label, bool Done, string Href, string Hint)>
     {
         (T["Email address verified"], Model.User.Bool("EmailVerified"), "/customer/profile", T[Model.User.Bool("EmailVerified") ? "Verified" : "Check your inbox for the link"]),
-        (T["Identity document verified"], Model.HasVerifiedId, "/customer/verification", T[Model.HasVerifiedId ? "Verified" : Model.HasPendingDocument ? "Under review" : "Upload your Emirates ID or passport"]),
+        (T["Identity document verified"], Model.HasVerifiedId, "/customer/verification", (Model.HasVerifiedId ? T["Verified"] : Model.HasPendingDocument ? T["Under review"] : T.F("Upload your {0} or passport", Fmt.IdDoc))),
         (T["Mobile number verified"], Model.User.Bool("MobileVerified"), "/customer/profile#mobile", T[Model.User.Bool("MobileVerified") ? "Verified" : "Verify with a code"]),
     };
 }
@@ -99,7 +99,7 @@
                     }
                     else
                     {
-                        <p class="small text-muted">@T["List your cameras, tools and gear and get paid to your UAE bank account."]</p>
+                        <p class="small text-muted">@T["List your cameras, tools and gear and get paid to your bank account."]</p>
                         <a class="btn btn-outline-primary btn-sm" href="/customer/become-member">@T["Become a member"]</a>
                     }
                 </div>

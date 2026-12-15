@@ -6,7 +6,7 @@
     var canEdit = ViewData["CanEdit"] is true;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
     string? Val(string k) => Model.Values.TryGetValue(k, out var v) ? v : null;
-    string? Sfx(SettingField f) => f.Suffix?.Replace("{cur}", Fmt.Currency);
+    string? Sfx(SettingField f) => f.Suffix?.Replace("{cur}", Fmt.Symbol);
 }
 <partial name="_PageHead" model='new PageHead(pg.Title + " settings", pg.Subtitle, new[] { Fin.Home, new Crumb("Settings", "/admin/settings/general"), new Crumb(pg.Title) })' />
 <div class="row g-3">

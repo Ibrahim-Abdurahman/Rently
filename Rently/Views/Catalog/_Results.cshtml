@@ -22,7 +22,7 @@
                         <div class="f-group"><label class="f-title" for="fsub">@T["Subcategory"]</label>
                             <select id="fsub" name="sub" class="form-select form-select-sm"><option value="">@T["All"]</option>@foreach (var s in Model.Subcategories) { <option value="@s.Str("Slug")" selected="@(f.Sub == s.Str("Slug"))">@T.Pick(s, "Name")</option> }</select></div>
                     }
-                    <div class="f-group"><label class="f-title" for="fem">@T["Emirate"]</label>
+                    <div class="f-group"><label class="f-title" for="fem">@T[Fmt.Region]</label>
                         <select id="fem" name="emirate" class="form-select form-select-sm"><option value="">@T["All emirates"]</option>@foreach (var e in Model.Emirates) { <option value="@e" selected="@(f.Emirate == e)">@T[e]</option> }</select></div>
                     <div class="f-group"><div class="f-title">@T["Owner"]</div>
                         <div class="form-check"><input class="form-check-input" type="radio" name="owner" id="ow0" value="" checked="@(f.Owner is null)"><label class="form-check-label" for="ow0">@T["Any owner"]</label></div>

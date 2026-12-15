@@ -68,10 +68,11 @@ public sealed class AuthService : IAuthService
         m.Email = Validation.Clean(m.Email, 256);
         if (m.FullName.Length < 3 || !m.FullName.Contains(' ')) e[nameof(m.FullName)] = "Enter your first and last name.";
         if (!Validation.IsEmail(m.Email)) e[nameof(m.Email)] = "Enter a valid email address.";
-        if (!Validation.IsPhone(m.Mobile)) e[nameof(m.Mobile)] = "Enter a valid mobile number, e.g. +971 50 123 4567.";
+        var profile = CountryProfiles.For(_s.Get(SettingKeys.OperatingCountry));
+        if (!Validation.IsPhone(m.Mobile)) e[nameof(m.Mobile)] = $"Enter a valid mobile number in international format, starting with {profile.DialCode}.";
         if (string.IsNullOrWhiteSpace(m.Country) || m.Country.Length > 60) e[nameof(m.Country)] = "Choose your country.";
         // Validate against the same configurable list the registration dropdown shows (not the built-in default list).
-        if (m.Emirate is { Length: > 0 } && !_s.GetList(SettingKeys.Emirates).Contains(m.Emirate)) e[nameof(m.Emirate)] = "Choose a valid emirate.";
+        if (m.Emirate is { Length: > 0 } && !_s.GetList(SettingKeys.Emirates).Contains(m.Emirate)) e[nameof(m.Emirate)] = $"Choose a valid {profile.Region.ToLowerInvariant()}.";
         if (PasswordError(m.Password, m.Email) is { } pe) e[nameof(m.Password)] = pe;
         if (m.Password != m.ConfirmPassword) e[nameof(m.ConfirmPassword)] = "Passwords don't match.";
         if (!m.AcceptTerms) e[nameof(m.AcceptTerms)] = "Accept the terms and privacy policy to continue.";
@@ -85,7 +86,7 @@ public sealed class AuthService : IAuthService
             {
                 var uid = await _db.ScalarAsync<int>(@"INSERT INTO dbo.Users (Email, EmailNormalized, PasswordHash, FullName, Mobile, Country, Emirate, Status, PasswordChangedUtc, CreatedBy, PreferredLanguage)
                                                       OUTPUT INSERTED.UserId VALUES (@Email, @norm, @hash, @FullName, @mobile, @Country, @Emirate, N'Active', SYSUTCDATETIME(), N'Self registration', @lang)",
-                    new { m.Email, norm, hash = Passwords.Hash(m.Password), m.FullName, mobile = Validation.NormalizePhone(m.Mobile), m.Country, Emirate = string.IsNullOrEmpty(m.Emirate) ? null : m.Emirate, lang = Loc.IsArabic ? "ar" : "en" }, tx);
+                    new { m.Email, norm, hash = Passwords.Hash(m.Password), m.FullName, mobile = Validation.NormalizePhone(m.Mobile, profile.DialCode), m.Country, Emirate = string.IsNullOrEmpty(m.Emirate) ? null : m.Emirate, lang = Loc.IsArabic ? "ar" : "en" }, tx);
                 await _db.ExecuteAsync("INSERT INTO dbo.UserRoles (UserId, Role) VALUES (@uid, N'Customer')", new { uid }, tx);
                 await _db.ExecuteAsync(@"INSERT INTO dbo.AuditLogs (ActorType, ActorId, ActorName, Action, Module, RecordRef, Ip) VALUES (N'User', @uid, @name, N'Registered account', N'Users', @rec, @ip)",
                     new { uid, name = m.FullName, rec = "U-" + uid, ip = Ip }, tx);

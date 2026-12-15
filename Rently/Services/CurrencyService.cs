@@ -143,7 +143,8 @@ public sealed class CurrencyService : ICurrencyService
 
     public string FormatNative(decimal amount, string code)
     {
-        var cur = Find(code) ?? Base;
+        var cur = Find(code);
+        if (cur is null) return (code ?? Base.Code).Trim().ToUpperInvariant() + " " + amount.ToString("#,##0.00", Inv);
         var num = amount.ToString("#,##0." + new string('0', cur.DecimalPlaces), Inv);
         return cur.Symbol + " " + num;
     }

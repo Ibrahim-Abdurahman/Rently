@@ -92,7 +92,8 @@ public static class CustomerLists
         DefaultSort = "x.NotificationId DESC",
     };
 
-    public static readonly string[] DocTypes = { "Emirates ID (front)", "Emirates ID (back)", "Passport", "UAE visa", "Driving licence", "Selfie" };
+    /// <summary>Stored document types. "National ID" is shown as the operating country's document (Emirates ID, Aadhaar card…) via Fmt.DocLabel.</summary>
+    public static readonly string[] DocTypes = { "National ID (front)", "National ID (back)", "Passport", "Residence visa", "Driving licence", "Selfie" };
     public static readonly string[] IssueTypes = { "Item not available at pickup", "Owner didn't show up", "Item damaged or faulty", "Missing parts or accessories", "Item not as described", "Payment or refund question", "Safety concern", "Other" };
     private static readonly string[] HandoverIssueTypes = { "Item not available at pickup", "Owner didn't show up", "Item damaged or faulty", "Missing parts or accessories" };
 

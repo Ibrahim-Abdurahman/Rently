@@ -1,4 +1,4 @@
--- 005-reschedule.sql
+-- 007-reschedule.sql
 -- Adds reschedule tracking to Bookings (F-11). Idempotent: safe to run more than once.
 -- A booking may be rescheduled once, free, at least 24h before pickup; these columns record that.
 
@@ -40,4 +40,7 @@ We are sorry for the inconvenience.'),
 WHEN NOT MATCHED THEN
     INSERT (EventKey, Channel, Audience, Name, Subject, Body, UpdatedBy)
     VALUES (s.EventKey, s.Channel, s.Audience, s.Name, s.Subject, s.Body, N'System');
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = 7) INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (7, N'Booking reschedule columns and no-show/reschedule notification templates');
 GO

@@ -43,3 +43,6 @@ SET Body = @body, BodyAr = @bodyAr,
 WHERE Slug = N'refund-policy';
 
 PRINT 'Refund policy page updated.';
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = 5) INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (5, N'Refund policy page with timing rules table');
+GO

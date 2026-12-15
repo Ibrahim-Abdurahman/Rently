@@ -21,7 +21,7 @@ This is the only genuine blocker. Everything else below we can do or has default
 1. **SQL:** the login `rently_user` authenticates to `194.76.27.223` but gets *"Cannot open database 'Rently' requested by the login"*. Either grant it access (e.g. on that database: `CREATE USER rently_user FOR LOGIN rently_user; ALTER ROLE db_owner ADD MEMBER rently_user;`) or tell us the actual database name if it isn't `Rently`.
 2. **FTP:** the login works, but `/rently.x1980.com/` is **empty** while https://rently.x1980.com is live and serving the current build — so IIS is not reading from that folder. Please confirm the real physical path of the IIS site (or re-point the FTP folder to it). Uploading into the empty folder would not change the live site.
 
-Once both are fixed, deployment is: run upgrade scripts 003–006 → upload the published build → recycle the app pool.
+Once both are fixed, deployment is: run upgrade scripts 005–008 → upload the published build → recycle the app pool.
 
 ---
 
@@ -35,10 +35,12 @@ Run, in order, against the production database (scripts are in `Database/`):
 
 **If you are upgrading an existing database** (not a fresh install), run the new upgrade scripts in `Database/UpgradeScripts/` in numeric order. They are all idempotent (safe to run more than once):
 
-- `003-refund-policy.sql` — richer refund-policy CMS page.
-- `004-emirates-table.sql` — `dbo.Emirates` table + seed.
-- `005-reschedule.sql` — adds `Bookings.RescheduleCount` / `RescheduledUtc` + 6 notification templates.
-- `006-multicurrency-tax.sql` — adds `dbo.Currencies` and `dbo.TaxRates` (+ seeds), and the `pricing.operatingCountry` setting.
+- `005-refund-policy.sql` — richer refund-policy CMS page.
+- `006-emirates-table.sql` — `dbo.Emirates` table + seed.
+- `007-reschedule.sql` — adds `Bookings.RescheduleCount` / `RescheduledUtc` + 6 notification templates.
+- `008-multicurrency-tax.sql` — adds `dbo.Currencies` and `dbo.TaxRates` (+ seeds), and the `pricing.operatingCountry` setting.
+
+(Scripts 003 and 004 are the earlier listing-status and case-reply templates, already applied to production on 6 and 12 Nov. Each script records its number in `dbo.SchemaVersions`; after 008 the version is 8.)
 
 All four were run clean against our local database on 4 Dec 2026.
 

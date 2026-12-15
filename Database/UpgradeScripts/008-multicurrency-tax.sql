@@ -1,4 +1,4 @@
--- 006-multicurrency-tax.sql  (F-07)
+-- 008-multicurrency-tax.sql  (F-07)
 -- Adds display currencies and per-country tax rates. Money is still stored and settled in AED;
 -- currencies drive the shopfront price display only (manual rates). Idempotent.
 
@@ -77,4 +77,7 @@ GO
 IF NOT EXISTS (SELECT 1 FROM dbo.SystemSettings WHERE [Key] = N'pricing.operatingCountry')
     INSERT INTO dbo.SystemSettings ([Key], Category, Value, IsSecret, UpdatedUtc)
     VALUES (N'pricing.operatingCountry', N'pricing', N'United Arab Emirates', 0, SYSUTCDATETIME());
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = 8) INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (8, N'Display currencies and per-country tax rates');
 GO

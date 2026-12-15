@@ -36,3 +36,6 @@ IF EXISTS (SELECT 1 FROM dbo.SystemSettings WHERE [Key] = N'locations.emirates')
 ELSE
     INSERT INTO dbo.SystemSettings ([Key], Category, Value, IsSecret, UpdatedBy) VALUES (N'locations.emirates', N'locations', @csv, 0, N'System');
 PRINT 'Synced locations.emirates setting.';
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = 6) INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (6, N'Emirates table and admin-managed served areas');
+GO

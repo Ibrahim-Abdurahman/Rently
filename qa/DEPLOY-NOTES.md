@@ -18,8 +18,9 @@ This is the only genuine blocker. Everything else below we can do or has default
 
 **Status 15 Dec 2026 — DEPLOYED. Nothing further needed from the server team.**
 
-- **Database — DONE.** The production database is on `144.91.105.186` (connection string from `appsettings.Production.json`). Upgrade scripts 005–008 were applied on 15 Dec; `dbo.SchemaVersions` is now at **8**.
+- **Database — DONE.** The production database is on `144.91.105.186` (connection string from `appsettings.Production.json`). Upgrade scripts 005–010 were applied on 15 Dec; `dbo.SchemaVersions` is now at **10**.
 - **Website files — DONE.** The Phase 2 build was uploaded on 15 Dec over FTPS to `144.91.105.186` (`/rently.x1980.com/`). Procedure used: upload `app_offline.htm` → upload the published build (936 files) → delete `app_offline.htm`. The server's `appsettings.json`, `appsettings.Production.json` and `App_Data/` were left untouched. Verified live: `https://rently.x1980.com` returns 200 on the new build, `Server`/`X-Powered-By` headers are gone (F-14), the currency switch renders and USD prices convert.
+- **Second deploy 15 Dec (afternoon):** scripts 009 (repairs Arabic/Unicode seed text that 005–008 had stored garbled because sqlcmd was run without `-f 65001`) and 010 (markets: a customer's country sets the currency they see/pay in and the tax rate; `TaxRates.CurrencyCode`, `Bookings.ChargeCurrency/ChargeFxRate/TaxCountry`, `Payments.ChargeCurrency/ChargeAmount`) applied; `dbo.SchemaVersions` is now **10**. Build re-deployed (only changed files). **Always run upgrade scripts with `sqlcmd -f 65001`** (they now carry a UTF-8 BOM).
 - **FTP notes for next time:** the FTP service on `144.91.105.186` requires explicit TLS (plain FTP answers `503 Use AUTH first`), so connect with FTPS (e.g. `curl --ssl-reqd` or FileZilla "Require explicit FTP over TLS"). The FTP root also lists other sites' folders — only `rently.x1980.com` is ours; never touch the others.
 
 ---

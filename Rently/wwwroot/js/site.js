@@ -545,9 +545,50 @@
     function hex(n) { return ("0" + Math.max(0, Math.min(255, Math.round(n))).toString(16)).slice(-2); }
     function toHex(r, g, b) { return "#" + hex(r) + hex(g) + hex(b); }
     function darken(r, g, b, f) { return [r * (1 - f), g * (1 - f), b * (1 - f)]; }
-    function setColor(role, rgb) { var el = input(role); if (el) el.value = toHex(rgb[0], rgb[1], rgb[2]); }
+    function showHex(role) { var el = input(role), out = root.querySelector('[data-theme-hex="' + role + '"]'); if (el && out) out.textContent = el.value.toUpperCase(); }
+    function setColor(role, rgb) { var el = input(role); if (el) { el.value = toHex(rgb[0], rgb[1], rgb[2]); showHex(role); markSwatches(); } }
+    root.addEventListener("input", function (e) { if (e.target.matches("[data-theme-color]")) { showHex(e.target.getAttribute("data-theme-color")); markSwatches(); } });
 
-    function extract(img) {
+    // Palette strip: the dominant colours found in the logo, each clickable to assign to the selected role.
+    var paletteBox = root.querySelector("[data-logo-palette]"), swatchBox = root.querySelector("[data-logo-swatches]");
+    function roleOf(hexValue) {
+      var roles = [];
+      Object.keys(colors).forEach(function (role) { var el = input(role); if (el && el.value.toLowerCase() === hexValue.toLowerCase()) roles.push(role === "dark" ? "dark" : role); });
+      return roles;
+    }
+    function markSwatches() {
+      if (!swatchBox) return;
+      swatchBox.querySelectorAll(".swatch").forEach(function (s) {
+        var roles = roleOf(s.getAttribute("data-hex")), tag = s.querySelector(".role");
+        if (tag) tag.textContent = roles.length ? roles.join(" + ") : "";
+      });
+    }
+    function renderPalette(list) {
+      if (!paletteBox || !swatchBox) return;
+      swatchBox.innerHTML = "";
+      list.slice(0, 8).forEach(function (c) {
+        var h = toHex(c.r, c.g, c.b);
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "swatch"; btn.setAttribute("data-hex", h); btn.title = "Use " + h.toUpperCase();
+        var dot = document.createElement("i"); dot.style.background = h;
+        var code = document.createElement("span"); code.textContent = h.toUpperCase();
+        var role = document.createElement("span"); role.className = "role";
+        btn.appendChild(dot); btn.appendChild(code); btn.appendChild(role);
+        btn.addEventListener("click", function () {
+          var sel = root.querySelector('input[name="paletteRole"]:checked');
+          var target = sel ? sel.value : "primary";
+          setColor(target, [c.r, c.g, c.b]);
+          if (target === "primary") setColor("dark", darken(c.r, c.g, c.b, 0.2));
+          applyPreview();
+        });
+        swatchBox.appendChild(btn);
+      });
+      paletteBox.hidden = list.length === 0;
+      markSwatches();
+    }
+    function turnOnTheme() { var sw = root.querySelector("#customTheme"); if (sw && !sw.checked) sw.checked = true; }
+
+    function extract(img, fromUpload) {
       try {
         var c = document.createElement("canvas"), n = 48;
         c.width = n; c.height = n;
@@ -578,6 +619,8 @@
           if (d > best && list[j].sat > 20) { best = d; accent = list[j]; }
         }
         setColor("accent", accent ? [accent.r, accent.g, accent.b] : [Math.min(255, primary.r + 60), Math.min(255, primary.g + 50), Math.min(255, primary.b + 20)]);
+        renderPalette(list);
+        if (fromUpload) turnOnTheme();
         applyPreview();
       } catch (x) { /* cross-origin or decode issue: leave colours as they are */ }
     }
@@ -593,8 +636,9 @@
       var f = e.target.files[0], url = URL.createObjectURL(f);
       showPreview(e.target.id, url);
       if (e.target.hasAttribute("data-logo-source")) {
+        // New logo: read its colours, fill the three fields, show the palette and switch the custom theme on.
         var img = new Image();
-        img.onload = function () { extract(img); };
+        img.onload = function () { extract(img, true); };
         img.src = url;
       }
     });
@@ -602,8 +646,9 @@
     if (suggest) suggest.addEventListener("click", function () {
       var src = document.querySelector('[data-logo-preview="logo"]') || document.querySelector('[data-logo-preview="logo-header"]');
       if (!src || !src.src) return;
-      var img = new Image(); img.onload = function () { extract(img); }; img.src = src.src;
+      var img = new Image(); img.onload = function () { extract(img, false); }; img.src = src.src;
     });
+    Object.keys(colors).forEach(showHex);
     applyPreview();
   }
 

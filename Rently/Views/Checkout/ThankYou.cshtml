@@ -1,8 +1,10 @@
+@inject Rently.Services.ICurrencyService Cur
 @model Row
 @{
     var b = Model;
     var id = b.Int("BookingId");
     var cur = b.Str("Currency");
+    string M(decimal aed) => Cur.Charged(b, aed); // shown in the currency the booking was charged in
     var status = b.Str("Status");
     var pendingOwner = status == BookingStatus.PendingOwnerApproval;
     var total = b.Dec("TotalAmount");
@@ -25,13 +27,14 @@
         </div>
 
         <div class="panel bg-mist p-3 mt-3">
-            <div class="d-flex justify-content-between gap-2"><span class="text-muted">@T["Rental total"]</span><span>@Fmt.Money(total, cur)</span></div>
+            <div class="d-flex justify-content-between gap-2"><span class="text-muted">@T["Rental total"]</span><span>@M(total)</span></div>
             @if (deposit > 0)
             {
-                <div class="d-flex justify-content-between gap-2 mt-1"><span class="text-muted">@T["Refundable deposit"]</span><span>@Fmt.Money(deposit, cur)</span></div>
+                <div class="d-flex justify-content-between gap-2 mt-1"><span class="text-muted">@T["Refundable deposit"]</span><span>@M(deposit)</span></div>
             }
             <hr class="my-2">
-            <div class="d-flex justify-content-between gap-2"><strong>@T["Paid today"]</strong><strong>@Fmt.Money(total + deposit, cur)</strong></div>
+            <div class="d-flex justify-content-between gap-2"><strong>@T["Paid today"]</strong><strong>@M(total + deposit)</strong></div>
+            @if (!Cur.ChargeCurrencyOf(b).IsBase) { <div class="small text-muted mt-1">@T.F("Charged in {0}.", Cur.ChargeCurrencyOf(b).Code) <span class="ltr">≈ @Fmt.Money(total + deposit, cur)</span></div> }
             @if (deposit > 0)
             {
                 <div class="small text-muted mt-2">@T["The deposit is held separately and returned after the rental, minus any approved deductions."]</div>

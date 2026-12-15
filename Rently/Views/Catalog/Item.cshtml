@@ -112,7 +112,7 @@
                 {
                     var hourly = l.Has("LateFeeHourly") ? l.Dec("LateFeeHourly") : Settings.GetDec(SettingKeys.LateHourlyFee, 20);
                     var cap = l.Has("LateFeeDailyMax") ? l.Dec("LateFeeDailyMax") : Settings.GetDec(SettingKeys.LateDailyMax, 150);
-                    <dt>@T["Late fee"]</dt><dd>@T.F("{0} per hour, up to {1} per day", Fmt.MoneyShort(hourly), Fmt.MoneyShort(cap))</dd>
+                    <dt>@T["Late fee"]</dt><dd>@T.F("{0} per hour, up to {1} per day", Cur.Show(Context, hourly), Cur.Show(Context, cap))</dd>
                 }
                 @if (l.Has("ReturnInstructions")) { <dt>@T["Instructions"]</dt><dd>@UI.Html(l.Str("ReturnInstructions"))</dd> }
             </dl>
@@ -206,7 +206,7 @@
         @if (l.Has("MonthlyPrice")) { <div>@T["Monthly"]<strong>@Cur.Show(Context, l.Dec("MonthlyPrice"))</strong></div> }
         <div>@T["Deposit"]<strong>@Cur.Show(Context, l.Dec("Deposit"))</strong></div>
     </div>
-    @if (showApprox) { <p class="small text-muted mt-2 mb-0">@T.F("Prices shown in {0} are approximate. Every booking is charged in AED.", displayCur)</p> }
+    @if (showApprox) { <p class="small text-muted mt-2 mb-0">@T.F("You shop in {0}: prices, checkout and your card charge are in {0}, with {1} tax rules.", displayCur, T.Msg(Cur.CurrentMarket(Context).Country))</p> }
     @if (Settings.GetBool(SettingKeys.AllowDiscounts, true) && (l.Has("Discount3Days") || l.Has("Discount7Days") || l.Has("Discount28Days")))
     {
         <div class="small text-muted mt-2">@T["Long-rental discounts:"]

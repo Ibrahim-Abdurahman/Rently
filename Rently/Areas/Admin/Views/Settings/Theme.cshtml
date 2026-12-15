@@ -21,7 +21,7 @@
                     <section class="panel mb-3"><div class="panel-head"><h2>Logo and images</h2></div><div class="panel-body">
                         <div class="row g-3">
                             @foreach (var (field, key, label, hint) in new[] {
-                                ("logo", SettingKeys.LogoFileId, "Logo", "Shown in the site header. PNG with transparency works best."),
+                                ("logo", SettingKeys.LogoFileId, "Logo", "Shown in the site header. PNG with transparency works best. Uploading a logo fills the colours below from it."),
                                 ("logoDark", SettingKeys.LogoDarkFileId, "Logo (dark backgrounds)", "Optional light version for dark areas."),
                                 ("favicon", SettingKeys.FaviconFileId, "Favicon", "The small browser-tab icon. 32×32 or 64×64 PNG."),
                                 ("ogImage", SettingKeys.OgImageFileId, "Social share image", "Shown when a page is shared. 1200×630 works best.") })
@@ -39,12 +39,23 @@
                         </div>
                     </div></section>
 
-                    <section class="panel mb-3"><div class="panel-head"><h2>Colours and fonts</h2><button class="btn btn-light btn-sm" type="button" data-suggest-from-logo>Suggest from logo</button></div><div class="panel-body">
+                    <section class="panel mb-3"><div class="panel-head"><h2>Colours and fonts</h2><button class="btn btn-light btn-sm" type="button" data-suggest-from-logo title="Read the colours from the current logo again">Suggest from logo</button></div><div class="panel-body">
                         <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="customTheme" name="brand.customTheme" value="true" @(on ? "checked" : "")><label class="form-check-label" for="customTheme">Use these colours and fonts across the site</label></div>
+                        <div class="logo-palette mb-3" data-logo-palette hidden>
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <div><strong>Colours found in your logo</strong><div class="small text-muted">The three fields below were filled from them. Click a swatch to use it as the selected role.</div></div>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Assign swatch to">
+                                    <input type="radio" class="btn-check" name="paletteRole" id="pr1" value="primary" checked><label class="btn btn-outline-secondary" for="pr1">Primary</label>
+                                    <input type="radio" class="btn-check" name="paletteRole" id="pr2" value="dark"><label class="btn btn-outline-secondary" for="pr2">Primary (dark)</label>
+                                    <input type="radio" class="btn-check" name="paletteRole" id="pr3" value="accent"><label class="btn btn-outline-secondary" for="pr3">Accent</label>
+                                </div>
+                            </div>
+                            <div class="swatches" data-logo-swatches></div>
+                        </div>
                         <div class="row g-3">
-                            <div class="col-sm-4"><label class="form-label" for="pc">Primary</label><input class="form-control form-control-color w-100" type="color" id="pc" name="brand.primaryColor" value="@primary" data-theme-color="primary"></div>
-                            <div class="col-sm-4"><label class="form-label" for="pd">Primary (dark)</label><input class="form-control form-control-color w-100" type="color" id="pd" name="brand.primaryDark" value="@dark" data-theme-color="dark"></div>
-                            <div class="col-sm-4"><label class="form-label" for="ac">Accent</label><input class="form-control form-control-color w-100" type="color" id="ac" name="brand.accentColor" value="@accent" data-theme-color="accent"></div>
+                            <div class="col-sm-4"><label class="form-label" for="pc">Primary</label><input class="form-control form-control-color w-100" type="color" id="pc" name="brand.primaryColor" value="@primary" data-theme-color="primary"><div class="form-text ltr" data-theme-hex="primary">@primary</div></div>
+                            <div class="col-sm-4"><label class="form-label" for="pd">Primary (dark)</label><input class="form-control form-control-color w-100" type="color" id="pd" name="brand.primaryDark" value="@dark" data-theme-color="dark"><div class="form-text ltr" data-theme-hex="dark">@dark</div></div>
+                            <div class="col-sm-4"><label class="form-label" for="ac">Accent</label><input class="form-control form-control-color w-100" type="color" id="ac" name="brand.accentColor" value="@accent" data-theme-color="accent"><div class="form-text ltr" data-theme-hex="accent">@accent</div></div>
                             <div class="col-sm-6"><label class="form-label" for="fs">Font style</label>
                                 <select class="form-select" id="fs" name="brand.fontStyle" data-theme-font>
                                     @foreach (var f in new[] { "Default", "Modern", "Classic", "Rounded" }) { <option value="@f" selected="@(V(SettingKeys.FontStyle) == f)">@f</option> }

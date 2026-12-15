@@ -207,11 +207,11 @@ INSERT INTO dbo.Currencies (Code, NameEn, NameAr, Symbol, DecimalPlaces, RateToB
     ('INR', N'Indian Rupee', N'روبية هندية', N'₹', 2, 0.044000, 0, 1, 10, SYSUTCDATETIME());
 
 -- Per-country tax rates (QA F-07), admin-editable. Operating country selects the VAT applied at checkout.
-INSERT INTO dbo.TaxRates (Country, NameAr, RatePercent, IsActive, SortOrder) VALUES
-    (N'United Arab Emirates', N'الإمارات العربية المتحدة', 5.00, 1, 1), (N'Saudi Arabia', N'السعودية', 15.00, 1, 2),
-    (N'Bahrain', N'البحرين', 10.00, 1, 3), (N'Oman', N'عمان', 5.00, 1, 4), (N'Qatar', N'قطر', 0.00, 1, 5),
-    (N'Kuwait', N'الكويت', 0.00, 1, 6), (N'United States', N'الولايات المتحدة', 0.00, 1, 7),
-    (N'United Kingdom', N'المملكة المتحدة', 0.00, 1, 8), (N'Eurozone', N'منطقة اليورو', 0.00, 1, 9), (N'India', N'الهند', 0.00, 1, 10);
+INSERT INTO dbo.TaxRates (Country, NameAr, RatePercent, CurrencyCode, IsActive, SortOrder) VALUES
+    (N'United Arab Emirates', N'الإمارات العربية المتحدة', 5.00, 'AED', 1, 1), (N'Saudi Arabia', N'السعودية', 15.00, 'SAR', 1, 2),
+    (N'Bahrain', N'البحرين', 10.00, 'BHD', 1, 3), (N'Oman', N'عمان', 5.00, 'OMR', 1, 4), (N'Qatar', N'قطر', 0.00, 'QAR', 1, 5),
+    (N'Kuwait', N'الكويت', 0.00, 'KWD', 1, 6), (N'United States', N'الولايات المتحدة', 0.00, 'USD', 1, 7),
+    (N'United Kingdom', N'المملكة المتحدة', 0.00, 'GBP', 1, 8), (N'Eurozone', N'منطقة اليورو', 0.00, 'EUR', 1, 9), (N'India', N'الهند', 0.00, 'INR', 1, 10);
 INSERT INTO dbo.SystemSettings ([Key], Category, Value, IsSecret, UpdatedBy) VALUES (N'pricing.operatingCountry', N'pricing', N'United Arab Emirates', 0, N'System');
 
 INSERT INTO dbo.Categories (Slug, Name, Description, Icon, ImagePath, SortOrder, IsFeatured) VALUES (N'electronics', N'Electronics and Gadgets', N'Laptops, consoles, projectors and smart devices for work trips, gaming weekends and presentations.', N'laptop', N'/images/categories/electronics.svg', 1, 1);

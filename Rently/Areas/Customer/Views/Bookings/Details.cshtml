@@ -1,3 +1,4 @@
+@inject Rently.Services.ICurrencyService Cur
 @model BookingDetailVm
 @{
     var b = Model.Booking;
@@ -8,6 +9,7 @@
         or BookingStatus.ReturnDue or BookingStatus.Overdue or BookingStatus.Returned or BookingStatus.Completed or BookingStatus.Disputed;
     var showExact = confirmedOrLater || !Settings.GetBool(SettingKeys.HideExactAddress, true);
     var cur = b.Str("Currency");
+    string M(decimal aed) => Cur.Charged(b, aed); // shown in the currency the booking was charged in
     var renterPickupDone = Model.Handovers.Any(h => h.Str("Stage") == "Pickup" && h.Str("Party") == "Renter");
     var renterReturnDone = Model.Handovers.Any(h => h.Str("Stage") == "Return" && h.Str("Party") == "Renter");
     var openDispute = Model.Disputes.FirstOrDefault(d => d.Str("Status") is "Open" or "Under Review");
@@ -41,7 +43,7 @@
 }
 @if (status == BookingStatus.Overdue)
 {
-    @UI.Notice(T.F("This rental is overdue. Please return the item now. Late fees so far: {0}.", Fmt.Money(b.Dec("LateFeeAmount"), cur)), "danger")
+    @UI.Notice(T.F("This rental is overdue. Please return the item now. Late fees so far: {0}.", M(b.Dec("LateFeeAmount"))), "danger")
     <div class="mb-3"></div>
 }
 @if (status == BookingStatus.PendingOwnerApproval)
@@ -87,7 +89,7 @@
                         <div class="fw-600">@Fmt.DateTime(b.Date("EndUtc"))</div>
                         <div>@(showExact ? b.Str("ReturnLocationText") : b.Str("PickupPublicArea"))</div>
                         @if (showExact && b.Has("ReturnInstructions")) { <div class="small mt-1">@UI.Html(b.Str("ReturnInstructions"))</div> }
-                        <div class="small text-muted mt-1">@T.F("Grace period {0} min, then {1}/hour (max {2}/day).", b.Int("GraceMinutes"), Fmt.Money(b.Dec("LateFeeHourly"), cur), Fmt.Money(b.Dec("LateFeeDailyMax"), cur))</div>
+                        <div class="small text-muted mt-1">@T.F("Grace period {0} min, then {1}/hour (max {2}/day).", b.Int("GraceMinutes"), M(b.Dec("LateFeeHourly")), M(b.Dec("LateFeeDailyMax")))</div>
                     </div>
                 </div>
                 @if (Model.Handovers.Count > 0)
@@ -139,11 +141,11 @@
                     @foreach (var e in Model.Extensions)
                     {
                         <div class="d-flex justify-content-between align-items-center border-bottom py-2 flex-wrap gap-2">
-                            <div><div class="fw-600">@T.F("Until {0}", Fmt.DateTime(e.Date("RequestedEndUtc")))</div><div class="small text-muted">@T.F("{0} extra day(s)", e.Int("ExtraDays")) · @T.F("{0} incl. VAT", Fmt.Money(e.Dec("ExtraAmount") + e.Dec("VatAmount"), cur))@(e.Has("DecisionReason") ? " · " + e.Str("DecisionReason") : "")</div></div>
+                            <div><div class="fw-600">@T.F("Until {0}", Fmt.DateTime(e.Date("RequestedEndUtc")))</div><div class="small text-muted">@T.F("{0} extra day(s)", e.Int("ExtraDays")) · @T.F("{0} incl. VAT", M(e.Dec("ExtraAmount") + e.Dec("VatAmount")))@(e.Has("DecisionReason") ? " · " + e.Str("DecisionReason") : "")</div></div>
                             <div class="d-flex gap-2 align-items-center">@UI.Status(e.Str("Status"))
                                 @if (e.Str("Status") == "Approved")
                                 {
-                                    <form method="post" action="/customer/extensions/@e.Int("ExtensionId")/pay">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm" type="submit">@T.F("Pay {0}", Fmt.Money(e.Dec("ExtraAmount") + e.Dec("VatAmount"), cur))</button></form>
+                                    <form method="post" action="/customer/extensions/@e.Int("ExtensionId")/pay">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm" type="submit">@T.F("Pay {0}", M(e.Dec("ExtraAmount") + e.Dec("VatAmount")))</button></form>
                                 }
                             </div>
                         </div>
@@ -197,7 +199,7 @@
                     {
                         var did = d.Int("DisputeId");
                         <div class="border rounded p-3 mb-3">
-                            <div class="d-flex justify-content-between flex-wrap gap-2"><div><span class="fw-600">@d.Str("DisputeRef") · @T[d.Str("DisputeType")]</span><div class="small text-muted">@T.F("Raised by {0} on {1} · claim {2} · decision due {3}", T[d.Str("RaisedByType")], Fmt.Date(d.Date("CreatedUtc")), Fmt.Money(d.Dec("ClaimAmount"), cur), Fmt.Date(d.Date("DecisionDueUtc")))</div></div>@UI.Status(d.Str("Status"))</div>
+                            <div class="d-flex justify-content-between flex-wrap gap-2"><div><span class="fw-600">@d.Str("DisputeRef") · @T[d.Str("DisputeType")]</span><div class="small text-muted">@T.F("Raised by {0} on {1} · claim {2} · decision due {3}", T[d.Str("RaisedByType")], Fmt.Date(d.Date("CreatedUtc")), M(d.Dec("ClaimAmount")), Fmt.Date(d.Date("DecisionDueUtc")))</div></div>@UI.Status(d.Str("Status"))</div>
                             <p class="small mt-2 mb-2">@d.Str("Description")</p>
                             @if (d.Has("Decision")) { @UI.Notice(T["Decision:"] + " " + T[d.Str("Decision")] + " – " + d.Str("DecisionReason"), "info") }
                             @{ var ev = Model.Evidence.Where(x => x.Int("DisputeId") == did).ToList(); }
@@ -277,20 +279,20 @@
             <div class="panel-head"><h2>@T["Price breakdown"]</h2></div>
             <div class="panel-body">
                 @{
-                    var rows = new List<(string, string, string)> { (T["Rental"] + " – " + b.Str("PriceBasis"), Fmt.Money(b.Dec("RentalAmount"), cur), "") };
-                    if (b.Dec("DiscountAmount") > 0) rows.Add((T["Discount"] + (b.Has("PromotionCode") ? " (" + b.Str("PromotionCode") + ")" : ""), "−" + Fmt.Money(b.Dec("DiscountAmount"), cur), "neg"));
-                    if (b.Dec("AdditionalFees") > 0) rows.Add(("Additional charges", Fmt.Money(b.Dec("AdditionalFees"), cur), ""));
-                    rows.Add(("Service fee", Fmt.Money(b.Dec("ServiceFee"), cur), ""));
-                    rows.Add((T.F("VAT {0}%", b.Dec("VatRate").ToString("0.##")), Fmt.Money(b.Dec("VatAmount"), cur), "muted"));
-                    if (b.Dec("LateFeeAmount") > 0) rows.Add(("Late fee (from deposit)", Fmt.Money(b.Dec("LateFeeAmount"), cur), "neg"));
+                    var rows = new List<(string, string, string)> { (T["Rental"] + " – " + b.Str("PriceBasis"), M(b.Dec("RentalAmount")), "") };
+                    if (b.Dec("DiscountAmount") > 0) rows.Add((T["Discount"] + (b.Has("PromotionCode") ? " (" + b.Str("PromotionCode") + ")" : ""), "−" + M(b.Dec("DiscountAmount")), "neg"));
+                    if (b.Dec("AdditionalFees") > 0) rows.Add(("Additional charges", M(b.Dec("AdditionalFees")), ""));
+                    rows.Add(("Service fee", M(b.Dec("ServiceFee")), ""));
+                    rows.Add((T.F("VAT {0}%", b.Dec("VatRate").ToString("0.##")), M(b.Dec("VatAmount")), "muted"));
+                    if (b.Dec("LateFeeAmount") > 0) rows.Add(("Late fee (from deposit)", M(b.Dec("LateFeeAmount")), "neg"));
                 }
-                @UI.Ledger(rows, ("Rental total", Fmt.Money(b.Dec("TotalAmount"), cur)))
+                @UI.Ledger(rows, ("Rental total", M(b.Dec("TotalAmount"))))
                 @if (b.Dec("DepositAmount") > 0)
                 {
                     <div class="mt-3"></div>
-                    @UI.Held(Fmt.Money(b.Dec("DepositAmount"), cur), dep is null
+                    @UI.Held(M(b.Dec("DepositAmount")), dep is null
                         ? "Collected with your payment and held separately – not rent. Returned after the rental, minus any approved deductions."
-                        : T.F("Status: {0}.", T[dep.Str("Status")]) + (dep.Dec("DeductedAmount") > 0 ? " " + T.F("Deducted {0}.", Fmt.Money(dep.Dec("DeductedAmount"), cur)) : "") + (dep.Dec("ReleasedAmount") > 0 ? " " + T.F("Released {0}.", Fmt.Money(dep.Dec("ReleasedAmount"), cur)) : "") + (dep.Has("ReleaseDueUtc") && dep.Str("Status") == "Refundable" ? " " + T.F("Release due {0}.", Fmt.DateTime(dep.Date("ReleaseDueUtc"))) : ""))
+                        : T.F("Status: {0}.", T[dep.Str("Status")]) + (dep.Dec("DeductedAmount") > 0 ? " " + T.F("Deducted {0}.", M(dep.Dec("DeductedAmount"))) : "") + (dep.Dec("ReleasedAmount") > 0 ? " " + T.F("Released {0}.", M(dep.Dec("ReleasedAmount"))) : "") + (dep.Has("ReleaseDueUtc") && dep.Str("Status") == "Refundable" ? " " + T.F("Release due {0}.", Fmt.DateTime(dep.Date("ReleaseDueUtc"))) : ""))
                 }
             </div>
         </section>
@@ -313,11 +315,11 @@
                 <div class="panel-body small">
                     @foreach (var p in Model.Payments)
                     {
-                        <div class="d-flex justify-content-between border-bottom py-1"><span>@p.Str("PaymentRef") · @T[p.Str("Purpose")]@(p.Str("Provider") == "Sandbox" ? " (" + T["Sandbox"] + ")" : "")</span><span>@Fmt.Money(p.Dec("Amount"), cur) @UI.Status(p.Str("Status"))</span></div>
+                        <div class="d-flex justify-content-between border-bottom py-1"><span>@p.Str("PaymentRef") · @T[p.Str("Purpose")]@(p.Str("Provider") == "Sandbox" ? " (" + T["Sandbox"] + ")" : "")</span><span>@(p.Has("ChargeAmount") ? Cur.FormatNative(p.Dec("ChargeAmount"), p.Str("ChargeCurrency")) : M(p.Dec("Amount"))) @UI.Status(p.Str("Status"))</span></div>
                     }
                     @foreach (var r in Model.Refunds)
                     {
-                        <div class="d-flex justify-content-between border-bottom py-1"><span>@r.Str("RefundRef") · @T[r.Str("Kind") == "Deposit" ? "Deposit return" : "Refund"]</span><span>@Fmt.Money(r.Dec("Amount"), cur) @UI.Status(r.Str("Status"))</span></div>
+                        <div class="d-flex justify-content-between border-bottom py-1"><span>@r.Str("RefundRef") · @T[r.Str("Kind") == "Deposit" ? "Deposit return" : "Refund"]</span><span>@M(r.Dec("Amount")) @UI.Status(r.Str("Status"))</span></div>
                     }
                     <div class="mt-2"><a href="/customer/refunds">@T["How refunds work"]</a></div>
                 </div>
@@ -332,7 +334,7 @@
                     @if (Model.CancelPreview is { } cp)
                     {
                         <p class="small mb-1">@T.Msg(cp.Rule)</p>
-                        <p class="small">@T["You'd get back"] <strong>@Fmt.Money(cp.Total, cur)</strong>@(b.Dec("DepositAmount") > 0 ? " " + T.F("plus your deposit of {0}", Fmt.Money(b.Dec("DepositAmount"), cur)) : "").</p>
+                        <p class="small">@T["You'd get back"] <strong>@M(cp.Total)</strong>@(b.Dec("DepositAmount") > 0 ? " " + T.F("plus your deposit of {0}", M(b.Dec("DepositAmount"))) : "").</p>
                     }
                     <form method="post" action="/customer/bookings/@id/cancel" data-confirm="@T["Cancel this booking? This can't be undone."]" data-danger data-confirm-button="@T["Cancel booking"]">
                         @Html.AntiForgeryToken()

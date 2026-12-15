@@ -65,9 +65,10 @@ public sealed class PaymentService : IPaymentService
     private readonly IAuditService _audit;
     private readonly ILogger<PaymentService> _log;
     private readonly IConfiguration _cfg;
+    private readonly ICurrencyService _cur;
 
-    public PaymentService(IDb db, ISettingsService s, IHttpClientFactory http, IServiceProvider sp, IAuditService audit, ILogger<PaymentService> log, IConfiguration cfg)
-    { _db = db; _s = s; _http = http; _sp = sp; _audit = audit; _log = log; _cfg = cfg; }
+    public PaymentService(IDb db, ISettingsService s, IHttpClientFactory http, IServiceProvider sp, IAuditService audit, ILogger<PaymentService> log, IConfiguration cfg, ICurrencyService cur)
+    { _db = db; _s = s; _http = http; _sp = sp; _audit = audit; _log = log; _cfg = cfg; _cur = cur; }
 
     public string Mode => _s.Get(SettingKeys.PaymentMode);
     private bool IsSandbox => Mode == "Sandbox";
@@ -85,21 +86,36 @@ public sealed class PaymentService : IPaymentService
         if (b.DateOrNull("ReservationExpiresUtc") is { } exp && exp < DateTime.UtcNow) throw new BusinessException("Your checkout hold has expired. Start the booking again.");
         var lines = new List<(string Name, decimal Amount)> { ($"{b.Str("ListingName")} – {b.Str("BookingRef")} ({b.Int("Days")} day(s), incl. VAT and fees)", b.Dec("TotalAmount")) };
         if (b.Dec("DepositAmount") > 0) lines.Add(("Refundable security deposit (held, returned after the rental)", b.Dec("DepositAmount")));
-        return await StartAsync(bookingId, null, "Booking", b.Dec("TotalAmount"), b.Dec("DepositAmount"), b.Str("Currency"), lines, $"/checkout/{bookingId}");
+        return await StartAsync(bookingId, null, "Booking", b.Dec("TotalAmount"), b.Dec("DepositAmount"), b.Str("Currency"), b, lines, $"/checkout/{bookingId}");
     }
 
     public async Task<CheckoutStart> StartExtensionCheckoutAsync(int extensionId, int userId)
     {
-        var e = await _db.QuerySingleAsync(@"SELECT e.*, b.Currency, b.BookingRef FROM dbo.BookingExtensions e JOIN dbo.Bookings b ON b.BookingId = e.BookingId
+        var e = await _db.QuerySingleAsync(@"SELECT e.*, b.Currency, b.BookingRef, b.ChargeCurrency, b.ChargeFxRate FROM dbo.BookingExtensions e JOIN dbo.Bookings b ON b.BookingId = e.BookingId
                                              WHERE e.ExtensionId = @extensionId AND b.RenterUserId = @userId", new { extensionId, userId }) ?? throw new BusinessException("Extension not found.");
         if (e.Str("Status") != "Approved") throw new BusinessException("This extension isn't waiting for payment.");
         var amount = e.Dec("ExtraAmount") + e.Dec("VatAmount");
-        return await StartAsync(e.Int("BookingId"), extensionId, "Extension", amount, 0, e.Str("Currency"),
+        return await StartAsync(e.Int("BookingId"), extensionId, "Extension", amount, 0, e.Str("Currency"), e,
             new List<(string, decimal)> { ($"Extension of {e.Str("BookingRef")} by {e.Int("ExtraDays")} day(s), incl. VAT", amount) }, $"/customer/bookings/{e.Int("BookingId")}");
     }
 
-    private async Task<CheckoutStart> StartAsync(int bookingId, int? extensionId, string purpose, decimal rent, decimal deposit, string currency, List<(string Name, decimal Amount)> lines, string cancelPath)
+    /// <summary>The currency the customer actually pays in. Bookings made from another market carry ChargeCurrency and the
+    /// rate frozen at booking time; everything is converted from the base-currency ledger amounts at that rate.</summary>
+    private (Currency Cur, decimal Rate) ChargeTerms(Row booking)
     {
+        var cur = _cur.ChargeCurrencyOf(booking);
+        var rate = booking.Has("ChargeFxRate") ? booking.Dec("ChargeFxRate") : cur.RateToBase;
+        return (cur, cur.IsBase ? 1m : rate);
+    }
+
+    private async Task<CheckoutStart> StartAsync(int bookingId, int? extensionId, string purpose, decimal rent, decimal deposit, string currency, Row booking, List<(string Name, decimal Amount)> lines, string cancelPath)
+    {
+        // Amounts the card is charged: the ledger amounts converted into the booking's charge currency. The charged total is the
+        // sum of the converted line items so it matches the provider's amount_total exactly.
+        var (chargeCur, chargeRate) = ChargeTerms(booking);
+        var chargeLines = lines.Select(l => (l.Name, Amount: _cur.FromBaseAt(l.Amount, chargeCur.Code, chargeRate))).ToList();
+        var chargeAmount = chargeLines.Sum(l => l.Amount);
+        var chargeCode = chargeCur.Code;
         // Reuse a pending payment for the same booking/purpose so double clicks don't create duplicates.
         var pending = await _db.QuerySingleAsync(@"SELECT TOP 1 PaymentRef, ProviderSessionId, Provider, CreatedUtc FROM dbo.Payments WHERE BookingId = @bookingId AND Purpose = @purpose
                                                    AND (@extensionId IS NULL OR ExtensionId = @extensionId) AND Status = N'Pending' ORDER BY PaymentId DESC", new { bookingId, purpose, extensionId });
@@ -108,9 +124,9 @@ public sealed class PaymentService : IPaymentService
         if (IsSandbox)
         {
             if (pending is not null && pending.Str("Provider") == "Sandbox") return new CheckoutStart($"/checkout/sandbox/{pending.Str("PaymentRef")}", pending.Str("PaymentRef"), true);
-            await _db.ExecuteAsync(@"INSERT INTO dbo.Payments (PaymentRef, BookingId, ExtensionId, Purpose, Provider, Mode, Amount, RentPortion, DepositPortion, Currency, Status)
-                                     VALUES (@paymentRef, @bookingId, @extensionId, @purpose, N'Sandbox', N'Test', @amount, @rent, @deposit, @currency, N'Pending')",
-                new { paymentRef, bookingId, extensionId, purpose, amount = rent + deposit, rent, deposit, currency });
+            await _db.ExecuteAsync(@"INSERT INTO dbo.Payments (PaymentRef, BookingId, ExtensionId, Purpose, Provider, Mode, Amount, RentPortion, DepositPortion, Currency, ChargeCurrency, ChargeAmount, Status)
+                                     VALUES (@paymentRef, @bookingId, @extensionId, @purpose, N'Sandbox', N'Test', @amount, @rent, @deposit, @currency, @chargeCode, @chargeAmount, N'Pending')",
+                new { paymentRef, bookingId, extensionId, purpose, amount = rent + deposit, rent, deposit, currency, chargeCode, chargeAmount });
             return new CheckoutStart($"/checkout/sandbox/{paymentRef}", paymentRef, true);
         }
         var key = _s.GetSecret(SettingKeys.StripeSecretKey) ?? throw new BusinessException("Online payment is not available right now. Please try again later.");
@@ -131,18 +147,18 @@ public sealed class PaymentService : IPaymentService
             new("payment_intent_data[metadata][payment_ref]", paymentRef),
             new("expires_at", DateTimeOffset.UtcNow.AddMinutes(31).ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture)),
         };
-        for (var i = 0; i < lines.Count; i++)
+        for (var i = 0; i < chargeLines.Count; i++)
         {
             form.Add(new($"line_items[{i}][quantity]", "1"));
-            form.Add(new($"line_items[{i}][price_data][currency]", currency.ToLowerInvariant()));
-            form.Add(new($"line_items[{i}][price_data][unit_amount]", Pricing.ToMinorUnits(lines[i].Amount).ToString(CultureInfo.InvariantCulture)));
-            form.Add(new($"line_items[{i}][price_data][product_data][name]", lines[i].Name.Length > 250 ? lines[i].Name[..250] : lines[i].Name));
+            form.Add(new($"line_items[{i}][price_data][currency]", chargeCode.ToLowerInvariant()));
+            form.Add(new($"line_items[{i}][price_data][unit_amount]", Pricing.ToMinorUnits(chargeLines[i].Amount, chargeCur.DecimalPlaces).ToString(CultureInfo.InvariantCulture)));
+            form.Add(new($"line_items[{i}][price_data][product_data][name]", chargeLines[i].Name.Length > 250 ? chargeLines[i].Name[..250] : chargeLines[i].Name));
         }
         var session = await PostAsync("v1/checkout/sessions", form, key, paymentRef);
         var sessionId = session.GetProperty("id").GetString()!;
-        await _db.ExecuteAsync(@"INSERT INTO dbo.Payments (PaymentRef, BookingId, ExtensionId, Purpose, Provider, Mode, ProviderSessionId, Amount, RentPortion, DepositPortion, Currency, Status)
-                                 VALUES (@paymentRef, @bookingId, @extensionId, @purpose, N'Stripe', @mode, @sessionId, @amount, @rent, @deposit, @currency, N'Pending')",
-            new { paymentRef, bookingId, extensionId, purpose, mode, sessionId, amount = rent + deposit, rent, deposit, currency });
+        await _db.ExecuteAsync(@"INSERT INTO dbo.Payments (PaymentRef, BookingId, ExtensionId, Purpose, Provider, Mode, ProviderSessionId, Amount, RentPortion, DepositPortion, Currency, ChargeCurrency, ChargeAmount, Status)
+                                 VALUES (@paymentRef, @bookingId, @extensionId, @purpose, N'Stripe', @mode, @sessionId, @amount, @rent, @deposit, @currency, @chargeCode, @chargeAmount, N'Pending')",
+            new { paymentRef, bookingId, extensionId, purpose, mode, sessionId, amount = rent + deposit, rent, deposit, currency, chargeCode, chargeAmount });
         return new CheckoutStart(session.GetProperty("url").GetString()!, paymentRef, false);
     }
 
@@ -249,10 +265,14 @@ public sealed class PaymentService : IPaymentService
         if (p is null) return "Unknown session";
         var amountTotal = session.TryGetProperty("amount_total", out var at) ? at.GetInt64() : -1;
         var currency = session.TryGetProperty("currency", out var cu) ? cu.GetString() : null;
-        if (amountTotal != Pricing.ToMinorUnits(p.Dec("Amount")) || !string.Equals(currency, p.Str("Currency"), StringComparison.OrdinalIgnoreCase))
+        // The session was created in the charge currency (what the card paid); older payments only have the ledger amount.
+        var charged = p.Has("ChargeCurrency") && p.Has("ChargeAmount") ? _cur.Find(p.Str("ChargeCurrency")) : null;
+        var expectedCur = charged?.Code ?? p.Str("Currency");
+        var expectedMinor = charged is null ? Pricing.ToMinorUnits(p.Dec("Amount")) : Pricing.ToMinorUnits(p.Dec("ChargeAmount"), charged.DecimalPlaces);
+        if (amountTotal != expectedMinor || !string.Equals(currency, expectedCur, StringComparison.OrdinalIgnoreCase))
         {
-            _log.LogError("Amount mismatch for {Ref}: expected {Expected} {Cur}, got {Got} {GotCur}", p.Str("PaymentRef"), p.Dec("Amount"), p.Str("Currency"), amountTotal, currency);
-            await _audit.SecurityEventAsync("PaymentAmountMismatch", p.Str("PaymentRef"), $"Expected {p.Dec("Amount")} got {amountTotal}");
+            _log.LogError("Amount mismatch for {Ref}: expected {Expected} {Cur}, got {Got} {GotCur}", p.Str("PaymentRef"), expectedMinor, expectedCur, amountTotal, currency);
+            await _audit.SecurityEventAsync("PaymentAmountMismatch", p.Str("PaymentRef"), $"Expected {expectedMinor} {expectedCur} got {amountTotal} {currency}");
             return "Amount mismatch – not applied";
         }
         string? intentId = null, last4 = null, method = null;
@@ -351,7 +371,8 @@ public sealed class PaymentService : IPaymentService
 
     public async Task<int> ProcessPendingRefundsAsync(CancellationToken ct)
     {
-        var rows = await _db.QueryAsync(@"SELECT TOP 20 r.RefundId, r.Amount, r.IdempotencyKey, r.ProviderRefundId, p.Provider, p.ProviderPaymentId, p.Mode FROM dbo.Refunds r
+        var rows = await _db.QueryAsync(@"SELECT TOP 20 r.RefundId, r.Amount, r.IdempotencyKey, r.ProviderRefundId, p.Provider, p.ProviderPaymentId, p.Mode,
+                                                 p.Amount AS PaidAmount, p.ChargeCurrency, p.ChargeAmount FROM dbo.Refunds r
                                           JOIN dbo.Payments p ON p.PaymentId = r.PaymentId WHERE r.Status = N'Pending' ORDER BY r.RefundId", null, null, ct);
         var done = 0;
         foreach (var r in rows)
@@ -369,10 +390,17 @@ public sealed class PaymentService : IPaymentService
             if (key is null) continue;
             try
             {
+                // Refund in the currency the card was charged in: the same share of the charged amount as the ledger refund is of the ledger payment.
+                var refundMinor = Pricing.ToMinorUnits(r.Dec("Amount"));
+                if (r.Has("ChargeCurrency") && r.Has("ChargeAmount") && r.Dec("PaidAmount") > 0 && _cur.Find(r.Str("ChargeCurrency")) is { } rc && !rc.IsBase)
+                {
+                    var share = Math.Min(r.Dec("ChargeAmount"), decimal.Round(r.Dec("ChargeAmount") * r.Dec("Amount") / r.Dec("PaidAmount"), rc.DecimalPlaces, MidpointRounding.AwayFromZero));
+                    refundMinor = Pricing.ToMinorUnits(share, rc.DecimalPlaces);
+                }
                 var form = new List<KeyValuePair<string, string>>
                 {
                     new("payment_intent", r.Str("ProviderPaymentId")),
-                    new("amount", Pricing.ToMinorUnits(r.Dec("Amount")).ToString(CultureInfo.InvariantCulture)),
+                    new("amount", refundMinor.ToString(CultureInfo.InvariantCulture)),
                     new("metadata[refund_id]", id.ToString(CultureInfo.InvariantCulture)),
                 };
                 var res = await PostAsync("v1/refunds", form, key, "refund-" + r.Str("IdempotencyKey"));

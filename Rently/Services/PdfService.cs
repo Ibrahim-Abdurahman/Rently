@@ -23,9 +23,11 @@ public sealed class PdfService : IPdfService
     private readonly IConfiguration _cfg;
     private const string Brand = "#0B4A3F";
 
-    public PdfService(IDb db, ISettingsService s, IConfiguration cfg)
+    private readonly ICurrencyService _cur;
+
+    public PdfService(IDb db, ISettingsService s, IConfiguration cfg, ICurrencyService cur)
     {
-        _db = db; _s = s; _cfg = cfg; _fmt = new Fmt(s);
+        _db = db; _s = s; _cfg = cfg; _cur = cur; _fmt = new Fmt(s);
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
@@ -124,6 +126,13 @@ public sealed class PdfService : IPdfService
                     t.Cell().BorderBottom(1).PaddingVertical(3).AlignRight().Text(_fmt.Money(b.Dec("TotalAmount"), b.Str("Currency"))).Bold();
                     if (b.Dec("DepositAmount") > 0) Line("Security deposit (refundable – not a charge, held separately)", b.Dec("DepositAmount"));
                     if (b.Dec("LateFeeAmount") > 0) Line("Late return fee (taken from deposit)", b.Dec("LateFeeAmount"));
+                    // Bookings made from another market are charged in that market's currency at the rate frozen on the booking.
+                    var chargeCur = _cur.ChargeCurrencyOf(b);
+                    if (!chargeCur.IsBase)
+                    {
+                        t.Cell().PaddingVertical(3).Text($"Charged in {chargeCur.Code} (1 {chargeCur.Code} = {b.Dec("ChargeFxRate"):0.####} {b.Str("Currency")}; tax country {b.StrOrNull("TaxCountry")})").FontSize(9);
+                        t.Cell().PaddingVertical(3).AlignRight().Text(_cur.Charged(b, b.Dec("TotalAmount") + b.Dec("DepositAmount"))).FontSize(9).SemiBold();
+                    }
                 });
                 col.Item().PaddingTop(6).Text("Payments").SemiBold();
                 foreach (var pay in payments)

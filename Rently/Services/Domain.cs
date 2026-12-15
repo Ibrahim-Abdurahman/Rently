@@ -164,4 +164,6 @@ public static class Pricing
 
     /// <summary>Converts AED to fils for Stripe.</summary>
     public static long ToMinorUnits(decimal amount) => (long)Math.Round(amount * 100m, 0, MidpointRounding.AwayFromZero);
+    /// <summary>Minor units for a currency with <paramref name="decimals"/> decimal places (e.g. 3 for KWD/BHD/OMR, 0 for JPY).</summary>
+    public static long ToMinorUnits(decimal amount, int decimals) => (long)Math.Round(amount * (decimal)Math.Pow(10, Math.Clamp(decimals, 0, 4)), 0, MidpointRounding.AwayFromZero);
 }

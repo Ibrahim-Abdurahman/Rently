@@ -5,7 +5,8 @@ using Rently.Services;
 
 namespace Rently.Controllers;
 
-/// <summary>Display-currency switcher for the public site. Money is still settled in AED; this changes shown prices only.</summary>
+/// <summary>Market switcher for the public site. Choosing a country sets the currency the visitor sees, books and
+/// pays in, and the tax rate applied at checkout. The ledger itself stays in the base currency (AED).</summary>
 [Route("currency")]
 public sealed class CurrencyController : AppController
 {
@@ -14,10 +15,20 @@ public sealed class CurrencyController : AppController
 
     [HttpPost("")]
     [ValidateAntiForgeryToken]
-    public IActionResult Set(string? cur, string? returnUrl)
+    public IActionResult Set(string? market, string? cur, string? returnUrl)
     {
-        if (_cur.Find(cur) is { IsActive: true } c)
-            Response.Cookies.Append(ICurrencyService.Cookie, c.Code, new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax, Secure = Request.IsHttps });
+        var opts = new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax, Secure = Request.IsHttps };
+        if (_cur.FindMarket(market) is { IsActive: true } m && _cur.Find(m.CurrencyCode) is { IsActive: true })
+        {
+            Response.Cookies.Append(ICurrencyService.MarketCookie, m.Country, opts);
+            Response.Cookies.Delete(ICurrencyService.Cookie);
+        }
+        else if (_cur.Find(cur) is { IsActive: true } c && _cur.Markets.FirstOrDefault(x => x.CurrencyCode == c.Code) is { } byCur)
+        {
+            // Legacy currency-only form: map to the first market trading in that currency.
+            Response.Cookies.Append(ICurrencyService.MarketCookie, byCur.Country, opts);
+            Response.Cookies.Delete(ICurrencyService.Cookie);
+        }
         return LocalRedirect(HtmlSanitizer.IsLocalUrl(returnUrl) ? returnUrl! : "/");
     }
 }

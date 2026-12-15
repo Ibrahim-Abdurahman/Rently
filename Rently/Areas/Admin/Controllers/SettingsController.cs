@@ -54,8 +54,9 @@ public sealed class SettingsController : AdminBaseController
                 return View(V + "Currencies.cshtml", page);
             case "tax":
                 ViewData["CanEdit"] = await Can("Settings.Edit");
-                ViewData["TaxRates"] = await _db.QueryAsync("SELECT Country, NameAr, RatePercent, IsActive, SortOrder FROM dbo.TaxRates ORDER BY SortOrder, Country");
+                ViewData["TaxRates"] = await _db.QueryAsync("SELECT Country, NameAr, RatePercent, CurrencyCode, IsActive, SortOrder FROM dbo.TaxRates ORDER BY SortOrder, Country");
                 ViewData["OperatingCountry"] = OperatingCountry();
+                ViewData["Currencies"] = _currencies.Active;
                 return View(V + "Tax.cshtml", page);
         }
         var values = page.Sections.SelectMany(s => s.Fields).ToDictionary(f => f.Key, f => f.Type == FieldType.Secret ? (_s.HasSecret(f.Key) ? "set" : null) : _s.Get(f.Key));
@@ -229,19 +230,20 @@ public sealed class SettingsController : AdminBaseController
 
     [HttpPost("tax/save")]
     [RequirePermission("Settings.Edit")]
-    public async Task<IActionResult> SaveTax(string? country, string? nameAr, decimal ratePercent, int sortOrder)
+    public async Task<IActionResult> SaveTax(string? country, string? nameAr, decimal ratePercent, int sortOrder, string? currencyCode)
     {
         const string back = "/admin/settings/tax";
         var countryC = Validation.Clean(country, 60);
         if (countryC.Length < 2) { FlashError("Enter a country name."); return LocalRedirect(back); }
         if (ratePercent < 0 || ratePercent > 100) { FlashError("Enter a tax rate between 0 and 100."); return LocalRedirect(back); }
+        var cur = _currencies.Find(currencyCode) ?? _currencies.Base;
         await _db.ExecuteAsync(@"MERGE dbo.TaxRates AS t USING (SELECT @country AS Country) AS s ON t.Country = s.Country
-            WHEN MATCHED THEN UPDATE SET NameAr=@nameAr, RatePercent=@rate, SortOrder=@sort
-            WHEN NOT MATCHED THEN INSERT (Country,NameAr,RatePercent,IsActive,SortOrder) VALUES (@country,@nameAr,@rate,1,@sort);",
-            new { country = countryC, nameAr = Validation.Clean(nameAr, 60), rate = ratePercent, sort = sortOrder });
-        await _audit.LogAsync("Saved tax rate", "Settings", countryC, null, ratePercent.ToString(CultureInfo.InvariantCulture) + "%");
+            WHEN MATCHED THEN UPDATE SET NameAr=@nameAr, RatePercent=@rate, SortOrder=@sort, CurrencyCode=@cur
+            WHEN NOT MATCHED THEN INSERT (Country,NameAr,RatePercent,CurrencyCode,IsActive,SortOrder) VALUES (@country,@nameAr,@rate,@cur,1,@sort);",
+            new { country = countryC, nameAr = Validation.Clean(nameAr, 60), rate = ratePercent, sort = sortOrder, cur = cur.Code });
+        await _audit.LogAsync("Saved tax rate", "Settings", countryC, null, ratePercent.ToString(CultureInfo.InvariantCulture) + "% in " + cur.Code);
         await SyncOperatingVatAsync();
-        Flash($"Tax rate for {countryC} saved.");
+        Flash($"{countryC} saved: {cur.Code}, {ratePercent.ToString("0.##", CultureInfo.InvariantCulture)}% tax.");
         return LocalRedirect(back);
     }
 
@@ -277,6 +279,7 @@ public sealed class SettingsController : AdminBaseController
         var rate = await _db.ScalarAsync<decimal?>("SELECT RatePercent FROM dbo.TaxRates WHERE Country = @country AND IsActive = 1", new { country = OperatingCountry() });
         await SetSettingAsync(SettingKeys.VatRate, (rate ?? 0m).ToString(CultureInfo.InvariantCulture), "pricing");
         await _s.LoadAsync();
+        await _currencies.LoadAsync(); // markets (countries) are cached with the currencies
     }
 
     private Task SetSettingAsync(string key, string value, string category) => _db.ExecuteAsync(

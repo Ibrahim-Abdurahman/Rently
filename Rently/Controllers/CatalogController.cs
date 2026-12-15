@@ -20,7 +20,8 @@ public sealed class CatalogController : AppController
     private readonly IBookingService _bookings;
     private readonly Fmt _fmt;
     private readonly IAuditService _audit;
-    public CatalogController(IDb db, ISettingsService s, IBookingService bookings, Fmt fmt, IAuditService audit) { _db = db; _s = s; _bookings = bookings; _fmt = fmt; _audit = audit; }
+    private readonly ICurrencyService _cur;
+    public CatalogController(IDb db, ISettingsService s, IBookingService bookings, Fmt fmt, IAuditService audit, ICurrencyService cur) { _db = db; _s = s; _bookings = bookings; _fmt = fmt; _audit = audit; _cur = cur; }
 
     private Task<List<Row>> CategoriesAsync() =>
         _db.QueryAsync(@"SELECT c.CategoryId, c.Slug, c.Name, c.NameAr, c.Description, c.DescriptionAr, c.Icon, c.ImagePath, c.ImageFileId,
@@ -142,18 +143,25 @@ public sealed class CatalogController : AppController
         try
         {
             if (req.StartLocal == default || req.EndLocal == default) return Json(new { error = t["Choose your pickup and return times."] });
-            var (q, error, _) = await _bookings.QuoteAsync(req, User.IsUser() ? User.UserId() : null);
+            // Priced for the visitor's market: its tax rate, shown and charged in its currency.
+            var market = _cur.CurrentMarket(HttpContext);
+            var code = market.CurrencyCode;
+            string M(decimal aed) => _cur.Format(aed, code);
+            var (q, error, _) = await _bookings.QuoteAsync(req, User.IsUser() ? User.UserId() : null, market);
             if (q is null) return Json(new { error = t.Msg(error ?? "Those dates can't be booked.") });
             var basis = string.Join(" + ", q.Basis.Split(" + ").Select(t.Msg));
-            var lines = new List<object> { new { label = t.F("Rental ({0})", basis), amount = _fmt.Money(q.Rental), css = "" } };
-            if (q.Discount > 0) lines.Add(new { label = t.Msg(q.DiscountLabel ?? "Discount"), amount = "−" + _fmt.Money(q.Discount), css = "minus" });
-            foreach (var (name, amount) in q.FeeLines) lines.Add(new { label = name, amount = _fmt.Money(amount), css = "" });
-            lines.Add(new { label = t["Service fee"], amount = _fmt.Money(q.ServiceFee), css = "" });
-            lines.Add(new { label = t.F("VAT ({0})", _fmt.Percent(q.VatRate)), amount = _fmt.Money(q.Vat), css = "" });
-            lines.Add(new { label = t["Total rental charges"], amount = _fmt.Money(q.Total), css = "total" });
-            if (q.Deposit > 0) lines.Add(new { label = t["Refundable security deposit (held)"], amount = _fmt.Money(q.Deposit), css = "sub" });
-            lines.Add(new { label = t["Pay now"], amount = _fmt.Money(q.PayNow), css = "total" });
-            return Json(new { lines, note = q.PromoNote is null ? null : t.Msg(q.PromoNote) });
+            var lines = new List<object> { new { label = t.F("Rental ({0})", basis), amount = M(q.Rental), css = "" } };
+            if (q.Discount > 0) lines.Add(new { label = t.Msg(q.DiscountLabel ?? "Discount"), amount = "−" + M(q.Discount), css = "minus" });
+            foreach (var (name, amount) in q.FeeLines) lines.Add(new { label = name, amount = M(amount), css = "" });
+            lines.Add(new { label = t["Service fee"], amount = M(q.ServiceFee), css = "" });
+            lines.Add(new { label = q.VatRate > 0 ? t.F("VAT ({0})", _fmt.Percent(q.VatRate)) : t["VAT (0%)"], amount = M(q.Vat), css = "" });
+            lines.Add(new { label = t["Total rental charges"], amount = M(q.Total), css = "total" });
+            if (q.Deposit > 0) lines.Add(new { label = t["Refundable security deposit (held)"], amount = M(q.Deposit), css = "sub" });
+            lines.Add(new { label = t["Pay now"], amount = M(q.PayNow), css = "total" });
+            var notes = new List<string>();
+            if (q.PromoNote is not null) notes.Add(t.Msg(q.PromoNote));
+            if (code != _cur.Base.Code) notes.Add(t.F("You'll be charged {0} in {1}. Tax applied: {2} ({3}).", M(q.PayNow), code, _fmt.Percent(q.VatRate), t.Msg(market.Country)));
+            return Json(new { lines, note = notes.Count == 0 ? null : string.Join(" ", notes) });
         }
         catch (Exception ex) when (ex is ArgumentException or BusinessException or FormatException)
         {

@@ -1,4 +1,4 @@
--- 008-multicurrency-tax.sql  (F-07)
+﻿-- 008-multicurrency-tax.sql  (F-07)
 -- Adds display currencies and per-country tax rates. Money is still stored and settled in AED;
 -- currencies drive the shopfront price display only (manual rates). Idempotent.
 

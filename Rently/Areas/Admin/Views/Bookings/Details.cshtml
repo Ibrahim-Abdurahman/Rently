@@ -1,3 +1,4 @@
+@inject Rently.Services.ICurrencyService Cur
 @model Rently.Areas.Admin.Controllers.BookingDetailModel
 @{
     var b = Model.Booking;
@@ -50,7 +51,8 @@
             <div class="col-md-6">
                 @UI.Dl(("Commission rate (stored)", isR ? "n/a – Rently-owned" : Fmt.Percent(b.Dec("CommissionRate"))), ("Commission base", Fmt.Money(b.Dec("CommissionBase"))), ("Commission", Fmt.Money(b.Dec("CommissionAmount"))),
                     ("Member earning", isR ? "n/a" : Fmt.Money(b.Dec("MemberEarningAmount"))), ("Earning status", Model.Earning is { } ern ? $"{ern.Str("Status")} · net {Fmt.Money(ern.Dec("NetAmount"))}{(ern.Has("AvailableFromUtc") ? ", available from " + Fmt.DateTime(ern.Date("AvailableFromUtc")) : "")}" : null),
-                    ("Invoice", Model.Invoices.Count == 0 ? null : string.Join(", ", Model.Invoices.Select(i => i.Str("InvoiceNo")))))
+                    ("Invoice", Model.Invoices.Count == 0 ? null : string.Join(", ", Model.Invoices.Select(i => i.Str("InvoiceNo")))),
+                    ("Customer charged in", b.Has("ChargeCurrency") && b.Str("ChargeCurrency").Trim() != cur ? $"{Cur.Charged(b, b.Dec("TotalAmount") + b.Dec("DepositAmount"))} ({b.Str("ChargeCurrency").Trim()} @ {b.Dec("ChargeFxRate"):0.####} AED, tax country {b.StrOrNull("TaxCountry")})" : $"{cur} (base currency)"))
             </div>
         </div>
         @if (Model.Payments.Count > 0)

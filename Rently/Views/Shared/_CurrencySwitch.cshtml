@@ -1,22 +1,26 @@
 @inject Rently.Services.ICurrencyService Cur
-@* Display-currency switcher. Prices are shown in the chosen currency but every booking is charged in AED. *@
+@* Market (country) switcher. The chosen country sets the currency the visitor sees, books and pays in, and the tax rate at checkout. *@
 @{
-    var active = Cur.Active;
+    var markets = Cur.Markets;
 }
-@if (active.Count > 1)
+@if (markets.Count > 1)
 {
     var ret = Context.Request.Path + Context.Request.QueryString;
-    var current = Cur.CurrentCode(Context);
+    var current = Cur.CurrentMarket(Context);
+    var curCode = current.CurrencyCode;
     <div class="dropdown d-inline cur-switch">
-        <button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@T["Change currency"]"><i class="bi bi-currency-exchange"></i> @current</button>
-        <ul class="dropdown-menu dropdown-menu-end">
-            @foreach (var c in active)
+        <button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@T["Change country and currency"]" title="@(T.Lang == "ar" ? (current.NameAr ?? current.Country) : current.Country)"><i class="bi bi-globe2"></i> @curCode</button>
+        <ul class="dropdown-menu dropdown-menu-end cur-menu">
+            <li><span class="dropdown-header">@T["Shop in your country's currency"]</span></li>
+            @foreach (var m in markets)
             {
+                var c = Cur.Find(m.CurrencyCode);
+                var isCur = m.Country == current.Country;
                 <li>
                     <form method="post" action="/currency">@Html.AntiForgeryToken()
-                        <input type="hidden" name="cur" value="@c.Code">
+                        <input type="hidden" name="market" value="@m.Country">
                         <input type="hidden" name="returnUrl" value="@ret">
-                        <button type="submit" class="dropdown-item @(c.Code == current ? "active" : "")">@c.Code <span class="text-muted small">@(T.Lang == "ar" ? (c.NameAr ?? c.NameEn) : c.NameEn)</span></button>
+                        <button type="submit" class="dropdown-item d-flex justify-content-between gap-3 @(isCur ? "active" : "")"><span>@(T.Lang == "ar" ? (m.NameAr ?? m.Country) : m.Country)</span><span class="@(isCur ? "" : "text-muted") small">@m.CurrencyCode@(c is null ? "" : " · " + c.Symbol)</span></button>
                     </form>
                 </li>
             }

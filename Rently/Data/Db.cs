@@ -103,7 +103,8 @@ public sealed class Db : IDb
     private static SqlParameter Param(string name, object? value)
     {
         var p = new SqlParameter(name.StartsWith('@') ? name : "@" + name, value ?? DBNull.Value);
-        if (value is decimal) { p.Precision = 18; p.Scale = 2; }
+        // Money is 2 dp, but exchange rates (DECIMAL(18,6)) and the like carry more: keep the value's own scale, up to 6.
+        if (value is decimal d) { p.Precision = 18; p.Scale = (byte)Math.Clamp((int)d.Scale, 2, 6); }
         if (value is string s) p.Size = s.Length <= 4000 ? 4000 : -1;
         return p;
     }

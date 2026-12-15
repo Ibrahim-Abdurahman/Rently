@@ -97,7 +97,7 @@ public sealed class BookingsController : CustomerBaseController
         {
             Booking = b,
             History = await _db.QueryAsync("SELECT FromStatus, ToStatus, ActorType, ActorName, Reason, CreatedUtc FROM dbo.BookingStatusHistory WHERE BookingId = @id ORDER BY Id", args),
-            Payments = await _db.QueryAsync("SELECT PaymentRef, Purpose, Provider, Mode, Amount, DepositPortion, Status, Method, CardLast4, PaidUtc, CreatedUtc FROM dbo.Payments WHERE BookingId = @id ORDER BY PaymentId", args),
+            Payments = await _db.QueryAsync("SELECT PaymentRef, Purpose, Provider, Mode, Amount, DepositPortion, Currency, ChargeCurrency, ChargeAmount, Status, Method, CardLast4, PaidUtc, CreatedUtc FROM dbo.Payments WHERE BookingId = @id ORDER BY PaymentId", args),
             Refunds = await _db.QueryAsync("SELECT RefundRef, Kind, Amount, Status, Reason, CreatedUtc, CompletedUtc FROM dbo.Refunds WHERE BookingId = @id ORDER BY RefundId", args),
             Deposit = await _db.QuerySingleAsync("SELECT * FROM dbo.SecurityDeposits WHERE BookingId = @id", args),
             Extensions = await _db.QueryAsync("SELECT ExtensionId, OldEndUtc, RequestedEndUtc, ExtraDays, ExtraAmount, VatAmount, Status, Message, DecisionReason, RequestedUtc FROM dbo.BookingExtensions WHERE BookingId = @id ORDER BY ExtensionId DESC", args),

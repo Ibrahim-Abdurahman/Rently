@@ -31,8 +31,10 @@ public sealed class BookingRequest
 
 public interface IBookingService
 {
-    Task<(Quote? Quote, string? Error, Row? Listing)> QuoteAsync(BookingRequest req, int? userId);
-    Task<int> CreateReservationAsync(int userId, BookingRequest req);
+    /// <summary>Price a request. <paramref name="market"/> is the visitor's market (country): its tax rate is applied; null = operating country.</summary>
+    Task<(Quote? Quote, string? Error, Row? Listing)> QuoteAsync(BookingRequest req, int? userId, Market? market = null);
+    /// <summary>Create the checkout hold. The booking is priced with the market's tax rate and charged in the market's currency.</summary>
+    Task<int> CreateReservationAsync(int userId, BookingRequest req, Market? market = null);
     Task<bool> IsAvailableAsync(int listingId, DateTime startUtc, DateTime endUtc, int? ignoreBookingId = null, DbTx? tx = null);
     Task TransitionAsync(int bookingId, string to, Actor actor, string? reason, DbTx tx);
     Task OnBookingPaidAsync(int bookingId, int paymentId, DbTx tx);
@@ -67,7 +69,8 @@ public sealed class BookingService : IBookingService
     public BookingService(IDb db, ISettingsService s, IAuditService audit, INotificationService notify, IFinanceService finance, IServiceProvider sp)
     { _db = db; _s = s; _audit = audit; _notify = notify; _finance = finance; _sp = sp; _fmt = new Fmt(s); }
 
-    private PriceRules Rules() => new(_s.GetDec(SettingKeys.ServiceFee, 15), _s.GetDec(SettingKeys.VatRate, 5), _s.GetBool(SettingKeys.AllowDiscounts, true), _s.GetDec(SettingKeys.MaxDiscount, 40), _s.CurrentCommissionRate());
+    // VAT follows the visitor's market (country); without one, the operating country's rate mirrored into pricing.vatRate.
+    private PriceRules Rules(Market? market) => new(_s.GetDec(SettingKeys.ServiceFee, 15), market?.VatRate ?? _s.GetDec(SettingKeys.VatRate, 5), _s.GetBool(SettingKeys.AllowDiscounts, true), _s.GetDec(SettingKeys.MaxDiscount, 40), _s.CurrentCommissionRate());
 
     private static Dictionary<string, string?> D(params (string K, string? V)[] kv) => kv.ToDictionary(x => x.K, x => x.V);
 
@@ -82,7 +85,7 @@ public sealed class BookingService : IBookingService
         return n == 0;
     }
 
-    public async Task<(Quote? Quote, string? Error, Row? Listing)> QuoteAsync(BookingRequest req, int? userId)
+    public async Task<(Quote? Quote, string? Error, Row? Listing)> QuoteAsync(BookingRequest req, int? userId, Market? market = null)
     {
         var l = await _db.QuerySingleAsync(@"SELECT l.*, c.Name AS CategoryName FROM dbo.Listings l JOIN dbo.Categories c ON c.CategoryId = l.CategoryId
                                              WHERE l.ListingId = @id AND l.IsDeleted = 0", new { id = req.ListingId });
@@ -132,7 +135,7 @@ public sealed class BookingService : IBookingService
         var input = new PriceInput(l.Dec("DailyPrice"), l.Has("WeeklyPrice") ? l.Dec("WeeklyPrice") : null, l.Has("MonthlyPrice") ? l.Dec("MonthlyPrice") : null,
             l.Has("Discount3Days") ? l.Dec("Discount3Days") : null, l.Has("Discount7Days") ? l.Dec("Discount7Days") : null, l.Has("Discount28Days") ? l.Dec("Discount28Days") : null,
             l.Dec("Deposit"), charges);
-        var quote = Pricing.Calculate(startUtc, endUtc, input, Rules(), promo, l.Str("OwnerType") == "M");
+        var quote = Pricing.Calculate(startUtc, endUtc, input, Rules(market), promo, l.Str("OwnerType") == "M");
         // A valid, applicable promo that wasn't applied because the rental is below its minimum: tell the
         // customer instead of silently dropping it (otherwise the entered code just disappears with no reason).
         if (promo is not null)
@@ -145,7 +148,7 @@ public sealed class BookingService : IBookingService
         return (quote, null, l);
     }
 
-    public async Task<int> CreateReservationAsync(int userId, BookingRequest req)
+    public async Task<int> CreateReservationAsync(int userId, BookingRequest req, Market? market = null)
     {
         if (string.IsNullOrWhiteSpace(req.IdempotencyKey) || req.IdempotencyKey.Length > 64) throw new BusinessException("Refresh the page and try again.");
         var existing = await _db.ScalarAsync<int?>("SELECT BookingId FROM dbo.Bookings WHERE RenterUserId = @userId AND IdempotencyKey = @k", new { userId, k = req.IdempotencyKey });
@@ -159,9 +162,15 @@ public sealed class BookingService : IBookingService
         if (_s.GetBool(SettingKeys.RequireMobileVerification) && !u.Bool("MobileVerified")) throw new BusinessException("Verify your mobile number before booking.");
         if (_s.GetBool(SettingKeys.RequireIdForBooking, true) && !u.Bool("IdentityVerified")) throw new BusinessException("Upload your Emirates ID or passport and wait for verification before booking.");
 
-        var (q, error, l) = await QuoteAsync(req, userId);
+        var (q, error, l) = await QuoteAsync(req, userId, market);
         if (q is null || l is null) throw new BusinessException(error ?? "This item can't be booked.");
         var startUtc = _fmt.ToUtc(req.StartLocal); var endUtc = _fmt.ToUtc(req.EndLocal);
+        // Charge terms frozen on the booking: the market's currency and today's rate (AED per unit), plus the tax country.
+        var currencies = _sp.GetRequiredService<ICurrencyService>();
+        var chargeCur = market is null ? currencies.Base : currencies.Find(market.CurrencyCode) ?? currencies.Base;
+        if (!chargeCur.IsActive) chargeCur = currencies.Base;
+        var chargeRate = chargeCur.IsBase ? 1m : chargeCur.RateToBase;
+        var taxCountry = market?.Country ?? (_s.Get(SettingKeys.OperatingCountry) is { Length: > 0 } oc ? oc : null);
         var holdMinutes = _s.GetInt(SettingKeys.ReservationMinutes, 10);
         var memberOwned = l.Str("OwnerType") == "M";
 
@@ -193,16 +202,19 @@ public sealed class BookingService : IBookingService
             var bookingId = await _db.ScalarAsync<int>(@"INSERT INTO dbo.Bookings
                 (ListingId, RenterUserId, OwnerType, OwnerUserId, RentlyLocationId, StartUtc, EndUtc, Days, PriceBasis, RentalAmount, DiscountAmount, AdditionalFees, ServiceFee, VatRate, VatAmount,
                  TotalAmount, DepositAmount, CommissionRate, CommissionBase, CommissionAmount, MemberEarningAmount, Currency, PromotionCode, Status, PaymentStatus, IdempotencyKey, ReservationExpiresUtc,
-                 PickupLocationText, PickupPublicArea, PickupInstructions, ReturnLocationText, ReturnInstructions, GraceMinutes, LateFeeHourly, LateFeeDailyMax, CancellationPolicy, TermsAcceptedUtc)
+                 PickupLocationText, PickupPublicArea, PickupInstructions, ReturnLocationText, ReturnInstructions, GraceMinutes, LateFeeHourly, LateFeeDailyMax, CancellationPolicy, TermsAcceptedUtc,
+                 ChargeCurrency, ChargeFxRate, TaxCountry)
                 OUTPUT INSERTED.BookingId VALUES
                 (@ListingId, @userId, @otype, @owner, @rloc, @startUtc, @endUtc, @Days, @Basis, @Rental, @Discount, @Fees, @ServiceFee, @VatRate, @Vat,
                  @Total, @Deposit, @CommissionRate, @CommissionBase, @Commission, @OwnerEarning, @cur, @promo, N'Pending Payment', N'Pending', @key, DATEADD(MINUTE, @hold, SYSUTCDATETIME()),
-                 @pickup, @publicArea, @pinstr, @ret, @rinstr, @grace, @lateHourly, @lateCap, @policy, SYSUTCDATETIME())",
+                 @pickup, @publicArea, @pinstr, @ret, @rinstr, @grace, @lateHourly, @lateCap, @policy, SYSUTCDATETIME(),
+                 @chargeCur, @chargeRate, @taxCountry)",
                 new
                 {
                     req.ListingId, userId, otype = l.Str("OwnerType"), owner = l.IntOrNull("OwnerUserId"), rloc = l.IntOrNull("RentlyLocationId"), startUtc, endUtc,
                     q.Days, q.Basis, q.Rental, q.Discount, q.Fees, q.ServiceFee, q.VatRate, q.Vat, q.Total, q.Deposit, q.CommissionRate, q.CommissionBase, q.Commission, q.OwnerEarning,
                     cur = _s.Get(SettingKeys.Currency), promo = string.IsNullOrWhiteSpace(req.PromoCode) ? null : req.PromoCode.Trim().ToUpperInvariant(), key = req.IdempotencyKey, hold = holdMinutes,
+                    chargeCur = chargeCur.Code, chargeRate, taxCountry,
                     pickup = pickupText, publicArea, pinstr = l.StrOrNull("PickupInstructions") ?? loc?.StrOrNull("Instructions"), ret = returnText, rinstr = l.StrOrNull("ReturnInstructions"),
                     grace = l.Int("GraceMinutes") > 0 ? l.Int("GraceMinutes") : _s.GetInt(SettingKeys.LateGraceMinutes, 60), lateHourly, lateCap, policy = l.Str("CancellationPolicy")
                 }, tx);

@@ -1,4 +1,4 @@
--- 007-reschedule.sql
+﻿-- 007-reschedule.sql
 -- Adds reschedule tracking to Bookings (F-11). Idempotent: safe to run more than once.
 -- A booking may be rescheduled once, free, at least 24h before pickup; these columns record that.
 

@@ -351,6 +351,7 @@ CREATE TABLE dbo.TaxRates (
     Country     NVARCHAR(60)  NOT NULL CONSTRAINT PK_TaxRates PRIMARY KEY,
     NameAr      NVARCHAR(60)  NULL,
     RatePercent DECIMAL(5,2)  NOT NULL CONSTRAINT DF_TaxRates_Rate DEFAULT 0,
+    CurrencyCode CHAR(3)      NOT NULL CONSTRAINT DF_TaxRates_Currency DEFAULT 'AED', -- currency customers from this country see and pay in
     IsActive    BIT           NOT NULL CONSTRAINT DF_TaxRates_Active DEFAULT 1,
     SortOrder   INT           NOT NULL CONSTRAINT DF_TaxRates_Sort DEFAULT 0,
     CONSTRAINT CK_TaxRates_Rate CHECK (RatePercent >= 0 AND RatePercent <= 100)
@@ -622,6 +623,9 @@ CREATE TABLE dbo.Bookings (
     CancelReason         NVARCHAR(600) NULL,
     RescheduleCount      INT NOT NULL CONSTRAINT DF_Bookings_RescheduleCount DEFAULT 0,
     RescheduledUtc       DATETIME2 NULL,
+    ChargeCurrency       CHAR(3) NULL,          -- currency the customer pays in (their market); ledger amounts stay in Currency
+    ChargeFxRate         DECIMAL(18,6) NULL,    -- base-currency units per 1 ChargeCurrency, frozen at booking time
+    TaxCountry           NVARCHAR(60) NULL,     -- market whose tax rate was applied
     OwnerResponseDueUtc  DATETIME2 NULL,
     CreatedUtc           DATETIME2 NOT NULL CONSTRAINT DF_Bookings_Created DEFAULT SYSUTCDATETIME(),
     UpdatedUtc           DATETIME2 NULL,
@@ -783,6 +787,8 @@ CREATE TABLE dbo.Payments (
     CardLast4          NVARCHAR(4) NULL,
     Status             NVARCHAR(20) NOT NULL CONSTRAINT CK_Payments_Status CHECK (Status IN (N'Pending', N'Successful', N'Failed', N'Cancelled', N'Refunded', N'Partially refunded')),
     RefundedAmount     DECIMAL(18,2) NOT NULL CONSTRAINT DF_Payments_Refunded DEFAULT 0,
+    ChargeCurrency     CHAR(3) NULL,            -- what the card was actually charged in (customer's market)
+    ChargeAmount       DECIMAL(18,2) NULL,      -- amount in ChargeCurrency; Amount stays in the ledger currency
     FailureReason      NVARCHAR(300) NULL,
     SettlementRef      NVARCHAR(60) NULL,
     ReconciledUtc      DATETIME2 NULL,

@@ -11,9 +11,9 @@
     <div class="col-lg-9 col-xl-10">
         @if (!canEdit) { @UI.Notice("You can view currencies but not change them.", "private") <div class="mb-3"></div> }
         <section class="panel mb-3">
-            <div class="panel-head"><h2>Display currencies</h2><span class="small text-muted">@rows.Count(c => c.Bool("IsActive")) active · base @(rows.FirstOrDefault(c => c.Bool("IsBase"))?.Str("Code"))</span></div>
+            <div class="panel-head"><h2>Currencies</h2><span class="small text-muted">@rows.Count(c => c.Bool("IsActive")) active · base @(rows.FirstOrDefault(c => c.Bool("IsBase"))?.Str("Code"))</span></div>
             <div class="panel-body">
-                <p class="small text-muted">Prices on the public site can be shown in any active currency, converted from the base using the rate below. Every booking is still charged in the base currency (AED). Rates are entered by hand.</p>
+                <p class="small text-muted">Customers shop, book and pay in the currency of the country they choose (see <a href="/admin/settings/tax">Countries &amp; tax</a>), converted from the base at the rate below. The ledger, payouts and reports stay in the base currency (AED). Rates are entered by hand – update them regularly.</p>
                 <div class="table-responsive"><table class="table-rn align-middle">
                     <thead><tr><th style="width:4.5rem">Order</th><th>Code</th><th>Name</th><th>Symbol</th><th style="width:5rem">Decimals</th><th>AED per unit</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
                     <tbody>

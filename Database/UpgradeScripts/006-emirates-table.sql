@@ -1,4 +1,4 @@
--- QA F-10: admin-managed Emirates table unifying the public dropdowns and admin filters.
+﻿-- QA F-10: admin-managed Emirates table unifying the public dropdowns and admin filters.
 -- Idempotent: safe to re-run. Seeds the 7 UAE emirates (EN+AR) and mirrors active names into the
 -- 'locations.emirates' setting so existing code paths keep working.
 SET NOCOUNT ON;

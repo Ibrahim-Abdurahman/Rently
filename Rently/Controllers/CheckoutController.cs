@@ -16,14 +16,16 @@ public sealed class CheckoutController : AppController
     private readonly IBookingService _bookings;
     private readonly IPaymentService _payments;
     private readonly ILogger<CheckoutController> _log;
-    public CheckoutController(IDb db, IBookingService bookings, IPaymentService payments, ILogger<CheckoutController> log) { _db = db; _bookings = bookings; _payments = payments; _log = log; }
+    private readonly ICurrencyService _cur;
+    public CheckoutController(IDb db, IBookingService bookings, IPaymentService payments, ILogger<CheckoutController> log, ICurrencyService cur) { _db = db; _bookings = bookings; _payments = payments; _log = log; _cur = cur; }
 
     [HttpPost("reserve"), EnableRateLimiting("write")]
     public async Task<IActionResult> Reserve([FromForm] BookingRequest req)
     {
         try
         {
-            var id = await _bookings.CreateReservationAsync(UserId, req);
+            // The booking is priced with the visitor's market tax rate and charged in the market's currency.
+            var id = await _bookings.CreateReservationAsync(UserId, req, _cur.CurrentMarket(HttpContext));
             return LocalRedirect($"/checkout/{id}");
         }
         catch (BusinessException ex)
@@ -109,7 +111,7 @@ public sealed class CheckoutController : AppController
     }
 
     private Task<Row?> LoadSandboxAsync(string paymentRef) =>
-        _db.QuerySingleAsync(@"SELECT p.PaymentRef, p.Amount, p.RentPortion, p.DepositPortion, p.Currency, p.Status, p.Provider, p.Purpose, b.BookingId, b.BookingRef, l.Name AS ListingName
+        _db.QuerySingleAsync(@"SELECT p.PaymentRef, p.Amount, p.RentPortion, p.DepositPortion, p.Currency, p.ChargeCurrency, p.ChargeAmount, p.Status, p.Provider, p.Purpose, b.BookingId, b.BookingRef, l.Name AS ListingName
                                FROM dbo.Payments p JOIN dbo.Bookings b ON b.BookingId = p.BookingId JOIN dbo.Listings l ON l.ListingId = b.ListingId
                                WHERE p.PaymentRef = @paymentRef AND b.RenterUserId = @uid AND p.Provider = N'Sandbox'", new { paymentRef, uid = UserId });
 

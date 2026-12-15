@@ -1,4 +1,4 @@
--- QA F-05: rewrite the Refund policy page with a clear, timing-based rules table (EN + AR).
+﻿-- QA F-05: rewrite the Refund policy page with a clear, timing-based rules table (EN + AR).
 -- Safe to re-run. Figures reflect the default business rules (free cancel 48h, 50% partial); the exact
 -- amount for a specific booking is always shown before the customer confirms a cancellation.
 SET NOCOUNT ON;

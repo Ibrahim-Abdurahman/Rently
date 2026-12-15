@@ -20,11 +20,22 @@ public sealed class AccountController : AppController
     /// <summary>After login, restore the user's saved language unless they already chose one on this device.</summary>
     private async Task ApplySavedLanguageAsync(System.Security.Claims.ClaimsPrincipal p)
     {
-        if (Request.Cookies.ContainsKey(Loc.Cookie)) return;
         if (!int.TryParse(p.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid)) return;
-        var lang = await _db.ScalarAsync<string>("SELECT PreferredLanguage FROM dbo.Users WHERE UserId = @uid", new { uid });
-        if (lang is "ar" or "en")
-            Response.Cookies.Append(Loc.Cookie, lang, new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax, Secure = Request.IsHttps });
+        var u = await _db.QuerySingleAsync("SELECT PreferredLanguage, Country FROM dbo.Users WHERE UserId = @uid", new { uid });
+        if (u is null) return;
+        var opts = new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax, Secure = Request.IsHttps };
+        if (!Request.Cookies.ContainsKey(Loc.Cookie) && u.StrOrNull("PreferredLanguage") is "ar" or "en")
+            Response.Cookies.Append(Loc.Cookie, u.Str("PreferredLanguage"), opts);
+        ApplyMarket(u.StrOrNull("Country"), opts);
+    }
+
+    /// <summary>First sign-in on this browser: shop in the currency and tax rules of the customer's own country when we serve it.</summary>
+    private void ApplyMarket(string? country, CookieOptions opts)
+    {
+        if (Request.Cookies.ContainsKey(ICurrencyService.MarketCookie)) return;
+        var cur = HttpContext.RequestServices.GetRequiredService<ICurrencyService>();
+        if (cur.FindMarket(country) is { IsActive: true } m && cur.Find(m.CurrencyCode) is { IsActive: true })
+            Response.Cookies.Append(ICurrencyService.MarketCookie, m.Country, opts);
     }
 
     private static string SafeReturn(string? returnUrl) => HtmlSanitizer.IsLocalUrl(returnUrl) && !returnUrl!.StartsWith("/admin", StringComparison.OrdinalIgnoreCase) ? returnUrl : "/customer";
@@ -55,7 +66,10 @@ public sealed class AccountController : AppController
         }
         var login = await _auth.LoginUserAsync(m.Email, m.Password, false);
         if (login.Ok && login.Principal is not null)
+        {
             await HttpContext.SignInAsync(AuthConstants.UserScheme, login.Principal, new AuthenticationProperties { IsPersistent = false });
+            ApplyMarket(m.Country, new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax, Secure = Request.IsHttps });
+        }
         Flash(Loc.Current.F("Welcome to {0}! We've sent a link to {1} – confirm your email to start booking.", _s.Get(SettingKeys.SiteName), m.Email));
         return LocalRedirect(login.Ok ? SafeReturn(returnUrl) : "/account/login");
     }

@@ -1,0 +1,227 @@
+{
+ "results": [
+  {
+   "id": "L01",
+   "name": "Member saves a new listing as draft",
+   "result": "PASS",
+   "evidence": "url=/member/listings/2043 flash=\"Draft saved.\"",
+   "screenshot": "screenshots/scenarios/L01-draft.png"
+  },
+  {
+   "id": "L03",
+   "name": "Draft listing is NOT public",
+   "result": "PASS",
+   "evidence": "title=\"Page not found | Rently\"",
+   "screenshot": ""
+  },
+  {
+   "id": "L04",
+   "name": "Member submits the listing for approval",
+   "result": "FAIL",
+   "evidence": "Check the form. Add at least 3 photos before submitting. Rently keeps 5% commission on the rental value of each booking (not on deposits). Renters also pay a service fee and VAT on top.",
+   "screenshot": ""
+  },
+  {
+   "id": "L05",
+   "name": "Pending listing in admin approval queue",
+   "result": "FAIL",
+   "evidence": "Admin Listings All listings  Member-owned and Rently-owned items.  Add Rently-owned item All44 Awaiting approval1 Published39 Rejected0 Suspended / hidden0 Unavailable3 Reported1 Category Electronics ",
+   "screenshot": ""
+  },
+  {
+   "id": "L07",
+   "name": "Admin approve form",
+   "result": "FAIL",
+   "evidence": "no approve form; status=Draft flash=\"\"",
+   "screenshot": ""
+  },
+  {
+   "id": "L08",
+   "name": "Approved listing is public and bookable",
+   "result": "FAIL",
+   "evidence": "title=\"Page not found | Rently\" reserve=0",
+   "screenshot": "screenshots/scenarios/L08-public.png"
+  },
+  {
+   "id": "L09",
+   "name": "Listing appears in browse search",
+   "result": "FAIL",
+   "evidence": "cards=0",
+   "screenshot": ""
+  },
+  {
+   "id": "L11",
+   "name": "Pause form",
+   "result": "FAIL",
+   "evidence": "no pause form",
+   "screenshot": ""
+  },
+  {
+   "id": "L13",
+   "name": "Availability block added",
+   "result": "PASS",
+   "evidence": "flash=\"Dates blocked.\" fields=['__RequestVerificationToken:hidden', 'start:date', 'end:date', 'type:select-one', 'reason:text']",
+   "screenshot": "screenshots/scenarios/L13-block.png"
+  },
+  {
+   "id": "L14",
+   "name": "Edit price -> public shows new price",
+   "result": "FAIL",
+   "evidence": "flash=\"Check the form. Add at least 3 photos before submitting. Rently keeps 5% commission on the rental value of each booking (not on deposits). Renters also pay a service fee and VAT on top.\" public AED 90=False",
+   "screenshot": ""
+  },
+  {
+   "id": "L16",
+   "name": "Archive -> removed from public",
+   "result": "PASS",
+   "evidence": "flash=\"Listing archived.\" public title=Page not found | Rently",
+   "screenshot": ""
+  },
+  {
+   "id": "S04",
+   "name": "Customer sends a message from the item thread (contact masking)",
+   "result": "PASS",
+   "evidence": "url=/customer/messages/8702 phone masked=True email masked=True",
+   "screenshot": "screenshots/scenarios/S04-message.png"
+  },
+  {
+   "id": "S05",
+   "name": "Owner sees the thread with the message",
+   "result": "PASS",
+   "evidence": "['JBL PA Sound System 2kW — QA_TEST_ hello, is the system available with 2 mics? My phone is [contact details hidden until booking is confirmed] and email [contact details hidden until booking is confirmed]']",
+   "screenshot": ""
+  },
+  {
+   "id": "S07",
+   "name": "Customer notified of the reply",
+   "result": "INFO",
+   "evidence": "['Messages']",
+   "screenshot": ""
+  },
+  {
+   "id": "S10",
+   "name": "Staff replies to a support case",
+   "result": "PASS",
+   "evidence": "Reply sent to the customer.",
+   "screenshot": ""
+  },
+  {
+   "id": "S11",
+   "name": "Customer sees the staff reply",
+   "result": "PASS",
+   "evidence": "['QA_TEST_ support reply: we have contacted the owner.']",
+   "screenshot": ""
+  },
+  {
+   "id": "S00",
+   "name": "Support flow",
+   "result": "NOT TESTED",
+   "evidence": "ion.py\", line 636, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Locator.get_attribute: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"a[href^=\\\"/admin/cases/\\\"]\").filter(has_text=\"CS-45007\").first\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "M05-Support",
+   "name": "Support Agent: direct URL to payment settings / payouts / staff",
+   "result": "FAIL",
+   "evidence": "finance_role=False: payment-gateway->/admin/settings/payment-gateway; payouts->/admin/payouts; staff->/admin/staff; h1=\"Error 403  Access denied  You don't have permission to open \"",
+   "screenshot": "screenshots/scenarios/M05-Support.png"
+  },
+  {
+   "id": "M05-Content",
+   "name": "Content Editor: direct URL to payment settings / payouts / staff",
+   "result": "FAIL",
+   "evidence": "finance_role=False: payment-gateway->/admin/settings/payment-gateway; payouts->/admin/payouts; staff->/admin/staff; h1=\"Error 403  Access denied  You don't have permission to open \"",
+   "screenshot": "screenshots/scenarios/M05-Content.png"
+  },
+  {
+   "id": "M05-Finance",
+   "name": "Finance Manager: direct URL to payment settings / payouts / staff",
+   "result": "PASS",
+   "evidence": "finance_role=True: payment-gateway->/admin/settings/payment-gateway; payouts->/admin/payouts; staff->/admin/staff; h1=\"Error 403  Access denied  You don't have permission to open \"",
+   "screenshot": "screenshots/scenarios/M05-Finance.png"
+  },
+  {
+   "id": "M06",
+   "name": "Admin creates a Rently inventory item (Draft)",
+   "result": "FAIL",
+   "evidence": "url=/admin/inventory/save flash=\"Check the form. Choose the storage location. Choose the storage location.\"",
+   "screenshot": "screenshots/scenarios/M06-inventory.png"
+  },
+  {
+   "id": "M07",
+   "name": "Admin creates a hub location (Inactive)",
+   "result": "PASS",
+   "evidence": "url=/admin/locations/3 flash=\"Location saved.\"",
+   "screenshot": ""
+  },
+  {
+   "id": "M08",
+   "name": "Category add form",
+   "result": "INFO",
+   "evidence": "no inline save form on /admin/categories",
+   "screenshot": ""
+  },
+  {
+   "id": "M09a",
+   "name": "Manual refund above amount paid refused",
+   "result": "FAIL",
+   "evidence": "",
+   "screenshot": ""
+  },
+  {
+   "id": "M09b",
+   "name": "Manual partial refund AED 10 recorded (sandbox)",
+   "result": "PASS",
+   "evidence": "url=/admin/refunds/5332 flash=\"Refund recorded. Refunds above the approval limit wait for a second staff member.\"",
+   "screenshot": "screenshots/scenarios/M09b-refund.png"
+  },
+  {
+   "id": "M09c",
+   "name": "Customer sees the manual refund row",
+   "result": "PASS",
+   "evidence": "['BK-261054\\tElectric Scooter\\tAED 500.00\\tAED 0.00\\tAED 0.00\\tHeld\\tAfter return']",
+   "screenshot": ""
+  },
+  {
+   "id": "M10",
+   "name": "Promotion form",
+   "result": "NOT TESTED",
+   "evidence": "no form at /admin/cms/promotions/new",
+   "screenshot": ""
+  },
+  {
+   "id": "M12",
+   "name": "Bookings CSV export downloads",
+   "result": "PASS",
+   "evidence": "status=200 type=text/csv bytes=8868 has BK-261055=True",
+   "screenshot": ""
+  },
+  {
+   "id": "M12b",
+   "name": "Audit log CSV export downloads",
+   "result": "PASS",
+   "evidence": "status=200 type=text/csv bytes=146709",
+   "screenshot": ""
+  }
+ ],
+ "created": {
+  "listings": [
+   2043
+  ],
+  "messages": [
+   "8702"
+  ],
+  "staff": [],
+  "roles": [],
+  "inventory": [],
+  "locations": [
+   "QATEST"
+  ],
+  "refunds": [
+   "BK-261054 AED 10"
+  ],
+  "categories": [],
+  "promotions": [],
+  "bookings": []
+ }
+}

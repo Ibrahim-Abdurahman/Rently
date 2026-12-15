@@ -1,0 +1,188 @@
+{
+ "results": [
+  {
+   "id": "D01x",
+   "name": "Re-read status BK-261055: Rently same-day booking after pay + both-side pickup",
+   "result": "PASS",
+   "evidence": "status badge=\"Active Rental\" timeline=['Active Rental', 'Pending Payment', 'Active Rental']",
+   "screenshot": ""
+  },
+  {
+   "id": "E01x",
+   "name": "Re-read status BK-261056: Member same-day booking after approve + both-side pickup",
+   "result": "PASS",
+   "evidence": "status badge=\"Active Rental\" timeline=['Active Rental', 'Pending Payment', 'Confirmed', 'Active Rental']",
+   "screenshot": ""
+  },
+  {
+   "id": "D04a",
+   "name": "Renter marks the item as returned",
+   "result": "PASS",
+   "evidence": "Thanks – we've recorded that you returned the item. The owner confirms receipt to complete the rental.",
+   "screenshot": ""
+  },
+  {
+   "id": "D04x",
+   "name": "Status after renter-only return confirmation",
+   "result": "INFO",
+   "evidence": "status=Active Rental",
+   "screenshot": ""
+  },
+  {
+   "id": "D04b",
+   "name": "Staff confirms return -> Returned; deposit scheduled for release after claim window",
+   "result": "PASS",
+   "evidence": "flash=\"Return confirmed. The deposit is released after the claim window unless a claim is opened.\" status=Returned deposit=['deposits INBOX Notifications 93 Messages Reviews Claims and issues ACCOUNT Profile Verification S', 'deposit AED 500']",
+   "screenshot": "screenshots/scenarios/D04b-returned.png"
+  },
+  {
+   "id": "D05a",
+   "name": "Renter leaves a review after return",
+   "result": "PASS",
+   "evidence": "Thanks for your review!",
+   "screenshot": "screenshots/scenarios/D05a-review.png"
+  },
+  {
+   "id": "D05b",
+   "name": "Review appears in admin moderation list",
+   "result": "PASS",
+   "evidence": "['QA_TEST_ great scooter\\t5\\tRenter → owner\\tSara Al Mansoori\\tElectric Scooter\\tBK-261055\\t0\\t04 Dec 2026\\tPublished\\tHide']",
+   "screenshot": ""
+  },
+  {
+   "id": "D05c",
+   "name": "Review visible on the public item page",
+   "result": "PASS",
+   "evidence": "shown=True (may require moderation)",
+   "screenshot": ""
+  },
+  {
+   "id": "D05d",
+   "name": "Second review on the same booking is not offered",
+   "result": "PASS",
+   "evidence": "review form still shown=0",
+   "screenshot": ""
+  },
+  {
+   "id": "D06",
+   "name": "Deposit state after return (customer view)",
+   "result": "INFO",
+   "evidence": "['deposits INBOX Notifications 93 Messages Reviews Claims and issues ACCOUNT Profile Verification Security No', 'deposit AED 500']",
+   "screenshot": ""
+  },
+  {
+   "id": "D06b",
+   "name": "Admin booking timeline for the completed chain",
+   "result": "INFO",
+   "evidence": "['Pending Payment', 'Active Rental', 'Returned']",
+   "screenshot": "screenshots/scenarios/D06b-admin-timeline.png"
+  },
+  {
+   "id": "E07",
+   "name": "Report an issue during the rental creates a support case",
+   "result": "FAIL",
+   "evidence": "",
+   "screenshot": "screenshots/scenarios/E07-issue.png"
+  },
+  {
+   "id": "E07b",
+   "name": "Case visible to staff with the booking reference",
+   "result": "FAIL",
+   "evidence": "[]",
+   "screenshot": ""
+  },
+  {
+   "id": "E08",
+   "name": "Extension request during an active rental",
+   "result": "FAIL",
+   "evidence": "",
+   "screenshot": ""
+  },
+  {
+   "id": "E08b",
+   "name": "Owner approve-extension form",
+   "result": "INFO",
+   "evidence": "approve form not on booking page or /member/extensions; extensions page text: Dashboard Extensions Extensions  Renters asking to keep your item longer. Approved extensions are confirmed once the renter pays.  Booking\tRenter\tCurrent return\tRequested return\tExtra rental\tYour earn",
+   "screenshot": ""
+  },
+  {
+   "id": "E09a",
+   "name": "Damaged return with a too-short description is rejected",
+   "result": "FAIL",
+   "evidence": "Return recorded. Open a claim below within the claim window to request a deduction from the deposit.",
+   "screenshot": ""
+  },
+  {
+   "id": "E07",
+   "name": "Member chain continued",
+   "result": "NOT TESTED",
+   "evidence": "    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Locator.click: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator(\"form[action=\\\"/member/bookings/261056/return\\\"]\").locator(\"button[type=submit], input[type=submit]\").first\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "F04x",
+   "name": "HUB50 entered at checkout for BK-261057: is the code acknowledged anywhere on the checkout page?",
+   "result": "FAIL",
+   "evidence": "mentions promo=False text=[] amounts=[60.0, 15.0, 3.75, 78.75, 500.0, 578.75]",
+   "screenshot": "screenshots/scenarios/F04x-checkout.png"
+  },
+  {
+   "id": "F04y",
+   "name": "HUB50 promotion definition (admin)",
+   "result": "INFO",
+   "evidence": "headers=Promotion | \tCode | \tDiscount\tApplies to | \tFrom | \tTo | \tUses | \tStatus |  |  row=['Rently hub launch AED 50 off\\tHUB50\\tAED 50.00\\tRently-owned items\\t05 Nov 2026\\t06 Dec 2026\\t1\\tActive']",
+   "screenshot": ""
+  },
+  {
+   "id": "F04z",
+   "name": "HUB50 rules (min spend / max uses / used)",
+   "result": "INFO",
+   "evidence": "Name=Rently hub launch AED 50 off; Code=HUB50; DiscountType=Amount; DiscountValue=50; Status=Active; AppliesTo=Rently-owned items; CategoryId=; MinAmount=200; MinDays=; StartDate=2026-11-05; EndDate=2026-12-06; SectionText=",
+   "screenshot": ""
+  },
+  {
+   "id": "F06x",
+   "name": "Favourites page: the Remove button is covered by the card link (click opens the item instead)",
+   "result": "FAIL",
+   "evidence": "{'button': '<button class=\"btn btn-light btn-sm w-100\" type=\"submit\"><i class=\"bi bi-heartbr', 'topmost': 'A /item/1017 class=ic-title', 'isButtonOrChild': False}",
+   "screenshot": "screenshots/scenarios/F06x-fav-remove-overlay.png"
+  },
+  {
+   "id": "F06y",
+   "name": "Remove via form submit works and returns to favourites",
+   "result": "FAIL",
+   "evidence": "url=/customer/favourites remaining=1 (was 2) flash=\"Removed from favourites.\"",
+   "screenshot": ""
+  },
+  {
+   "id": "F07a",
+   "name": "After submitting /contact with errors: message position in viewport (0-800) and scroll",
+   "result": "FAIL",
+   "evidence": "scrollY before=417 after=0 first visible message=None msg=\"Check the form. Write at least 10 characters. Enter your name. Enter a valid email address. Choose a topic.\"",
+   "screenshot": "screenshots/scenarios/F07a-after-error.png"
+  },
+  {
+   "id": "F07d",
+   "name": "After submitting /customer/profile with errors: message position in viewport (0-800) and scroll",
+   "result": "FAIL",
+   "evidence": "scrollY before=611 after=0 first visible message=None msg=\"Profile saved.\"",
+   "screenshot": "screenshots/scenarios/F07d-after-error.png"
+  },
+  {
+   "id": "F11",
+   "name": "Customer notification preference matrix (channel:event toggles)",
+   "result": "INFO",
+   "evidence": "count=27 channels=['email', 'inapp', 'sms'] events=['booking.cancelled', 'booking.confirmed', 'booking.overdue', 'dispute.resolved', 'extension.approved', 'message.new', 'refund.completed', 'reminder.pickup', 'reminder.return']",
+   "screenshot": ""
+  }
+ ],
+ "created": {
+  "bookings": [],
+  "cases": [],
+  "disputes": [],
+  "reviews": [
+   261055
+  ],
+  "messages": []
+ }
+}

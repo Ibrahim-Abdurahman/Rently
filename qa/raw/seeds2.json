@@ -1,0 +1,31 @@
+{
+ "public": [
+  "/rently.html",
+  "/checkout/return",
+  "/setup"
+ ],
+ "member": [
+  "/member/earnings/statement",
+  "/member/earnings"
+ ],
+ "admin": [
+  "/admin/cms/banners",
+  "/admin/cms/faq",
+  "/admin/cms/featured",
+  "/admin/cms/footer",
+  "/admin/cms/homepage",
+  "/admin/cms/promotions",
+  "/admin/cms/pages",
+  "/admin/refunds/new",
+  "/admin/roles",
+  "/admin/roles/new",
+  "/admin/staff",
+  "/admin/staff/new",
+  "/admin/search?q=sara",
+  "/admin/audit",
+  "/admin/inventory/1041/edit",
+  "/admin/cms/pages/1/preview",
+  "/admin/payments/1041",
+  "/admin/bookings/261039"
+ ]
+}

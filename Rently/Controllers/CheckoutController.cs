@@ -88,8 +88,24 @@ public sealed class CheckoutController : AppController
         try { status = await _payments.ConfirmCheckoutSessionAsync(session_id, UserId); }
         catch (BusinessException) { status = "Pending"; }
         var booking = await _db.QuerySingleAsync("SELECT BookingId, BookingRef, Status FROM dbo.Bookings WHERE BookingId = @id", new { id = p.Int("BookingId") });
+        if (status == "Successful" && p.Str("Purpose") == "Booking" && booking?.Str("Status") != BookingStatus.PendingPayment)
+            return LocalRedirect($"/checkout/{p.Int("BookingId")}/thank-you");
         ViewData["Status"] = status;
         return View("Result", booking);
+    }
+
+    /// <summary>Dedicated confirmation ("thank-you") page shown straight after a successful booking payment:
+    /// reference, a price summary and clear next steps. Any later visit falls through to the booking page.</summary>
+    [HttpGet("{id:int}/thank-you")]
+    public async Task<IActionResult> ThankYou(int id)
+    {
+        var b = await LoadOwnAsync(id);
+        if (b is null) return NotFound();
+        var status = b.Str("Status");
+        if (status != BookingStatus.Confirmed && status != BookingStatus.PendingOwnerApproval && status != BookingStatus.ReadyForPickup)
+            return LocalRedirect($"/customer/bookings/{id}");
+        ViewData["Title"] = "Booking confirmed";
+        return View(b);
     }
 
     private Task<Row?> LoadSandboxAsync(string paymentRef) =>
@@ -122,6 +138,8 @@ public sealed class CheckoutController : AppController
         }
         catch (BusinessException ex) { FlashError(ex.Message); }
         var status = await _db.ScalarAsync<string>("SELECT Status FROM dbo.Bookings WHERE BookingId = @id", new { id = p.Int("BookingId") });
+        if (outcome == "success" && p.Str("Purpose") == "Booking" && status != BookingStatus.PendingPayment)
+            return LocalRedirect($"/checkout/{p.Int("BookingId")}/thank-you");
         return LocalRedirect(status == BookingStatus.PendingPayment && p.Str("Purpose") == "Booking" ? $"/checkout/{p.Int("BookingId")}" : $"/customer/bookings/{p.Int("BookingId")}");
     }
 }

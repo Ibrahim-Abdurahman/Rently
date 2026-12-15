@@ -316,6 +316,47 @@ CREATE TABLE dbo.MemberStatusHistory (
 GO
 
 /* ---------- Catalogue ---------- */
+-- Admin-managed list of emirates/served areas (QA F-10). The single source for every emirate dropdown
+-- and filter; the pipe-joined active names are mirrored into the SystemSettings key 'locations.emirates'
+-- so existing reads keep working. Records still store the emirate name string.
+CREATE TABLE dbo.Emirates (
+    EmirateId   INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Emirates PRIMARY KEY,
+    NameEn      NVARCHAR(80)  NOT NULL CONSTRAINT UQ_Emirates_NameEn UNIQUE,
+    NameAr      NVARCHAR(80)  NULL,
+    SortOrder   INT NOT NULL CONSTRAINT DF_Emirates_Sort DEFAULT 0,
+    IsActive    BIT NOT NULL CONSTRAINT DF_Emirates_Active DEFAULT 1
+);
+GO
+
+-- Display currencies (F-07). All money is stored and settled in the base currency (AED);
+-- these drive the shopfront price display only, using admin-entered manual rates.
+CREATE TABLE dbo.Currencies (
+    Code          CHAR(3)       NOT NULL CONSTRAINT PK_Currencies PRIMARY KEY,
+    NameEn        NVARCHAR(60)  NOT NULL,
+    NameAr        NVARCHAR(60)  NULL,
+    Symbol        NVARCHAR(8)   NOT NULL,
+    DecimalPlaces TINYINT       NOT NULL CONSTRAINT DF_Currencies_Dp DEFAULT 2,
+    RateToBase    DECIMAL(18,6) NOT NULL,   -- 1 unit of this currency = RateToBase AED
+    IsBase        BIT           NOT NULL CONSTRAINT DF_Currencies_Base DEFAULT 0,
+    IsActive      BIT           NOT NULL CONSTRAINT DF_Currencies_Active DEFAULT 1,
+    SortOrder     INT           NOT NULL CONSTRAINT DF_Currencies_Sort DEFAULT 0,
+    UpdatedUtc    DATETIME2     NULL,
+    CONSTRAINT CK_Currencies_Rate CHECK (RateToBase > 0)
+);
+GO
+
+-- Per-country tax rates (F-07), admin-editable. The marketplace's operating country
+-- (pricing.operatingCountry) selects the VAT rate applied at checkout.
+CREATE TABLE dbo.TaxRates (
+    Country     NVARCHAR(60)  NOT NULL CONSTRAINT PK_TaxRates PRIMARY KEY,
+    NameAr      NVARCHAR(60)  NULL,
+    RatePercent DECIMAL(5,2)  NOT NULL CONSTRAINT DF_TaxRates_Rate DEFAULT 0,
+    IsActive    BIT           NOT NULL CONSTRAINT DF_TaxRates_Active DEFAULT 1,
+    SortOrder   INT           NOT NULL CONSTRAINT DF_TaxRates_Sort DEFAULT 0,
+    CONSTRAINT CK_TaxRates_Rate CHECK (RatePercent >= 0 AND RatePercent <= 100)
+);
+GO
+
 CREATE TABLE dbo.Categories (
     CategoryId     INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Categories PRIMARY KEY,
     Slug           NVARCHAR(60)  NOT NULL CONSTRAINT UQ_Categories_Slug UNIQUE,
@@ -579,6 +620,8 @@ CREATE TABLE dbo.Bookings (
     CompletedUtc         DATETIME2 NULL,
     CancelledUtc         DATETIME2 NULL,
     CancelReason         NVARCHAR(600) NULL,
+    RescheduleCount      INT NOT NULL CONSTRAINT DF_Bookings_RescheduleCount DEFAULT 0,
+    RescheduledUtc       DATETIME2 NULL,
     OwnerResponseDueUtc  DATETIME2 NULL,
     CreatedUtc           DATETIME2 NOT NULL CONSTRAINT DF_Bookings_Created DEFAULT SYSUTCDATETIME(),
     UpdatedUtc           DATETIME2 NULL,

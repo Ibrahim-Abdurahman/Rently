@@ -1,0 +1,2666 @@
+[
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin",
+  "action": "Index",
+  "controller": "DashboardController",
+  "file": "Rently/Areas/Admin/Controllers/DashboardController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/audit",
+  "action": "Index",
+  "controller": "AuditController",
+  "file": "Rently/Areas/Admin/Controllers/ReportsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/audit/security",
+  "action": "Security",
+  "controller": "AuditController",
+  "file": "Rently/Areas/Admin/Controllers/ReportsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/audit/{id}",
+  "action": "Detail",
+  "controller": "AuditController",
+  "file": "Rently/Areas/Admin/Controllers/ReportsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/bookings",
+  "action": "Index",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/bookings/{id}",
+  "action": "Details",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/bookings/{id}/cancel",
+  "action": "Cancel",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/bookings/{id}/decide",
+  "action": "Decide",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/bookings/{id}/note",
+  "action": "Note",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/bookings/{id}/pickup",
+  "action": "Pickup",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/bookings/{id}/ready",
+  "action": "Ready",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/bookings/{id}/receipt",
+  "action": "Receipt",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/bookings/{id}/return",
+  "action": "Return",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Admin/Controllers/BookingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cases",
+  "action": "Index",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cases/contact",
+  "action": "Contact",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cases/contact/{id}/status",
+  "action": "ContactStatus",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cases/{id}",
+  "action": "Details",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cases/{id}/note",
+  "action": "Note",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cases/{id}/reopen",
+  "action": "Reopen",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cases/{id}/reply",
+  "action": "Reply",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cases/{id}/resolve",
+  "action": "Resolve",
+  "controller": "CasesController",
+  "file": "Rently/Areas/Admin/Controllers/CasesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/categories",
+  "action": "Index",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/categories/new",
+  "action": "New",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/categories/save",
+  "action": "Save",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/categories/{id}",
+  "action": "Edit",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/categories/{id}/delete",
+  "action": "Delete",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/categories/{id}/fields",
+  "action": "AddField",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/categories/{id}/fields/{fieldId}/delete",
+  "action": "DeleteField",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/categories/{id}/subcategories",
+  "action": "SaveSub",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/categories/{id}/subcategories/{subId}/delete",
+  "action": "DeleteSub",
+  "controller": "CategoriesController",
+  "file": "Rently/Areas/Admin/Controllers/CategoriesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms",
+  "action": "Index",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/banners",
+  "action": "Banners",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/banners/{id}",
+  "action": "Banner",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/banners/{id}",
+  "action": "SaveBanner",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/banners/{id}/delete",
+  "action": "DeleteBanner",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/faq",
+  "action": "Faq",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/faq/{id}",
+  "action": "FaqItem",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/faq/{id}",
+  "action": "SaveFaq",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/faq/{id}/delete",
+  "action": "DeleteFaq",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/featured",
+  "action": "Featured",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/featured/category",
+  "action": "FeatureCategory",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/featured/listing",
+  "action": "FeatureListing",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/featured/remove",
+  "action": "Unfeature",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/footer",
+  "action": "Footer",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/footer",
+  "action": "SaveFooter",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/footer/{id}/delete",
+  "action": "DeleteFooter",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/homepage",
+  "action": "Homepage",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/homepage",
+  "action": "SaveHomepage",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/pages",
+  "action": "Pages",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/pages/new",
+  "action": "NewPage",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/pages/{id}",
+  "action": "Page",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/pages/{id}",
+  "action": "SavePage",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/pages/{id}/delete",
+  "action": "DeletePage",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/pages/{id}/preview",
+  "action": "Preview",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/pages/{id}/restore/{versionId}",
+  "action": "Restore",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/promotions",
+  "action": "Promotions",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/cms/promotions/{id}",
+  "action": "Promotion",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/cms/promotions/{id}",
+  "action": "SavePromotion",
+  "controller": "CmsController",
+  "file": "Rently/Areas/Admin/Controllers/CmsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/commissions",
+  "action": "Index",
+  "controller": "CommissionsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/commissions/ledger",
+  "action": "Ledger",
+  "controller": "CommissionsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/commissions/rate",
+  "action": "Rate",
+  "controller": "CommissionsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/deposits",
+  "action": "Index",
+  "controller": "DepositsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/deposits/{id}",
+  "action": "Detail",
+  "controller": "DepositsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/deposits/{id}/settle",
+  "action": "Settle",
+  "controller": "DepositsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/disputes",
+  "action": "Index",
+  "controller": "DisputesController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/disputes/{id}",
+  "action": "Detail",
+  "controller": "DisputesController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/disputes/{id}/evidence",
+  "action": "Evidence",
+  "controller": "DisputesController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/disputes/{id}/resolve",
+  "action": "Resolve",
+  "controller": "DisputesController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/disputes/{id}/review",
+  "action": "Review",
+  "controller": "DisputesController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/earnings",
+  "action": "Index",
+  "controller": "EarningsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/earnings/{id}",
+  "action": "Detail",
+  "controller": "EarningsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/earnings/{id}/adjust",
+  "action": "Adjust",
+  "controller": "EarningsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/extensions",
+  "action": "Index",
+  "controller": "ExtensionsController",
+  "file": "Rently/Areas/Admin/Controllers/ExtensionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/extensions/{id}/decide",
+  "action": "Decide",
+  "controller": "ExtensionsController",
+  "file": "Rently/Areas/Admin/Controllers/ExtensionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/inventory",
+  "action": "Index",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/inventory/new",
+  "action": "New",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/inventory/save",
+  "action": "Save",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/inventory/{id}",
+  "action": "Details",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/inventory/{id}/edit",
+  "action": "Edit",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/inventory/{id}/maintenance",
+  "action": "AddMaintenance",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/inventory/{id}/maintenance/{mid}/complete",
+  "action": "CompleteMaintenance",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/inventory/{id}/photos/{imageId}/delete",
+  "action": "DeletePhoto",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/inventory/{id}/photos/{imageId}/primary",
+  "action": "PrimaryPhoto",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/inventory/{id}/status",
+  "action": "SetStatus",
+  "controller": "InventoryController",
+  "file": "Rently/Areas/Admin/Controllers/InventoryController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/listings",
+  "action": "Index",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Admin/Controllers/ListingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/listings/reports/{reportId}/resolve",
+  "action": "ResolveReport",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Admin/Controllers/ListingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/listings/{id}",
+  "action": "Details",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Admin/Controllers/ListingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/listings/{id}/approve",
+  "action": "Approve",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Admin/Controllers/ListingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/listings/{id}/feature",
+  "action": "Feature",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Admin/Controllers/ListingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/listings/{id}/reject",
+  "action": "Reject",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Admin/Controllers/ListingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/listings/{id}/status",
+  "action": "SetStatus",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Admin/Controllers/ListingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/locations",
+  "action": "Index",
+  "controller": "LocationsController",
+  "file": "Rently/Areas/Admin/Controllers/LocationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/locations/new",
+  "action": "New",
+  "controller": "LocationsController",
+  "file": "Rently/Areas/Admin/Controllers/LocationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/locations/save",
+  "action": "Save",
+  "controller": "LocationsController",
+  "file": "Rently/Areas/Admin/Controllers/LocationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/locations/{id}",
+  "action": "Edit",
+  "controller": "LocationsController",
+  "file": "Rently/Areas/Admin/Controllers/LocationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/members",
+  "action": "Index",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/members/applications",
+  "action": "Applications",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/members/applications/{id}",
+  "action": "Application",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/members/applications/{id}/approve",
+  "action": "Approve",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/members/applications/{id}/reject",
+  "action": "Reject",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/members/applications/{id}/request-info",
+  "action": "RequestInfo",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/members/{id}",
+  "action": "Details",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/members/{id}/reinstate",
+  "action": "Reinstate",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/members/{id}/suspend",
+  "action": "Suspend",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/members/{id}/tier",
+  "action": "Tier",
+  "controller": "MembersController",
+  "file": "Rently/Areas/Admin/Controllers/MembersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/messages",
+  "action": "Index",
+  "controller": "MessagesController",
+  "file": "Rently/Areas/Admin/Controllers/MessagesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/messages/{id}",
+  "action": "Thread",
+  "controller": "MessagesController",
+  "file": "Rently/Areas/Admin/Controllers/MessagesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/messages/{id}/messages/{mid}/remove",
+  "action": "Remove",
+  "controller": "MessagesController",
+  "file": "Rently/Areas/Admin/Controllers/MessagesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/messages/{id}/post",
+  "action": "Post",
+  "controller": "MessagesController",
+  "file": "Rently/Areas/Admin/Controllers/MessagesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/messages/{id}/status",
+  "action": "SetStatus",
+  "controller": "MessagesController",
+  "file": "Rently/Areas/Admin/Controllers/MessagesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/notifications",
+  "action": "Index",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/notifications/inbox",
+  "action": "Inbox",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/notifications/inbox/read",
+  "action": "MarkRead",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/notifications/logs",
+  "action": "Logs",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/notifications/logs/{id}/retry",
+  "action": "Retry",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/notifications/templates/new",
+  "action": "New",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/notifications/templates/{id}",
+  "action": "Edit",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/notifications/templates/{id}",
+  "action": "Save",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/notifications/templates/{id}/delete",
+  "action": "Delete",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/notifications/test",
+  "action": "Test",
+  "controller": "NotificationsController",
+  "file": "Rently/Areas/Admin/Controllers/NotificationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/operations/late",
+  "action": "Late",
+  "controller": "OperationsController",
+  "file": "Rently/Areas/Admin/Controllers/OperationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/operations/pickups",
+  "action": "Pickups",
+  "controller": "OperationsController",
+  "file": "Rently/Areas/Admin/Controllers/OperationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/operations/returns",
+  "action": "Returns",
+  "controller": "OperationsController",
+  "file": "Rently/Areas/Admin/Controllers/OperationsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/payments",
+  "action": "Index",
+  "controller": "PaymentsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/payments/webhooks",
+  "action": "Webhooks",
+  "controller": "PaymentsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/payments/{id}",
+  "action": "Detail",
+  "controller": "PaymentsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/payments/{id}/receipt",
+  "action": "Receipt",
+  "controller": "PaymentsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/payments/{id}/reconcile",
+  "action": "Reconcile",
+  "controller": "PaymentsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/payouts",
+  "action": "Index",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/payouts/batch.csv",
+  "action": "Batch",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/payouts/{id}",
+  "action": "Detail",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/payouts/{id}/approve",
+  "action": "Approve",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/payouts/{id}/complete",
+  "action": "Complete",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/payouts/{id}/fail",
+  "action": "Fail",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/payouts/{id}/processing",
+  "action": "Processing",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/payouts/{id}/reject",
+  "action": "Reject",
+  "controller": "PayoutsController",
+  "file": "Rently/Areas/Admin/Controllers/CommissionsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/refunds",
+  "action": "Index",
+  "controller": "RefundsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/refunds/new",
+  "action": "New",
+  "controller": "RefundsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/refunds/new",
+  "action": "Create",
+  "controller": "RefundsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/refunds/{id}",
+  "action": "Detail",
+  "controller": "RefundsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/refunds/{id}/approve",
+  "action": "Approve",
+  "controller": "RefundsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/refunds/{id}/reject",
+  "action": "Reject",
+  "controller": "RefundsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/refunds/{id}/retry",
+  "action": "Retry",
+  "controller": "RefundsController",
+  "file": "Rently/Areas/Admin/Controllers/PaymentsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/reports",
+  "action": "Index",
+  "controller": "ReportsController",
+  "file": "Rently/Areas/Admin/Controllers/ReportsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/reports/{slug}",
+  "action": "Report",
+  "controller": "ReportsController",
+  "file": "Rently/Areas/Admin/Controllers/ReportsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/reviews",
+  "action": "Index",
+  "controller": "ReviewsController",
+  "file": "Rently/Areas/Admin/Controllers/ReviewsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/reviews/reports",
+  "action": "Reports",
+  "controller": "ReviewsController",
+  "file": "Rently/Areas/Admin/Controllers/ReviewsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/reviews/{id}/moderate",
+  "action": "Moderate",
+  "controller": "ReviewsController",
+  "file": "Rently/Areas/Admin/Controllers/ReviewsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/roles",
+  "action": "Index",
+  "controller": "RolesController",
+  "file": "Rently/Areas/Admin/Controllers/RolesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/roles/new",
+  "action": "New",
+  "controller": "RolesController",
+  "file": "Rently/Areas/Admin/Controllers/RolesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/roles/save",
+  "action": "Save",
+  "controller": "RolesController",
+  "file": "Rently/Areas/Admin/Controllers/RolesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/roles/{id}",
+  "action": "Edit",
+  "controller": "RolesController",
+  "file": "Rently/Areas/Admin/Controllers/RolesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/roles/{id}/delete",
+  "action": "Delete",
+  "controller": "RolesController",
+  "file": "Rently/Areas/Admin/Controllers/RolesController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/search",
+  "action": "Index",
+  "controller": "SearchController",
+  "file": "Rently/Areas/Admin/Controllers/SearchController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/settings",
+  "action": "Root",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/settings/account/password",
+  "action": "ChangePassword",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/settings/account/profile",
+  "action": "SaveProfile",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/settings/account/sessions/revoke",
+  "action": "RevokeSession",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/settings/backup/run",
+  "action": "RunBackup",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/settings/payment-gateway/test",
+  "action": "TestGateway",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/settings/{key}",
+  "action": "Page",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/settings/{key}",
+  "action": "Save",
+  "controller": "SettingsController",
+  "file": "Rently/Areas/Admin/Controllers/SettingsController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/staff",
+  "action": "Index",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/staff/new",
+  "action": "New",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/staff/new",
+  "action": "Create",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/staff/{id}",
+  "action": "Edit",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/staff/{id}",
+  "action": "Update",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/staff/{id}/delete",
+  "action": "Delete",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/staff/{id}/disable",
+  "action": "Disable",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/staff/{id}/enable",
+  "action": "Enable",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/staff/{id}/invite",
+  "action": "Invite",
+  "controller": "StaffController",
+  "file": "Rently/Areas/Admin/Controllers/StaffController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/users",
+  "action": "Index",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/users/documents",
+  "action": "Documents",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/documents/{docId}/reject",
+  "action": "RejectDocument",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/documents/{docId}/verify",
+  "action": "VerifyDocument",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Get",
+  "route": "/admin/users/{id}",
+  "action": "Details",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/{id}/note",
+  "action": "AddNote",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/{id}/reset-password",
+  "action": "SendReset",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/{id}/sessions/revoke-all",
+  "action": "RevokeAll",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/{id}/sessions/{sid}/revoke",
+  "action": "RevokeSession",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/{id}/status",
+  "action": "ChangeStatus",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Admin",
+  "verb": "Post",
+  "route": "/admin/users/{id}/verify-email",
+  "action": "VerifyEmail",
+  "controller": "UsersController",
+  "file": "Rently/Areas/Admin/Controllers/UsersController.cs",
+  "attrs": "RequirePermission"
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer",
+  "action": "Index",
+  "controller": "DashboardController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/become-member",
+  "action": "BecomeMember",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/become-member",
+  "action": "Apply",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/become-member/reply",
+  "action": "Reply",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/bookings",
+  "action": "Index",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/bookings/{id}",
+  "action": "Details",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/bookings/{id}/cancel",
+  "action": "Cancel",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/bookings/{id}/claim",
+  "action": "OpenClaim",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/bookings/{id}/extend",
+  "action": "Extend",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/bookings/{id}/issue",
+  "action": "ReportIssue",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/bookings/{id}/pickup",
+  "action": "ConfirmPickup",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/bookings/{id}/qr",
+  "action": "Qr",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/bookings/{id}/receipt",
+  "action": "Receipt",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/bookings/{id}/return",
+  "action": "ConfirmReturn",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/bookings/{id}/review",
+  "action": "Review",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/claims/{disputeId}/evidence",
+  "action": "AddEvidence",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/extensions/{extensionId}/pay",
+  "action": "PayExtension",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Customer/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/favourites",
+  "action": "Favourites",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/favourites/{listingId}/remove",
+  "action": "RemoveFavourite",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/issues",
+  "action": "Issues",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/messages",
+  "action": "Messages",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/messages/start",
+  "action": "Start",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/messages/{id}",
+  "action": "Thread",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/messages/{id}/report/{messageId}",
+  "action": "Report",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/messages/{id}/send",
+  "action": "Send",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/notifications",
+  "action": "Notifications",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/notifications/read-all",
+  "action": "MarkAllRead",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/notifications/{id}/read",
+  "action": "MarkRead",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/payments",
+  "action": "Payments",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/profile",
+  "action": "Profile",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/profile",
+  "action": "Profile",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/profile/send-otp",
+  "action": "SendOtp",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/profile/verify-mobile",
+  "action": "VerifyMobile",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/refunds",
+  "action": "Refunds",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/reviews",
+  "action": "Reviews",
+  "controller": "InboxController",
+  "file": "Rently/Areas/Customer/Controllers/InboxController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/security",
+  "action": "Security",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/security/close",
+  "action": "RequestClosure",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/security/password",
+  "action": "ChangePassword",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/security/sessions/revoke-others",
+  "action": "RevokeOthers",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/security/sessions/{sid}/revoke",
+  "action": "RevokeSession",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/settings",
+  "action": "Settings",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/settings",
+  "action": "SaveSettings",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Get",
+  "route": "/customer/verification",
+  "action": "Verification",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Customer",
+  "verb": "Post",
+  "route": "/customer/verification",
+  "action": "Upload",
+  "controller": "AccountPagesController",
+  "file": "Rently/Areas/Customer/Controllers/AccountPagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member",
+  "action": "Index",
+  "controller": "DashboardController",
+  "file": "Rently/Areas/Member/Controllers/DashboardController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/bank",
+  "action": "Bank",
+  "controller": "MoneyController",
+  "file": "Rently/Areas/Member/Controllers/MoneyController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bank",
+  "action": "Bank",
+  "controller": "MoneyController",
+  "file": "Rently/Areas/Member/Controllers/MoneyController.cs",
+  "attrs": "Microsoft"
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/bookings",
+  "action": "Index",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/bookings/{id}",
+  "action": "Details",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/approve",
+  "action": "Approve",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/cancel",
+  "action": "Cancel",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/claim",
+  "action": "Claim",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/claims/{disputeId}/evidence",
+  "action": "Evidence",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/decline",
+  "action": "Decline",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/message",
+  "action": "Message",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/pickup",
+  "action": "Pickup",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/ready",
+  "action": "Ready",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/bookings/{id}/receipt",
+  "action": "Receipt",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/return",
+  "action": "Return",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/bookings/{id}/review",
+  "action": "Review",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/claims",
+  "action": "Claims",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/earnings",
+  "action": "Earnings",
+  "controller": "MoneyController",
+  "file": "Rently/Areas/Member/Controllers/MoneyController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/earnings/statement",
+  "action": "Statement",
+  "controller": "MoneyController",
+  "file": "Rently/Areas/Member/Controllers/MoneyController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/extensions",
+  "action": "Extensions",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/extensions/{extId}/approve",
+  "action": "ApproveExtension",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/extensions/{extId}/decline",
+  "action": "DeclineExtension",
+  "controller": "BookingsController",
+  "file": "Rently/Areas/Member/Controllers/BookingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/listings",
+  "action": "Index",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/listings/new",
+  "action": "New",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/new",
+  "action": "Create",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/listings/{id}",
+  "action": "Details",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/archive",
+  "action": "Archive",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/blocks",
+  "action": "AddBlock",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/blocks/{blockId}/remove",
+  "action": "RemoveBlock",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/delete",
+  "action": "Delete",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/listings/{id}/edit",
+  "action": "Edit",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/edit",
+  "action": "Update",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/pause",
+  "action": "Pause",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/restore",
+  "action": "Restore",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/listings/{id}/unpause",
+  "action": "Unpause",
+  "controller": "ListingsController",
+  "file": "Rently/Areas/Member/Controllers/ListingsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/locations",
+  "action": "Index",
+  "controller": "LocationsController",
+  "file": "Rently/Areas/Member/Controllers/LocationsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/locations/save",
+  "action": "Save",
+  "controller": "LocationsController",
+  "file": "Rently/Areas/Member/Controllers/LocationsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/locations/{id}/delete",
+  "action": "Delete",
+  "controller": "LocationsController",
+  "file": "Rently/Areas/Member/Controllers/LocationsController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/messages",
+  "action": "Messages",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/messages/{id}",
+  "action": "Conversation",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/messages/{id}",
+  "action": "Send",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": "Microsoft"
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/messages/{id}/report/{messageId}",
+  "action": "Report",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/notifications",
+  "action": "Notifications",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/notifications/read",
+  "action": "MarkRead",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/payouts",
+  "action": "Payouts",
+  "controller": "MoneyController",
+  "file": "Rently/Areas/Member/Controllers/MoneyController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/payouts/request",
+  "action": "RequestPayout",
+  "controller": "MoneyController",
+  "file": "Rently/Areas/Member/Controllers/MoneyController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/profile",
+  "action": "Profile",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/profile",
+  "action": "Profile",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Get",
+  "route": "/member/reviews",
+  "action": "Reviews",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Member",
+  "verb": "Post",
+  "route": "/member/reviews/{id}/respond",
+  "action": "Respond",
+  "controller": "CommunityController",
+  "file": "Rently/Areas/Member/Controllers/CommunityController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/",
+  "action": "Index",
+  "controller": "HomeController",
+  "file": "Rently/Controllers/HomeController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/admin/files/{id}",
+  "action": "Get",
+  "controller": "AdminFilesController",
+  "file": "Rently/Controllers/SystemControllers.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/become-a-member",
+  "action": "BecomeMember",
+  "controller": "PagesController",
+  "file": "Rently/Controllers/PagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Post",
+  "route": "/checkout/reserve",
+  "action": "Reserve",
+  "controller": "CheckoutController",
+  "file": "Rently/Controllers/CheckoutController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/checkout/return",
+  "action": "Return",
+  "controller": "CheckoutController",
+  "file": "Rently/Controllers/CheckoutController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/checkout/sandbox/{paymentRef}",
+  "action": "Sandbox",
+  "controller": "CheckoutController",
+  "file": "Rently/Controllers/CheckoutController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Post",
+  "route": "/checkout/sandbox/{paymentRef}",
+  "action": "SandboxComplete",
+  "controller": "CheckoutController",
+  "file": "Rently/Controllers/CheckoutController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/checkout/{id}",
+  "action": "Summary",
+  "controller": "CheckoutController",
+  "file": "Rently/Controllers/CheckoutController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Post",
+  "route": "/checkout/{id}/pay",
+  "action": "Pay",
+  "controller": "CheckoutController",
+  "file": "Rently/Controllers/CheckoutController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/contact",
+  "action": "Contact",
+  "controller": "PagesController",
+  "file": "Rently/Controllers/PagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Post",
+  "route": "/contact",
+  "action": "Contact",
+  "controller": "PagesController",
+  "file": "Rently/Controllers/PagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/files/{id}",
+  "action": "Get",
+  "controller": "FilesController",
+  "file": "Rently/Controllers/SystemControllers.cs",
+  "attrs": "AllowAnonymous"
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/help",
+  "action": "Help",
+  "controller": "PagesController",
+  "file": "Rently/Controllers/PagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Post",
+  "route": "/lang",
+  "action": "Set",
+  "controller": "LanguageController",
+  "file": "Rently/Controllers/LanguageController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/p/{slug}",
+  "action": "Page",
+  "controller": "PagesController",
+  "file": "Rently/Controllers/PagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Post",
+  "route": "/payments/webhook/stripe",
+  "action": "Stripe",
+  "controller": "WebhooksController",
+  "file": "Rently/Controllers/WebhooksController.cs",
+  "attrs": "AllowAnonymous"
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/robots.txt",
+  "action": "Robots",
+  "controller": "PagesController",
+  "file": "Rently/Controllers/PagesController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/setup",
+  "action": "Index",
+  "controller": "SetupController",
+  "file": "Rently/Controllers/SetupController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Post",
+  "route": "/setup",
+  "action": "Index",
+  "controller": "SetupController",
+  "file": "Rently/Controllers/SetupController.cs",
+  "attrs": ""
+ },
+ {
+  "area": "Public",
+  "verb": "Get",
+  "route": "/sitemap.xml",
+  "action": "Sitemap",
+  "controller": "PagesController",
+  "file": "Rently/Controllers/PagesController.cs",
+  "attrs": ""
+ }
+]

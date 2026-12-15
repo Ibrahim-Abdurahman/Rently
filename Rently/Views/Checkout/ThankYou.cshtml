@@ -1,0 +1,61 @@
+@model Row
+@{
+    var b = Model;
+    var id = b.Int("BookingId");
+    var cur = b.Str("Currency");
+    var status = b.Str("Status");
+    var pendingOwner = status == BookingStatus.PendingOwnerApproval;
+    var total = b.Dec("TotalAmount");
+    var deposit = b.Dec("DepositAmount");
+}
+<section class="section"><div class="container" style="max-width:680px">
+    <div class="panel p-4 p-md-5">
+        <div class="text-center">
+            <div class="empty-icon mx-auto mb-3"><i class="bi bi-check-circle"></i></div>
+            <h1 class="h3 mb-1">@T["Thank you — your booking is confirmed"]</h1>
+            <p class="text-muted mb-0">@T["We've emailed your confirmation. Keep your reference handy:"]</p>
+            <div class="display-font my-2" style="font-size:1.6rem;font-weight:600"><span class="ltr">@b.Str("BookingRef")</span></div>
+        </div>
+
+        <div class="panel bg-mist p-3 mt-3">
+            <div class="d-flex justify-content-between gap-2"><span class="text-muted">@T["Item"]</span><strong class="text-end">@b.Str("ListingName")</strong></div>
+            <div class="d-flex justify-content-between gap-2 mt-1"><span class="text-muted">@T["Pickup"]</span><span>@Fmt.DateTime(b.Date("StartUtc"))</span></div>
+            <div class="d-flex justify-content-between gap-2 mt-1"><span class="text-muted">@T["Return"]</span><span>@Fmt.DateTime(b.Date("EndUtc"))</span></div>
+            <div class="d-flex justify-content-between gap-2 mt-1"><span class="text-muted">@T["Status"]</span>@UI.Status(status)</div>
+        </div>
+
+        <div class="panel bg-mist p-3 mt-3">
+            <div class="d-flex justify-content-between gap-2"><span class="text-muted">@T["Rental total"]</span><span>@Fmt.Money(total, cur)</span></div>
+            @if (deposit > 0)
+            {
+                <div class="d-flex justify-content-between gap-2 mt-1"><span class="text-muted">@T["Refundable deposit"]</span><span>@Fmt.Money(deposit, cur)</span></div>
+            }
+            <hr class="my-2">
+            <div class="d-flex justify-content-between gap-2"><strong>@T["Paid today"]</strong><strong>@Fmt.Money(total + deposit, cur)</strong></div>
+            @if (deposit > 0)
+            {
+                <div class="small text-muted mt-2">@T["The deposit is held separately and returned after the rental, minus any approved deductions."]</div>
+            }
+        </div>
+
+        <h2 class="h5 mt-4">@T["What happens next"]</h2>
+        <ol class="rn-steps">
+            @if (pendingOwner)
+            {
+                <li>@T["The owner now reviews your request. If they don't accept in time, you're refunded in full automatically."]</li>
+                <li>@T["You'll be notified the moment it's accepted — then your pickup details and handover code appear on the booking."]</li>
+            }
+            else
+            {
+                <li>@T["Bring your handover code (on the booking page) to the pickup point at your chosen time."]</li>
+                <li>@T["The owner checks the item with you and confirms the handover. Your rental becomes active."]</li>
+            }
+            <li>@T["Return the item within the return window. Your deposit is released after the claims window closes."]</li>
+        </ol>
+
+        <div class="d-flex gap-2 justify-content-center mt-4 flex-wrap">
+            <a class="btn btn-primary" href="/customer/bookings/@id">@T["View booking & handover code"]</a>
+            <a class="btn btn-light" href="/browse">@T["Browse more rentals"]</a>
+        </div>
+    </div>
+</div></section>

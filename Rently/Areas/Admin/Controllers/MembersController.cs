@@ -59,7 +59,7 @@ public sealed class MembersController : AdminBaseController
                 new Col("SubmittedUtc", "Submitted", ColKind.DateTime), new Col("Sla", $"SLA ({sla} h)", ColKind.Status), new Col("Status", "Status", ColKind.Status),
             },
             SearchSql = new[] { "u.FullName", "u.Email", "a.DisplayName" },
-            Filters = new[] { new Filter("emirate", "Emirate", "a.Emirate", Opts(SettingsCatalog.Emirates)) },
+            Filters = new[] { new Filter("emirate", "Emirate", "a.Emirate", Opts(Emirates())) },
             StatusSql = "Status",
             Tabs = new[]
             {
@@ -178,7 +178,7 @@ public sealed class MembersController : AdminBaseController
                 new Col("Rating", "Rating", ColKind.Number), new Col("Earnings", "Lifetime net", ColKind.Money), new Col("ApprovedUtc", "Member since", ColKind.Date), new Col("Status", "Status", ColKind.Status),
             },
             SearchSql = new[] { "p.DisplayName", "u.Email", "u.FullName" },
-            Filters = new[] { new Filter("emirate", "Emirate", "p.Emirate", Opts(SettingsCatalog.Emirates)), new Filter("tier", "Tier", "p.Tier", Opts(Tiers)) },
+            Filters = new[] { new Filter("emirate", "Emirate", "p.Emirate", Opts(Emirates())), new Filter("tier", "Tier", "p.Tier", Opts(Tiers)) },
             StatusSql = "Status",
             Tabs = new[] { new StatusTab("all", "All", Array.Empty<string>()), new StatusTab("approved", "Active", new[] { "Approved" }), new StatusTab("suspended", "Suspended", new[] { "Suspended" }) },
             DefaultSort = "x.ApprovedUtc DESC",

@@ -52,12 +52,29 @@ public static class SettingsCatalog
                 new SettingField("brand.supportEmail", "Support email", FieldType.Email, "hello@rently.ae", Required: true, MaxLength: 256),
                 new SettingField("brand.supportPhone", "Support phone", FieldType.Text, "800 RENTLY", MaxLength: 30),
             }),
-            new SettingSection("Look", "", new[]
+            new SettingSection("Look", "The logo, colours and fonts are on the Theme & branding page.", new[]
             {
-                new SettingField("brand.primaryColor", "Primary brand colour", FieldType.Color, "#0B4A3F"),
                 new SettingField("brand.emailFooter", "Email footer", FieldType.TextArea, "Rently FZ-LLC · Dubai, United Arab Emirates", MaxLength: 300),
             }),
         }),
+        new("branding-theme", "Marketplace", "Theme & branding", "brush", "Upload your logo and set the colours and fonts for the whole website.", new[]
+        {
+            new SettingSection("Theme", "", new[]
+            {
+                new SettingField("brand.customTheme", "Use these colours across the site", FieldType.Bool, "false", "When off, the default Rently theme is used."),
+                new SettingField("brand.primaryColor", "Primary colour", FieldType.Color, "#0B4A3F", "Buttons, links and highlights."),
+                new SettingField("brand.primaryDark", "Primary (dark) colour", FieldType.Color, "#083A31", "Hover and pressed states."),
+                new SettingField("brand.accentColor", "Accent colour", FieldType.Color, "#D9A21B", "Secondary highlights and the Rently badge."),
+                new SettingField("brand.fontStyle", "Font style", FieldType.Select, "Default", "", new[] { "Default", "Modern", "Classic", "Rounded" }),
+            }),
+            new SettingSection("Logos and images", "", new[]
+            {
+                new SettingField("brand.logoFileId", "Logo", FieldType.Text, "", MaxLength: 40),
+                new SettingField("brand.logoDarkFileId", "Logo (dark backgrounds)", FieldType.Text, "", MaxLength: 40),
+                new SettingField("brand.faviconFileId", "Favicon", FieldType.Text, "", MaxLength: 40),
+                new SettingField("brand.ogImageFileId", "Social share image", FieldType.Text, "", MaxLength: 40),
+            }),
+        }, Custom: "theme"),
         new("registration", "Accounts", "Registration", "person-plus", "Who can sign up and the password rules.", new[]
         {
             new SettingSection("Registration", "", new[]
@@ -187,9 +204,8 @@ public static class SettingsCatalog
         }),
         new("locations", "Rentals", "Locations and privacy", "geo-alt", "Service area and what renters can see before booking.", new[]
         {
-            new SettingSection("Service area", "", new[]
+            new SettingSection("Service area", "Emirates served are managed on the Locations → Emirates page.", new[]
             {
-                new SettingField("locations.emirates", "Emirates served", FieldType.Multi, string.Join("|", Emirates), "Shown in search filters and address forms.", Emirates),
                 new SettingField("locations.hideExactAddress", "Hide exact pickup address until the booking is confirmed", FieldType.Bool, "true"),
             }),
         }),
@@ -201,6 +217,7 @@ public static class SettingsCatalog
             }),
             new SettingSection("Stripe credentials", "Find these in the Stripe dashboard under Developers.", new[]
             {
+                new SettingField("stripe.publishableKey", "Publishable key", FieldType.Text, "", "Starts with pk_test_ or pk_live_. Safe to expose in the browser.", MaxLength: 200),
                 new SettingField("stripe.secretKey", "Secret key", FieldType.Secret, "", "Starts with sk_test_ or sk_live_.", MaxLength: 200),
                 new SettingField("stripe.webhookSecret", "Webhook signing secret", FieldType.Secret, "", "Starts with whsec_. Webhook URL: /payments/webhook/stripe", MaxLength: 200),
             }),
@@ -240,6 +257,32 @@ public static class SettingsCatalog
                 new SettingField("sms.dailyLimit", "Daily sending limit", FieldType.Int, "2000", Min: 0, Max: 1000000),
             }),
         }),
+        new("integrations", "Communication", "Integrations", "plug", "Optional third-party services. All are off until you add keys; the site works without them.", new[]
+        {
+            new SettingSection("WhatsApp (Cloud API)", "Send booking updates over WhatsApp. Rently POSTs the Cloud API message endpoint with a Bearer token. Leave off to use email and SMS only.", new[]
+            {
+                new SettingField("whatsapp.enabled", "Send WhatsApp messages", FieldType.Bool, "false"),
+                new SettingField("whatsapp.endpoint", "Messages endpoint (HTTPS)", FieldType.Url, "", "e.g. https://graph.facebook.com/v21.0/{phone-number-id}/messages", MaxLength: 300),
+                new SettingField("whatsapp.token", "Access token", FieldType.Secret, "", "Permanent or system-user token.", MaxLength: 400),
+                new SettingField("whatsapp.from", "Sender display name", FieldType.Text, "Rently", MaxLength: 60),
+            }),
+            new SettingSection("Maps", "Shows a map on listing and pickup pages. Without a key, a static area outline is shown instead.", new[]
+            {
+                new SettingField("maps.provider", "Provider", FieldType.Select, "None", "", new[] { "None", "Google", "Mapbox" }),
+                new SettingField("maps.apiKey", "API key", FieldType.Secret, "", "Browser key, restricted to your domain.", MaxLength: 300),
+            }),
+            new SettingSection("Human verification (reCAPTCHA v3)", "Protects registration and contact forms from bots. Without keys, forms submit normally.", new[]
+            {
+                new SettingField("recaptcha.enabled", "Enable reCAPTCHA", FieldType.Bool, "false"),
+                new SettingField("recaptcha.siteKey", "Site key", FieldType.Text, "", "Shown in the browser.", MaxLength: 200),
+                new SettingField("recaptcha.secret", "Secret key", FieldType.Secret, "", "Used server-side to verify.", MaxLength: 200),
+            }),
+            new SettingSection("Analytics", "Adds a tracking tag to public pages. Admin and account pages are never tracked.", new[]
+            {
+                new SettingField("analytics.provider", "Provider", FieldType.Select, "None", "", new[] { "None", "Google Analytics 4", "Plausible" }),
+                new SettingField("analytics.id", "Measurement ID / domain", FieldType.Text, "", "e.g. G-XXXXXXX for GA4, or your site domain for Plausible.", MaxLength: 120),
+            }),
+        }),
         new("notifications", "Communication", "Notifications", "bell", "Reminders, quiet hours and messaging rules.", new[]
         {
             new SettingSection("Reminders", "", new[]
@@ -265,6 +308,8 @@ public static class SettingsCatalog
             }),
         }),
         new("commission", "Money", "Commission", "percent", "Default 5%. A change applies to new bookings only.", Array.Empty<SettingSection>(), Custom: "commission"),
+        new("currencies", "Money", "Currencies", "currency-exchange", "Display currencies and their manual exchange rates. All bookings are still charged in the base currency (AED).", Array.Empty<SettingSection>(), Custom: "currencies"),
+        new("tax", "Money", "Tax", "receipt", "Per-country tax rates. The operating country's rate is the VAT applied at checkout.", Array.Empty<SettingSection>(), Custom: "tax"),
         new("account", "Accounts", "My admin account", "person-circle", "Your profile, password and sessions.", Array.Empty<SettingSection>(), Custom: "account"),
         new("backup", "System", "Backup", "database", "Database backups and history.", Array.Empty<SettingSection>(), Custom: "backup"),
         new("system", "System", "System information", "info-circle", "Version, health and storage.", Array.Empty<SettingSection>(), Custom: "system"),

@@ -1,0 +1,3223 @@
+[
+ {
+  "role": "public",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:email",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Write at least 10 characters. Enter your name. Enter a valid email address. Choose a topic."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:text",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Enter a valid mobile number or leave it empty. Booking references look like BK-260123."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/account/login",
+  "action": "/account/login",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/account/login",
+  "fields": [
+   "email:email",
+   "password:password",
+   "remember:checkbox"
+  ],
+  "messages": [
+   "Check the form. Email or password is incorrect. This field is required."
+  ],
+  "builtin": [],
+  "first_message_y": -523,
+  "scroll_before": 866,
+  "scrollY": 599,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/account/login",
+  "action": "/account/login",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/account/login",
+  "fields": [
+   "email:text",
+   "password:password",
+   "remember:checkbox"
+  ],
+  "messages": [
+   "Check the form. Email or password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": -508,
+  "scroll_before": 866,
+  "scrollY": 584,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/account/register",
+  "action": "/account/register",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/account/register",
+  "fields": [
+   "FullName:text",
+   "Email:email",
+   "Mobile:tel",
+   "Country:text",
+   "Emirate:select-one",
+   "Password:password",
+   "ConfirmPassword:password",
+   "AcceptTerms:checkbox",
+   "Confirm18:checkbox"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Enter a valid mobile number, e.g. +971 50 123 4567. Choose your country. Enter your first and last name. Enter a pa",
+   "Enter your first and last name.",
+   "Enter a valid email address.",
+   "Enter a valid mobile number, e.g. +971 50 123 4567.",
+   "Enter a password.",
+   "This field is required."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 483,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/account/register",
+  "action": "/account/register",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/account/register",
+  "fields": [
+   "FullName:text",
+   "Email:text",
+   "Mobile:tel",
+   "Country:text",
+   "Emirate:select-one",
+   "Password:password",
+   "ConfirmPassword:password",
+   "AcceptTerms:checkbox",
+   "Confirm18:checkbox"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Enter a valid mobile number, e.g. +971 50 123 4567. Use at least 10 characters. You must be 18 or older to rent. Ac",
+   "Enter a valid email address.",
+   "Enter a valid mobile number, e.g. +971 50 123 4567.",
+   "Use at least 10 characters."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 483,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/account/forgot-password",
+  "action": "/account/forgot-password",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/account/forgot-password",
+  "fields": [
+   "email:email"
+  ],
+  "messages": [
+   "If an account exists for that email, we've sent a reset link. It expires in 60 minutes."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 108,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "public",
+  "page": "/account/forgot-password",
+  "action": "/account/forgot-password",
+  "mode": "invalid",
+  "result": "FAIL",
+  "url": "/account/forgot-password",
+  "fields": [
+   "email:text"
+  ],
+  "messages": [
+   "If an account exists for that email, we've sent a reset link. It expires in 60 minutes."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 108,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "public",
+  "page": "/item/1003",
+  "action": "/checkout/reserve",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "public",
+  "page": "/admin/login",
+  "action": "/admin/login",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/login",
+  "fields": [
+   "email:email",
+   "password:password"
+  ],
+  "messages": [
+   "Check the form. Email or password is incorrect. This field is required."
+  ],
+  "builtin": [],
+  "first_message_y": 40,
+  "scroll_before": 114,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/admin/login",
+  "action": "/admin/login",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/login",
+  "fields": [
+   "email:text",
+   "password:password"
+  ],
+  "messages": [
+   "Check the form. Email or password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": 40,
+  "scroll_before": 114,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "public",
+  "page": "/admin/forgot-password",
+  "action": "/admin/forgot-password",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/admin/forgot-password",
+  "fields": [
+   "email:email"
+  ],
+  "messages": [
+   "If a staff account exists for that email, we've sent a reset link. It expires in 30 minutes."
+  ],
+  "builtin": [],
+  "first_message_y": 206,
+  "scroll_before": 0,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "public",
+  "page": "/admin/forgot-password",
+  "action": "/admin/forgot-password",
+  "mode": "invalid",
+  "result": "FAIL",
+  "url": "/admin/forgot-password",
+  "fields": [
+   "email:text"
+  ],
+  "messages": [
+   "If a staff account exists for that email, we've sent a reset link. It expires in 30 minutes."
+  ],
+  "builtin": [],
+  "first_message_y": 206,
+  "scroll_before": 0,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "customer",
+  "page": "/customer/become-member",
+  "action": "/customer/become-member",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/become-member",
+  "fields": [
+   "DisplayName:text",
+   "PublicArea:text",
+   "Bio:textarea",
+   "PickupAddress:text",
+   "Emirate:select-one",
+   "IdType:select-one",
+   "IdNumber:text",
+   "IdExpiry:date",
+   "BankName:text",
+   "AccountHolder:text",
+   "Iban:text",
+   "AcceptPolicy:checkbox"
+  ],
+  "messages": [
+   "Please fix the highlighted fields.",
+   "Enter a display name (3–60 characters).",
+   "Enter the area shown publicly, e.g. JLT.",
+   "Tell renters a little about yourself (at least 20 characters).",
+   "Enter your pickup address.",
+   "Choose your emirate.",
+   "Enter your ID number.",
+   "Enter a future expiry date for your ID."
+  ],
+  "builtin": [],
+  "first_message_y": 210,
+  "scroll_before": 863,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/security",
+  "action": "/customer/security/password",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/security",
+  "fields": [
+   "currentPassword:password",
+   "newPassword:password",
+   "confirmPassword:password"
+  ],
+  "messages": [
+   "Your current password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2153,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/security",
+  "action": "/customer/security/password",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/customer/security",
+  "fields": [
+   "currentPassword:password",
+   "newPassword:password",
+   "confirmPassword:password"
+  ],
+  "messages": [
+   "Your current password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2153,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/security",
+  "action": "/customer/security/close",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/security",
+  "fields": [
+   "reason:text",
+   "confirm:text"
+  ],
+  "messages": [
+   "Type CLOSE to confirm."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2153,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/security",
+  "action": "/customer/security/sessions/revoke-others",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/security",
+  "action": "/customer/security/sessions/c71c286e-dcdb-40a3-8ab8-0d27c0577dd1/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/verification",
+  "action": "/customer/verification",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/verification",
+  "fields": [
+   "docType:select-one",
+   "expiry:date",
+   "file:file"
+  ],
+  "messages": [
+   "Enter the document's expiry date.",
+   "Your identity is verified. You can book items on Rently."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 716,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/verification",
+  "action": "/customer/verification",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/customer/verification",
+  "fields": [
+   "docType:select-one",
+   "expiry:date",
+   "file:file"
+  ],
+  "messages": [
+   "Choose a file to upload.",
+   "Your identity is verified. You can book items on Rently."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 716,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/",
+  "action": "/item/{id}/favourite",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/favourites",
+  "action": "/customer/favourites/{id}/remove",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/notifications",
+  "action": "/customer/notifications/read-all",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/notifications",
+  "action": "/customer/notifications/{id}/read",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/profile",
+  "action": "/customer/profile",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "customer",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:email",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Write at least 10 characters. Enter your name. Enter a valid email address. Choose a topic."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:text",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Enter a valid mobile number or leave it empty. Booking references look like BK-260123."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/settings",
+  "action": "/customer/settings",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/customer/settings",
+  "fields": [
+   "email:booking.confirmed:checkbox",
+   "sms:booking.confirmed:checkbox",
+   "inapp:booking.confirmed:checkbox",
+   "email:booking.cancelled:checkbox",
+   "sms:booking.cancelled:checkbox",
+   "inapp:booking.cancelled:checkbox",
+   "email:reminder.pickup:checkbox",
+   "sms:reminder.pickup:checkbox",
+   "inapp:reminder.pickup:checkbox",
+   "email:reminder.return:checkbox",
+   "sms:reminder.return:checkbox",
+   "inapp:reminder.return:checkbox",
+   "email:booking.overdue:checkbox",
+   "sms:booking.overdue:checkbox",
+   "inapp:booking.overdue:checkbox",
+   "email:refund.completed:checkbox",
+   "sms:refund.completed:checkbox",
+   "inapp:refund.completed:checkbox",
+   "email:message.new:checkbox",
+   "sms:message.new:checkbox"
+  ],
+  "messages": [
+   "Notification settings saved. Security and account emails are always sent."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 611,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "customer",
+  "page": "/customer/settings",
+  "action": "/customer/settings",
+  "mode": "invalid",
+  "result": "FAIL",
+  "url": "/customer/settings",
+  "fields": [
+   "email:booking.confirmed:checkbox",
+   "sms:booking.confirmed:checkbox",
+   "inapp:booking.confirmed:checkbox",
+   "email:booking.cancelled:checkbox",
+   "sms:booking.cancelled:checkbox",
+   "inapp:booking.cancelled:checkbox",
+   "email:reminder.pickup:checkbox",
+   "sms:reminder.pickup:checkbox",
+   "inapp:reminder.pickup:checkbox",
+   "email:reminder.return:checkbox",
+   "sms:reminder.return:checkbox",
+   "inapp:reminder.return:checkbox",
+   "email:booking.overdue:checkbox",
+   "sms:booking.overdue:checkbox",
+   "inapp:booking.overdue:checkbox",
+   "email:refund.completed:checkbox",
+   "sms:refund.completed:checkbox",
+   "inapp:refund.completed:checkbox",
+   "email:message.new:checkbox",
+   "sms:message.new:checkbox"
+  ],
+  "messages": [
+   "Notification settings saved. Security and account emails are always sent."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 611,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "customer",
+  "page": "/customer/bookings/260018",
+  "action": "/customer/messages/start",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/bookings/260018",
+  "action": "/customer/bookings/{id}/return",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/customer/bookings/260018",
+  "fields": [
+   "condition:select-one",
+   "notes:text"
+  ],
+  "messages": [
+   "Thanks – we've recorded that you returned the item. The owner confirms receipt to complete the rental.",
+   "This rental is overdue. Please return the item now. Late fees so far: AED 4,200.00."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 1728,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "customer",
+  "page": "/customer/bookings/260018",
+  "action": "/customer/bookings/{id}/claim",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/bookings/260018",
+  "action": "/customer/bookings/{id}/issue",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "customer",
+  "page": "/item/1003",
+  "action": "/item/{id}/report",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/item/1003",
+  "fields": [
+   "reason:select-one",
+   "details:textarea"
+  ],
+  "messages": [
+   "Choose a reason for the report.",
+   "The exact address is shared in your booking once it's confirmed."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2927,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/item/1003",
+  "action": "/checkout/reserve",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/bookings/260023",
+  "action": "/customer/bookings/{id}/pickup",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/bookings/260023",
+  "fields": [
+   "condition:select-one",
+   "notes:text"
+  ],
+  "messages": [
+   "Pickup confirmed. The rental starts once the owner has confirmed too."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 1752,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/bookings/260023",
+  "action": "/customer/bookings/{id}/extend",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/bookings/260023",
+  "fields": [
+   "newEnd:datetime-local",
+   "message:text"
+  ],
+  "messages": [
+   "Choose a new return date and time."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 1752,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/bookings/260023",
+  "action": "/customer/bookings/{id}/cancel",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/bookings/260023",
+  "fields": [
+   "reason:select-one",
+   "details:text"
+  ],
+  "messages": [
+   "Your booking has been cancelled. Any refund is on its way."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 1752,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "customer",
+  "page": "/customer/messages/7701",
+  "action": "/customer/messages/{id}/report/{id}",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "customer",
+  "page": "/customer/messages/7701",
+  "action": "/customer/messages/{id}/send",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/messages/7701",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Write a message."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 645,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/new",
+  "action": "/member/listings/new",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/member/listings/new",
+  "fields": [
+   "Name:text",
+   "Brand:text",
+   "Model:text",
+   "CategoryId:select-one",
+   "SubcategoryId:select-one",
+   "Condition:select-one",
+   "Description:textarea",
+   "DailyPrice:number",
+   "WeeklyPrice:number",
+   "MonthlyPrice:number",
+   "Discount3Days:number",
+   "Discount7Days:number",
+   "Discount28Days:number",
+   "Deposit:number",
+   "ReplacementValue:number",
+   "MinDays:number",
+   "MaxDays:number",
+   "MinNoticeHours:number",
+   "BufferHours:number",
+   "PickupFrom:time"
+  ],
+  "messages": [
+   "Check the form. Enter an item name (3–80 characters). The deposit must be between 0 and 10000. Enter a valid value. This field is required. Choose a category. E",
+   "Enter an item name (3–80 characters).",
+   "Choose a category.",
+   "Describe the item in at least 40 characters.",
+   "Enter a daily price above zero.",
+   "The deposit must be between 0 and 10000.",
+   "Rently keeps 5% commission on the rental value of each booking (not on deposits). Renters also pay a service fee and VAT on top.",
+   "Enter a valid value."
+  ],
+  "builtin": [
+   "Check the form. Enter an item name (3–80 characters). The deposit must be between 0 and 10000. Enter a valid value. This field is required. Choose a category. E"
+  ],
+  "first_message_y": 88,
+  "scroll_before": 2137,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/new",
+  "action": "/member/listings/new",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/member/listings/new",
+  "fields": [
+   "Name:text",
+   "Brand:text",
+   "Model:text",
+   "CategoryId:select-one",
+   "SubcategoryId:select-one",
+   "Condition:select-one",
+   "Description:textarea",
+   "DailyPrice:text",
+   "WeeklyPrice:text",
+   "MonthlyPrice:text",
+   "Discount3Days:text",
+   "Discount7Days:text",
+   "Discount28Days:text",
+   "Deposit:text",
+   "ReplacementValue:text",
+   "MinDays:text",
+   "MaxDays:text",
+   "MinNoticeHours:text",
+   "BufferHours:text",
+   "PickupFrom:time"
+  ],
+  "messages": [
+   "Check the form. Keep the name to 80 characters. Each extra charge needs a name, an amount (0–10,000) and a basis. The deposit must be between 0 and 10000. Minim",
+   "Keep the name to 80 characters.",
+   "Enter a daily price above zero.",
+   "The deposit must be between 0 and 10000.",
+   "Rently keeps 5% commission on the rental value of each booking (not on deposits). Renters also pay a service fee and VAT on top.",
+   "Minimum rental is at least 1 day.",
+   "Choose a valid pickup window.",
+   "Choose a valid return window."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 2137,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/bank",
+  "action": "/member/bank",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "member",
+  "page": "/member/profile",
+  "action": "/member/profile",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "member",
+  "page": "/member/payouts",
+  "action": "/member/payouts/request",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/member/payouts",
+  "fields": [
+   "note:text"
+  ],
+  "messages": [
+   "The minimum payout is AED 100.00. Your available balance is AED 0.00.",
+   "The minimum payout is AED 100.00."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 0,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/locations",
+  "action": "/member/locations/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/locations",
+  "action": "/member/locations/save",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/member/locations/save",
+  "fields": [
+   "Name:text",
+   "Address:textarea",
+   "PublicArea:text",
+   "Emirate:select-one",
+   "Instructions:textarea",
+   "IsDefault:checkbox"
+  ],
+  "messages": [
+   "Check the form. Give the location a name, e.g. Home. Enter the full pickup address. Choose an emirate. Enter the area renters see before booking, e.g. JLT.",
+   "Give the location a name, e.g. Home.",
+   "Enter the full pickup address.",
+   "Enter the area renters see before booking, e.g. JLT.",
+   "Choose an emirate."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 42,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/locations",
+  "action": "/member/locations/save",
+  "mode": "invalid",
+  "result": "FAIL",
+  "url": "/member/locations",
+  "fields": [
+   "Name:text",
+   "Address:textarea",
+   "PublicArea:text",
+   "Emirate:select-one",
+   "Instructions:textarea",
+   "IsDefault:checkbox"
+  ],
+  "messages": [
+   "Pickup location saved. Existing bookings keep the address they were confirmed with."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 42,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "member",
+  "page": "/member/notifications",
+  "action": "/member/notifications/read",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/",
+  "action": "/item/{id}/favourite",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/bookings/260028",
+  "action": "/member/bookings/{id}/message",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "button-only form (no inputs) – covered by scenario runs"
+ },
+ {
+  "role": "member",
+  "page": "/member/bookings/260028",
+  "action": "/member/bookings/{id}/ready",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/bookings/260028",
+  "action": "/member/bookings/{id}/pickup",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "member",
+  "page": "/member/bookings/260028",
+  "action": "/member/bookings/{id}/cancel",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/bookings/260007",
+  "action": "/member/bookings/{id}/return",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/member/bookings/260007",
+  "fields": [
+   "condition:select-one",
+   "notes:text"
+  ],
+  "messages": [
+   "Return confirmed. Thanks!"
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 1388,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "member",
+  "page": "/member/bookings/260007",
+  "action": "/member/bookings/{id}/claim",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "member",
+  "page": "/customer/profile",
+  "action": "/customer/profile",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "member",
+  "page": "/customer/verification",
+  "action": "/customer/verification",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/verification",
+  "fields": [
+   "docType:select-one",
+   "expiry:date",
+   "file:file"
+  ],
+  "messages": [
+   "Enter the document's expiry date.",
+   "Your identity is verified. You can book items on Rently."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 716,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/customer/verification",
+  "action": "/customer/verification",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/customer/verification",
+  "fields": [
+   "docType:select-one",
+   "expiry:date",
+   "file:file"
+  ],
+  "messages": [
+   "Choose a file to upload.",
+   "Your identity is verified. You can book items on Rently."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 716,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/1043",
+  "action": "/member/listings/{id}/archive",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/1043",
+  "action": "/member/listings/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/1043",
+  "action": "/member/listings/{id}/blocks",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/1033",
+  "action": "/member/listings/{id}/pause",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/messages/7701",
+  "action": "/member/messages/{id}/report/{id}",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/member/messages/7701",
+  "action": "/member/messages/{id}",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/member/messages/7701#end",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Write a message.",
+   "Phone numbers and emails are hidden until a booking is confirmed. Keep payments on Rently – deposits and claims only protect bookings paid through Rently."
+  ],
+  "builtin": [],
+  "first_message_y": -103,
+  "scroll_before": 146,
+  "scrollY": 191,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/messages/7701",
+  "action": "/member/messages/{id}",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/member/messages/7701#end",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Phone numbers and emails are hidden until a booking is confirmed. Keep payments on Rently – deposits and claims only protect bookings paid through Rently."
+  ],
+  "builtin": [],
+  "first_message_y": 48,
+  "scroll_before": 146,
+  "scrollY": 142,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/customer/notifications",
+  "action": "/customer/notifications/read-all",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/customer/notifications",
+  "action": "/customer/notifications/{id}/read",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/customer/security",
+  "action": "/customer/security/password",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/security",
+  "fields": [
+   "currentPassword:password",
+   "newPassword:password",
+   "confirmPassword:password"
+  ],
+  "messages": [
+   "Your current password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2153,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/customer/security",
+  "action": "/customer/security/password",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/customer/security",
+  "fields": [
+   "currentPassword:password",
+   "newPassword:password",
+   "confirmPassword:password"
+  ],
+  "messages": [
+   "Your current password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2153,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/customer/security",
+  "action": "/customer/security/close",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/security",
+  "fields": [
+   "reason:text",
+   "confirm:text"
+  ],
+  "messages": [
+   "Type CLOSE to confirm."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2153,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/customer/security",
+  "action": "/customer/security/sessions/revoke-others",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/customer/security",
+  "action": "/customer/security/sessions/{id}a662d-bdc4-456b-8d37-ac0de0ac920c/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/customer/security",
+  "action": "/customer/security/sessions/{id}d6feabe-4a8b-4fa0-ba54-162ce8661738/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:email",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Write at least 10 characters. Enter your name. Enter a valid email address. Choose a topic."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:text",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Enter a valid mobile number or leave it empty. Booking references look like BK-260123."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/customer/settings",
+  "action": "/customer/settings",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/customer/settings",
+  "fields": [
+   "email:booking.confirmed:checkbox",
+   "sms:booking.confirmed:checkbox",
+   "inapp:booking.confirmed:checkbox",
+   "email:booking.cancelled:checkbox",
+   "sms:booking.cancelled:checkbox",
+   "inapp:booking.cancelled:checkbox",
+   "email:reminder.pickup:checkbox",
+   "sms:reminder.pickup:checkbox",
+   "inapp:reminder.pickup:checkbox",
+   "email:reminder.return:checkbox",
+   "sms:reminder.return:checkbox",
+   "inapp:reminder.return:checkbox",
+   "email:booking.overdue:checkbox",
+   "sms:booking.overdue:checkbox",
+   "inapp:booking.overdue:checkbox",
+   "email:refund.completed:checkbox",
+   "sms:refund.completed:checkbox",
+   "inapp:refund.completed:checkbox",
+   "email:message.new:checkbox",
+   "sms:message.new:checkbox"
+  ],
+  "messages": [
+   "Notification settings saved. Security and account emails are always sent."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 611,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "member",
+  "page": "/customer/settings",
+  "action": "/customer/settings",
+  "mode": "invalid",
+  "result": "FAIL",
+  "url": "/customer/settings",
+  "fields": [
+   "email:booking.confirmed:checkbox",
+   "sms:booking.confirmed:checkbox",
+   "inapp:booking.confirmed:checkbox",
+   "email:booking.cancelled:checkbox",
+   "sms:booking.cancelled:checkbox",
+   "inapp:booking.cancelled:checkbox",
+   "email:reminder.pickup:checkbox",
+   "sms:reminder.pickup:checkbox",
+   "inapp:reminder.pickup:checkbox",
+   "email:reminder.return:checkbox",
+   "sms:reminder.return:checkbox",
+   "inapp:reminder.return:checkbox",
+   "email:booking.overdue:checkbox",
+   "sms:booking.overdue:checkbox",
+   "inapp:booking.overdue:checkbox",
+   "email:refund.completed:checkbox",
+   "sms:refund.completed:checkbox",
+   "inapp:refund.completed:checkbox",
+   "email:message.new:checkbox",
+   "sms:message.new:checkbox"
+  ],
+  "messages": [
+   "Notification settings saved. Security and account emails are always sent."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 611,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "member",
+  "page": "/item/1003",
+  "action": "/customer/messages/start",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/item/1003",
+  "action": "/item/{id}/report",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/item/1003",
+  "fields": [
+   "reason:select-one",
+   "details:textarea"
+  ],
+  "messages": [
+   "Choose a reason for the report.",
+   "The exact address is shared in your booking once it's confirmed."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 2927,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/item/1003",
+  "action": "/checkout/reserve",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/1043/edit",
+  "action": "/member/listings/{id}/edit",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/member/listings/1043/edit",
+  "fields": [
+   "Name:text",
+   "Brand:text",
+   "Model:text",
+   "CategoryId:select-one",
+   "SubcategoryId:select-one",
+   "Condition:select-one",
+   "Description:textarea",
+   "DailyPrice:number",
+   "WeeklyPrice:number",
+   "MonthlyPrice:number",
+   "Discount3Days:number",
+   "Discount7Days:number",
+   "Discount28Days:number",
+   "Deposit:number",
+   "ReplacementValue:number",
+   "MinDays:number",
+   "MaxDays:number",
+   "MinNoticeHours:number",
+   "BufferHours:number",
+   "PickupFrom:time"
+  ],
+  "messages": [
+   "Check the form. Enter an item name (3–80 characters). The deposit must be between 0 and 10000. Enter a valid value. This field is required. Choose a category. E",
+   "Enter an item name (3–80 characters).",
+   "Choose a category.",
+   "Describe the item in at least 40 characters.",
+   "Enter a daily price above zero.",
+   "The deposit must be between 0 and 10000.",
+   "Rently keeps 5% commission on the rental value of each booking (not on deposits). Renters also pay a service fee and VAT on top.",
+   "Enter a valid value."
+  ],
+  "builtin": [
+   "Check the form. Enter an item name (3–80 characters). The deposit must be between 0 and 10000. Enter a valid value. This field is required. Choose a category. E"
+  ],
+  "first_message_y": 88,
+  "scroll_before": 2137,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/member/listings/1043/edit",
+  "action": "/member/listings/{id}/edit",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/member/listings/1043/edit",
+  "fields": [
+   "Name:text",
+   "Brand:text",
+   "Model:text",
+   "CategoryId:select-one",
+   "SubcategoryId:select-one",
+   "Condition:select-one",
+   "Description:textarea",
+   "DailyPrice:text",
+   "WeeklyPrice:text",
+   "MonthlyPrice:text",
+   "Discount3Days:text",
+   "Discount7Days:text",
+   "Discount28Days:text",
+   "Deposit:text",
+   "ReplacementValue:text",
+   "MinDays:text",
+   "MaxDays:text",
+   "MinNoticeHours:text",
+   "BufferHours:text",
+   "PickupFrom:time"
+  ],
+  "messages": [
+   "Check the form. Keep the name to 80 characters. Each extra charge needs a name, an amount (0–10,000) and a basis. The deposit must be between 0 and 10000. Minim",
+   "Keep the name to 80 characters.",
+   "Enter a daily price above zero.",
+   "The deposit must be between 0 and 10000.",
+   "Rently keeps 5% commission on the rental value of each booking (not on deposits). Renters also pay a service fee and VAT on top.",
+   "Minimum rental is at least 1 day.",
+   "Choose a valid pickup window.",
+   "Choose a valid return window."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 2137,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "member",
+  "page": "/customer/messages/7701",
+  "action": "/customer/messages/{id}/report/{id}",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "member",
+  "page": "/customer/messages/7701",
+  "action": "/customer/messages/{id}/send",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/customer/messages/7701",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Write a message."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 645,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/pages/new",
+  "action": "/admin/cms/pages/{id}",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/cms/pages/0",
+  "fields": [
+   "Title:text",
+   "Slug:text",
+   "Intro:text",
+   "Body:textarea",
+   "TitleAr:text",
+   "IntroAr:text",
+   "BodyAr:textarea",
+   "MetaTitle:text",
+   "MetaDescription:text",
+   "Status:select-one",
+   "PublishAt:datetime-local",
+   "FooterColumn:select-one"
+  ],
+  "messages": [
+   "Check the form. Write the page content. Address uses lower-case letters, numbers and hyphens, e.g. rental-policy. Enter a title."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 972,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/pages/new",
+  "action": "/admin/cms/pages/{id}",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/cms/pages/0",
+  "fields": [
+   "Title:text",
+   "Slug:text",
+   "Intro:text",
+   "Body:textarea",
+   "TitleAr:text",
+   "IntroAr:text",
+   "BodyAr:textarea",
+   "MetaTitle:text",
+   "MetaDescription:text",
+   "Status:select-one",
+   "PublishAt:datetime-local",
+   "FooterColumn:select-one"
+  ],
+  "messages": [
+   "Check the form. Address uses lower-case letters, numbers and hyphens, e.g. rental-policy. Choose a future publish date and time."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 972,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/categories/new",
+  "action": "/admin/categories/save",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/categories/save",
+  "fields": [
+   "Name:text",
+   "Slug:text",
+   "Description:textarea",
+   "NameAr:text",
+   "DescriptionAr:textarea",
+   "Icon:text",
+   "SortOrder:number",
+   "Status:select-one",
+   "MinDeposit:number",
+   "IsFeatured:checkbox",
+   "image:file",
+   "MetaTitle:text",
+   "MetaDescription:text"
+  ],
+  "messages": [
+   "Check the form. Use a Bootstrap Icons name like camera or box-seam. Enter a category name. Use lowercase letters, numbers and hyphens only (e.g. outdoor-camping",
+   "Enter a category name.",
+   "Use lowercase letters, numbers and hyphens only (e.g. outdoor-camping).",
+   "Use a Bootstrap Icons name like camera or box-seam."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 174,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/categories/new",
+  "action": "/admin/categories/save",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/categories/save",
+  "fields": [
+   "Name:text",
+   "Slug:text",
+   "Description:textarea",
+   "NameAr:text",
+   "DescriptionAr:textarea",
+   "Icon:text",
+   "SortOrder:text",
+   "Status:select-one",
+   "MinDeposit:text",
+   "IsFeatured:checkbox",
+   "image:file",
+   "MetaTitle:text",
+   "MetaDescription:text"
+  ],
+  "messages": [
+   "Check the form. Use a Bootstrap Icons name like camera or box-seam. Use lowercase letters, numbers and hyphens only (e.g. outdoor-camping). Sort order must be b",
+   "Use lowercase letters, numbers and hyphens only (e.g. outdoor-camping).",
+   "Use a Bootstrap Icons name like camera or box-seam."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 174,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/inventory/new",
+  "action": "/admin/inventory/save",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/inventory/save",
+  "fields": [
+   "Name:text",
+   "AssetTag:text",
+   "CategoryId:select-one",
+   "SubcategoryId:select-one",
+   "Brand:text",
+   "Model:text",
+   "Condition:select-one",
+   "Description:textarea",
+   "photos:file",
+   "SpecName:text",
+   "SpecValue:text",
+   "SpecName:text",
+   "SpecValue:text",
+   "SpecName:text",
+   "SpecValue:text",
+   "PickupInstructions:textarea",
+   "ReturnInstructions:textarea",
+   "RentalTerms:textarea",
+   "DamageTerms:textarea",
+   "CancellationPolicy:select-one"
+  ],
+  "messages": [
+   "Check the form. Enter the item name. Enter a valid value. This field is required. Choose a category. Enter a daily price above zero. Enter valid pickup and retu",
+   "Enter the item name.",
+   "Choose a category.",
+   "Describe the item in at least 30 characters.",
+   "Enter a daily price above zero.",
+   "Enter a valid value.",
+   "Choose the storage location.",
+   "Enter valid pickup and return windows (from before to)."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 925,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/inventory/new",
+  "action": "/admin/inventory/save",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/inventory/save",
+  "fields": [
+   "Name:text",
+   "AssetTag:text",
+   "CategoryId:select-one",
+   "SubcategoryId:select-one",
+   "Brand:text",
+   "Model:text",
+   "Condition:select-one",
+   "Description:textarea",
+   "photos:file",
+   "SpecName:text",
+   "SpecValue:text",
+   "SpecName:text",
+   "SpecValue:text",
+   "SpecName:text",
+   "SpecValue:text",
+   "PickupInstructions:textarea",
+   "ReturnInstructions:textarea",
+   "RentalTerms:textarea",
+   "DamageTerms:textarea",
+   "CancellationPolicy:select-one"
+  ],
+  "messages": [
+   "Check the form. Deposit must be between AED 0.00 and AED 10,000.00. Rental length must be 1–90 days, minimum not above maximum. This field is required. Enter a ",
+   "Enter a daily price above zero.",
+   "Deposit must be between AED 0.00 and AED 10,000.00.",
+   "Rental length must be 1–90 days, minimum not above maximum.",
+   "Enter valid pickup and return windows (from before to)."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 925,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/locations/new",
+  "action": "/admin/locations/save",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/locations/save",
+  "fields": [
+   "Code:text",
+   "Name:text",
+   "Address:text",
+   "Emirate:select-one",
+   "Latitude:number",
+   "Longitude:number",
+   "Phone:text",
+   "Email:email",
+   "ManagerStaffId:select-one",
+   "Status:select-one",
+   "PickupInstructions:textarea",
+   "Opens[0]:time",
+   "Closes[0]:time",
+   "Closed[0]:checkbox",
+   "Opens[1]:time",
+   "Closes[1]:time",
+   "Closed[1]:checkbox",
+   "Opens[2]:time",
+   "Closes[2]:time",
+   "Closed[2]:checkbox"
+  ],
+  "messages": [
+   "Check the form. Use 2–20 letters, numbers or hyphens. Enter the location name. Check the opening hours for Sunday. Check the opening hours for Monday. Check the",
+   "Use 2–20 letters, numbers or hyphens.",
+   "Enter the location name.",
+   "Enter the address.",
+   "Enter a valid phone number.",
+   "Check the opening hours for Sunday."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 104,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/locations/new",
+  "action": "/admin/locations/save",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/locations/save",
+  "fields": [
+   "Code:text",
+   "Name:text",
+   "Address:text",
+   "Emirate:select-one",
+   "Latitude:text",
+   "Longitude:text",
+   "Phone:text",
+   "Email:text",
+   "ManagerStaffId:select-one",
+   "Status:select-one",
+   "PickupInstructions:textarea",
+   "Opens[0]:time",
+   "Closes[0]:time",
+   "Closed[0]:checkbox",
+   "Opens[1]:time",
+   "Closes[1]:time",
+   "Closed[1]:checkbox",
+   "Opens[2]:time",
+   "Closes[2]:time",
+   "Closed[2]:checkbox"
+  ],
+  "messages": [
+   "Check the form. Use 2–20 letters, numbers or hyphens. Enter a valid email. Check the opening hours for Sunday. Check the opening hours for Monday. Check the ope",
+   "Use 2–20 letters, numbers or hyphens.",
+   "Enter a valid phone number.",
+   "Enter a valid email.",
+   "Check the opening hours for Sunday."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 104,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/notifications/templates/new",
+  "action": "/admin/notifications/templates/{id}",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/notifications/templates/0",
+  "fields": [
+   "name:text",
+   "eventKey:text",
+   "channel:select-one",
+   "audience:select-one",
+   "language:select-one",
+   "status:select-one",
+   "subject:text",
+   "body:textarea"
+  ],
+  "messages": [
+   "Check the form. Write the message body. Enter a template name. Emails need a subject. Event key uses lower-case letters, numbers, dots and underscores, e.g. boo"
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 288,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/notifications/templates/new",
+  "action": "/admin/notifications/templates/{id}",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/notifications/templates/0",
+  "fields": [
+   "name:text",
+   "eventKey:text",
+   "channel:select-one",
+   "audience:select-one",
+   "language:select-one",
+   "status:select-one",
+   "subject:text",
+   "body:textarea"
+  ],
+  "messages": [
+   "Check the form. Event key uses lower-case letters, numbers, dots and underscores, e.g. booking.confirmed. Admin notifications are English only."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 288,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/roles/new",
+  "action": "/admin/roles/save",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/roles/save",
+  "fields": [
+   "name:text",
+   "description:text",
+   "restrictFinancial:checkbox",
+   "restrictSensitive:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox"
+  ],
+  "messages": [
+   "Check the form. Enter a role name of at least 3 characters."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 923,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/roles/new",
+  "action": "/admin/roles/save",
+  "mode": "invalid",
+  "result": "FAIL",
+  "url": "/admin/roles/9",
+  "fields": [
+   "name:text",
+   "description:text",
+   "restrictFinancial:checkbox",
+   "restrictSensitive:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox",
+   "perm:checkbox"
+  ],
+  "messages": [
+   "Role saved. Permission changes apply immediately.",
+   "Delete role"
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 923,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "admin",
+  "page": "/admin/staff/new",
+  "action": "/admin/staff/new",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/staff/new",
+  "fields": [
+   "FullName:text",
+   "Email:email",
+   "Mobile:text",
+   "JobTitle:text",
+   "RoleId:select-one",
+   "LocationId:select-one",
+   "RestrictFinancial:checkbox",
+   "RestrictSensitive:checkbox"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Choose a role. Enter the full name.",
+   "Enter the full name.",
+   "Enter a valid email address.",
+   "Choose a role."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 0,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/staff/new",
+  "action": "/admin/staff/new",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/staff/new",
+  "fields": [
+   "FullName:text",
+   "Email:text",
+   "Mobile:text",
+   "JobTitle:text",
+   "RoleId:select-one",
+   "LocationId:select-one",
+   "RestrictFinancial:checkbox",
+   "RestrictSensitive:checkbox"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Enter a valid mobile number.",
+   "Enter a valid email address."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 0,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings",
+  "action": "/admin/settings/general",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/settings/general",
+  "fields": [
+   "site.name:text",
+   "site.tagline:text",
+   "site.description:textarea",
+   "currency.code:select-one",
+   "region.timezone:select-one",
+   "region.dateFormat:select-one",
+   "region.timeFormat:select-one",
+   "maintenance.enabled:checkbox",
+   "maintenance.message:textarea"
+  ],
+  "messages": [
+   "Check the form. Enter website name.",
+   "Enter website name."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 693,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings",
+  "action": "/admin/settings/general",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/settings/general",
+  "fields": [
+   "site.name:text",
+   "site.tagline:text",
+   "site.description:textarea",
+   "currency.code:select-one",
+   "region.timezone:select-one",
+   "region.dateFormat:select-one",
+   "region.timeFormat:select-one",
+   "maintenance.enabled:checkbox",
+   "maintenance.message:textarea"
+  ],
+  "messages": [
+   "Check the form. Website name must be 60 characters or fewer. Tagline must be 100 characters or fewer. Website description must be 300 characters or fewer. Maint",
+   "Website name must be 60 characters or fewer.",
+   "Tagline must be 100 characters or fewer.",
+   "Website description must be 300 characters or fewer.",
+   "Maintenance message must be 300 characters or fewer."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 693,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/commissions",
+  "action": "/admin/commissions/rate",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/commissions",
+  "fields": [
+   "rate:number",
+   "effectiveFrom:datetime-local",
+   "note:text"
+  ],
+  "messages": [
+   "Enter the new commission rate."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 150,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/reviews",
+  "action": "/admin/reviews/{id}/moderate?action=hide",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cases/45006",
+  "action": "/admin/cases/{id}/reply",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/cases/45006",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Write a reply."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 276,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cases/45006",
+  "action": "/admin/cases/{id}/note",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/cases/45006",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Write a note."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 276,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cases/45006",
+  "action": "/admin/cases/{id}/resolve",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/cases/45006",
+  "fields": [
+   "resolution:textarea"
+  ],
+  "messages": [
+   "Describe the resolution in at least 10 characters."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 276,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/bookings/261039",
+  "action": "/admin/bookings/{id}/pickup",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/bookings/261039",
+  "action": "/admin/bookings/{id}/note",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/bookings/261039",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Write a note."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 1089,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/bookings/261039",
+  "action": "/admin/bookings/{id}/ready",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/bookings/261039",
+  "action": "/admin/bookings/{id}/cancel",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cases/44008",
+  "action": "/admin/cases/{id}/reopen",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/notifications/inbox",
+  "action": "/admin/notifications/inbox/read",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/account",
+  "action": "/admin/settings/account/profile",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/account",
+  "action": "/admin/settings/account/password",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/settings/account",
+  "fields": [
+   "current:password",
+   "next:password",
+   "confirm:password"
+  ],
+  "messages": [
+   "Your current password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 1687,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/account",
+  "action": "/admin/settings/account/password",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/settings/account",
+  "fields": [
+   "current:password",
+   "next:password",
+   "confirm:password"
+  ],
+  "messages": [
+   "Your current password is incorrect."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 1687,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/account",
+  "action": "/admin/settings/account/sessions/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/branding",
+  "action": "/admin/settings/branding",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/seo",
+  "action": "/admin/settings/seo",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/admin/settings/seo",
+  "fields": [
+   "seo.homeTitle:text",
+   "seo.sitemap:checkbox",
+   "seo.robots:textarea"
+  ],
+  "messages": [
+   "SEO settings saved."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 595,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/seo",
+  "action": "/admin/settings/seo",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/settings/seo",
+  "fields": [
+   "seo.homeTitle:text",
+   "seo.sitemap:checkbox",
+   "seo.robots:textarea"
+  ],
+  "messages": [
+   "Check the form. robots.txt must be 2000 characters or fewer. Homepage title must be 70 characters or fewer.",
+   "Homepage title must be 70 characters or fewer.",
+   "robots.txt must be 2000 characters or fewer."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 595,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/registration",
+  "action": "/admin/settings/registration",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/members",
+  "action": "/admin/settings/members",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/security",
+  "action": "/admin/settings/security",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/listings",
+  "action": "/admin/settings/listings",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/bookings",
+  "action": "/admin/settings/bookings",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/pricing",
+  "action": "/admin/settings/pricing",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/deposits",
+  "action": "/admin/settings/deposits",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/cancellation",
+  "action": "/admin/settings/cancellation",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/late-returns",
+  "action": "/admin/settings/late-returns",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/locations",
+  "action": "/admin/settings/locations",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/payment-gateway",
+  "action": "/admin/settings/payment-gateway",
+  "mode": "empty",
+  "result": "FAIL",
+  "url": "/admin/settings/payment-gateway",
+  "fields": [
+   "payment.mode:select-one",
+   "stripe.secretKey:password",
+   "stripe.webhookSecret:password"
+  ],
+  "messages": [
+   "Payment gateway settings saved."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 595,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/payment-gateway",
+  "action": "/admin/settings/payment-gateway",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/admin/settings/payment-gateway",
+  "fields": [
+   "payment.mode:select-one",
+   "stripe.secretKey:password",
+   "stripe.webhookSecret:password"
+  ],
+  "messages": [
+   "Check the form. Live mode needs a live key (sk_live_…).",
+   "Live mode needs a live key (sk_live_…)."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 595,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/payment-gateway",
+  "action": "/admin/settings/payment-gateway/test",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/payouts",
+  "action": "/admin/settings/payouts",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/email",
+  "action": "/admin/settings/email",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/email",
+  "action": "/admin/notifications/test",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/settings/email",
+  "fields": [
+   "to:email"
+  ],
+  "messages": [
+   "Enter a valid email address."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 595,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/sms",
+  "action": "/admin/settings/sms",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/notifications",
+  "action": "/admin/settings/notifications",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/pages/10",
+  "action": "/admin/cms/pages/{id}/restore/{id}",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/pages/10",
+  "action": "/admin/cms/pages/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/15",
+  "action": "/admin/users/{id}/status",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/15",
+  "action": "/admin/users/{id}/verify-email",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/15",
+  "action": "/admin/users/{id}/reset-password",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/15",
+  "action": "/admin/users/{id}/sessions/revoke-all",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/15",
+  "action": "/admin/users/{id}/note",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/users/15#notes",
+  "fields": [
+   "note:textarea"
+  ],
+  "messages": [
+   "Write a note."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 165,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/9",
+  "action": "/admin/users/{id}/sessions/{id}a662d-bdc4-456b-8d37-ac0de0ac920c/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/9",
+  "action": "/admin/users/{id}/sessions/c726bb6a-2d1e-47e3-903b-a0e6fe70595f/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/9",
+  "action": "/admin/users/{id}/sessions/{id}d6feabe-4a8b-4fa0-ba54-162ce8661738/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/3",
+  "action": "/admin/users/{id}/sessions/{id}a0dde10-5c94-4059-b285-ffe473b3347d/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/3",
+  "action": "/admin/users/{id}/sessions/a735082d-9d80-4564-97cf-ee18ae4a17b5/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/3",
+  "action": "/admin/users/{id}/sessions/c71c286e-dcdb-40a3-8ab8-0d27c0577dd1/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/users/1",
+  "action": "/admin/users/{id}/sessions/ed55c5cb-82a9-4c12-b05b-5072e836aaa5/revoke",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/members/applications/5",
+  "action": "/admin/members/applications/{id}/approve",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/members/applications/5",
+  "action": "/admin/members/applications/{id}/request-info",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/members/applications/5",
+  "action": "/admin/members/applications/{id}/reject",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/members/11",
+  "action": "/admin/members/{id}/tier",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/members/11",
+  "action": "/admin/members/{id}/suspend",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/categories/1",
+  "action": "/admin/categories/{id}/subcategories",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "button-only form (no inputs) – covered by scenario runs"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/categories/1",
+  "action": "/admin/categories/{id}/subcategories/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/categories/1",
+  "action": "/admin/categories/{id}/fields",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/categories/1",
+  "action": "/admin/categories/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/listings/1010",
+  "action": "/admin/listings/{id}/status",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/listings/1010",
+  "action": "/admin/listings/{id}/feature",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/listings/1007",
+  "action": "/admin/listings/reports/{id}/resolve",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/listings/1008",
+  "action": "/admin/listings/{id}/approve",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/listings/1008",
+  "action": "/admin/listings/{id}/reject",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/inventory/1041",
+  "action": "/admin/inventory/{id}/maintenance",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/inventory/1041",
+  "action": "/admin/inventory/{id}/status",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/inventory/1024",
+  "action": "/admin/inventory/{id}/maintenance/{id}/complete",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/inventory/1024",
+  "fields": [
+   "cost:number",
+   "condition:select-one"
+  ],
+  "messages": [
+   "Maintenance completed and the dates released."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 610,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cases/contact",
+  "action": "/admin/cases/contact/{id}/status?status=Resolved",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/payments/1041",
+  "action": "/admin/payments/{id}/reconcile",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/payments/1041",
+  "fields": [
+   "settlementRef:text"
+  ],
+  "messages": [
+   "Enter the settlement or payout reference from the gateway report."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 248,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/earnings/1032",
+  "action": "/admin/earnings/{id}/adjust",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/earnings/1032",
+  "fields": [
+   "amount:number",
+   "reason:textarea"
+  ],
+  "messages": [
+   "Enter an amount."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 0,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/messages/7702",
+  "action": "/admin/messages/{id}/messages/{id}/remove",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/messages/7702",
+  "action": "/admin/messages/{id}/post",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/messages/7702",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Write a message.",
+   "You're viewing a private conversation. This access has been recorded in the audit log."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 118,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/messages/7702",
+  "action": "/admin/messages/{id}/post",
+  "mode": "invalid",
+  "result": "FAIL",
+  "url": "/admin/messages/7702",
+  "fields": [
+   "body:textarea"
+  ],
+  "messages": [
+   "Message posted to both parties.",
+   "You're viewing a private conversation. This access has been recorded in the audit log."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 118,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": true
+ },
+ {
+  "role": "admin",
+  "page": "/admin/messages/7702",
+  "action": "/admin/messages/{id}/status",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/notifications/logs",
+  "action": "/admin/notifications/logs/{id}/retry",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/notifications/templates/67",
+  "action": "/admin/notifications/templates/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/banners",
+  "action": "/admin/cms/banners/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/faq",
+  "action": "/admin/cms/faq/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/featured",
+  "action": "/admin/cms/featured/remove",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/featured",
+  "action": "/admin/cms/featured/category",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/cms/featured",
+  "fields": [
+   "CategoryId:select-one",
+   "SortOrder:number",
+   "FeaturedUntil:date"
+  ],
+  "messages": [
+   "Choose a category."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 68,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/featured",
+  "action": "/admin/cms/featured/listing",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/cms/featured",
+  "fields": [
+   "ListingRef:text",
+   "SortOrder:number",
+   "FeaturedUntil:date"
+  ],
+  "messages": [
+   "Enter the reference of a published listing, e.g. RN-1042."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 68,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/footer",
+  "action": "/admin/cms/footer",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/footer",
+  "action": "/admin/cms/footer/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/homepage",
+  "action": "/admin/cms/homepage",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/inventory/1041/edit",
+  "action": "/admin/inventory/{id}/photos/{id}/primary",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/inventory/1041/edit",
+  "action": "/admin/inventory/{id}/photos/{id}/delete",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "state-changing action without free-text input – not fired on LIVE; covered by scenario runs where safe"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/banners/0",
+  "action": "/admin/cms/banners/{id}",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/faq/0",
+  "action": "/admin/cms/faq/{id}",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/cms/promotions/0",
+  "action": "/admin/cms/promotions/{id}",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/admin/refunds/new?bookingId=261051",
+  "action": "/admin/refunds/new",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/admin/refunds/new?bookingId=261051",
+  "fields": [
+   "amount:number",
+   "reason:textarea"
+  ],
+  "messages": [
+   "Enter a refund amount above zero."
+  ],
+  "builtin": [],
+  "first_message_y": 88,
+  "scroll_before": 0,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/item/1041",
+  "action": "/checkout/reserve",
+  "mode": "-",
+  "result": "NOT TESTED",
+  "reason": "edit form of an existing live record – empty/garbage save not attempted on LIVE (needs staging DB)"
+ },
+ {
+  "role": "admin",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "empty",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:email",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Write at least 10 characters. Enter your name. Enter a valid email address. Choose a topic."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/contact",
+  "action": "/contact",
+  "mode": "invalid",
+  "result": "PASS",
+  "url": "/contact",
+  "fields": [
+   "Name:text",
+   "Email:text",
+   "Mobile:tel",
+   "Topic:select-one",
+   "BookingRef:text",
+   "Body:textarea"
+  ],
+  "messages": [
+   "Check the form. Enter a valid email address. Enter a valid mobile number or leave it empty. Booking references look like BK-260123."
+  ],
+  "builtin": [],
+  "first_message_y": 76,
+  "scroll_before": 417,
+  "scrollY": 0,
+  "page_error": false,
+  "accepted": false
+ },
+ {
+  "role": "admin",
+  "page": "/admin/settings/pricing",
+  "action": "/admin/settings/pricing",
+  "mode": "boundary (VAT 150, fee -5)",
+  "result": "PASS",
+  "messages": [
+   "Check the form. VAT rate must be between 0 and 30. Customer service fee must be between 0 and 500.",
+   "Customer service fee must be between 0 and 500.",
+   "VAT rate must be between 0 and 30."
+  ],
+  "values_after_submit": [
+   "150",
+   "-5"
+  ],
+  "restored_to": [
+   "5",
+   "15"
+  ]
+ }
+]

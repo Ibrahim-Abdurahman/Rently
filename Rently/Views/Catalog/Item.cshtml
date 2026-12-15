@@ -1,7 +1,10 @@
 @model ItemVm
+@inject Rently.Services.ICurrencyService Cur
 @{
     var l = Model.Listing;
     var id = l.Int("ListingId");
+    var displayCur = Cur.CurrentCode(Context);
+    var showApprox = Cur.Find(displayCur) is { IsBase: false };
     var memberOwned = l.Str("OwnerType") == "M";
     var head = new PageHead(l.Str("Name"), null, new[] { new Crumb("Home", "/"), new Crumb("Browse", "/browse"), new Crumb(T.Pick(l, "CategoryName"), "/c/" + l.Str("CategorySlug")), new Crumb(l.Str("Name")) });
     string Img(Row r, int w = 0) => r.Has("FileId") ? "/files/" + r.Guid("FileId") + (w > 0 ? "?w=" + w : "") : r.StrOrNull("StaticPath") ?? "/images/categories/other.svg";
@@ -33,11 +36,27 @@
 <div class="container pt-3"><partial name="_PageHead" model="head" /></div>
 <section class="pb-5"><div class="container"><div class="row g-4">
 <div class="col-lg-7">
-    <div class="gallery-main"><img src="@mainImg" alt="@l.Str("Name")"></div>
-    @if (Model.Images.Count > 1)
-    {
-        <div class="gallery-thumbs">@foreach (var im in Model.Images) { <a href="@Img(im, 1200)" target="_blank" rel="noopener" aria-label="@T["Open photo"]"><img src="@Img(im, 480)" alt=""></a> }</div>
-    }
+    <div class="gallery" data-gallery>
+        <div class="gallery-main">
+            <img src="@mainImg" alt="@l.Str("Name")" data-gallery-current data-full="@mainImg">
+            <button type="button" class="gallery-open" data-gallery-open aria-label="@T["View photo full screen"]"><i class="bi bi-arrows-fullscreen"></i></button>
+            @if (Model.Images.Count > 1)
+            {
+                <button type="button" class="gallery-nav prev" data-gallery-prev aria-label="@T["Previous photo"]"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="gallery-nav next" data-gallery-next aria-label="@T["Next photo"]"><i class="bi bi-chevron-right"></i></button>
+                <span class="gallery-count"><span data-gallery-index>1</span> / @Model.Images.Count</span>
+            }
+        </div>
+        @if (Model.Images.Count > 1)
+        {
+            <div class="gallery-thumbs" role="tablist" aria-label="@T["Photos"]">
+                @for (var gi = 0; gi < Model.Images.Count; gi++)
+                {
+                    <button type="button" class="@(gi == 0 ? "active" : "")" role="tab" aria-selected="@(gi == 0 ? "true" : "false")" data-gallery-thumb="@gi" data-full="@Img(Model.Images[gi], 1200)" aria-label="@T.F("Show photo {0}", gi + 1)"><img src="@Img(Model.Images[gi], 480)" alt=""></button>
+                }
+            </div>
+        }
+    </div>
     <div class="d-flex flex-wrap gap-2 align-items-center mt-4">
         @UI.Owner(l.Str("OwnerType"))
         <a class="chip" href="/c/@l.Str("CategorySlug")">@T.Pick(l, "CategoryName")</a>
@@ -77,7 +96,7 @@
                 }
                 <dt>@T["Collection hours"]</dt><dd>@T["Daily"] <span class="ltr">@Hm("PickupFrom")–@Hm("PickupTo")</span></dd>
                 <dt>@T["Notice"]</dt><dd>@T.F("Book at least {0} hours ahead", l.Int("MinNoticeHours"))</dd>
-                @if (l.Has("PickupInstructions")) { <dt>@T["Instructions"]</dt><dd>@l.Str("PickupInstructions")</dd> }
+                @if (l.Has("PickupInstructions")) { <dt>@T["Instructions"]</dt><dd>@UI.Html(l.Str("PickupInstructions"))</dd> }
             </dl>
             @if (memberOwned && !Model.ShowExactAddress) { <div class="notice private mt-3"><i class="bi bi-lock"></i><div>@T["The exact address is shared in your booking once it's confirmed."]</div></div> }
             @if (hours is { Count: > 0 })
@@ -95,7 +114,7 @@
                     var cap = l.Has("LateFeeDailyMax") ? l.Dec("LateFeeDailyMax") : Settings.GetDec(SettingKeys.LateDailyMax, 150);
                     <dt>@T["Late fee"]</dt><dd>@T.F("{0} per hour, up to {1} per day", Fmt.MoneyShort(hourly), Fmt.MoneyShort(cap))</dd>
                 }
-                @if (l.Has("ReturnInstructions")) { <dt>@T["Instructions"]</dt><dd>@l.Str("ReturnInstructions")</dd> }
+                @if (l.Has("ReturnInstructions")) { <dt>@T["Instructions"]</dt><dd>@UI.Html(l.Str("ReturnInstructions"))</dd> }
             </dl>
         </div>
     </div>
@@ -105,8 +124,8 @@
         <li>@T.F("Minimum rental {0} day(s), maximum {1} days.", l.Int("MinDays"), Math.Min(l.Int("MaxDays"), Settings.GetInt(SettingKeys.BookingMaxDays, 90)))</li>
         <li>@T.F("Free cancellation up to {0} hours before pickup; {1} refund of the rental after that until pickup; no refund after the pickup time.", Settings.GetInt(SettingKeys.CancelFreeHours, 48), Fmt.Percent(Settings.GetDec(SettingKeys.CancelPartialPercent, 50)))</li>
         <li>@T["Deposit returned after the return, minus any deductions decided through Rently's claims process."]</li>
-        @if (l.Has("RentalTerms")) { <li style="white-space:pre-line">@l.Str("RentalTerms")</li> }
-        @if (l.Has("DamageTerms")) { <li style="white-space:pre-line">@l.Str("DamageTerms")</li> }
+        @if (l.Has("RentalTerms")) { <li style="white-space:pre-line">@UI.Html(l.Str("RentalTerms"))</li> }
+        @if (l.Has("DamageTerms")) { <li style="white-space:pre-line">@UI.Html(l.Str("DamageTerms"))</li> }
     </ul>
     <a class="small" href="/p/rental-policy">@T["Read the full rental policy"]</a>
 
@@ -175,18 +194,19 @@
 
 <div class="col-lg-5"><div class="book-box">
     <div class="d-flex justify-content-between align-items-start">
-        <div><span class="bb-price">@Fmt.MoneyShort(l.Dec("DailyPrice"))</span> <span class="text-muted">@T["/ day"]</span></div>
+        <div><span class="bb-price">@Cur.Show(Context, l.Dec("DailyPrice"))</span> <span class="text-muted">@T["/ day"]</span></div>
         @if (User.IsUser())
         {
-            <form method="post" action="/item/@id/favourite" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/item/@id"><button class="btn btn-light btn-icon" type="submit" aria-pressed="@(Model.IsFavourite ? "true" : "false")" aria-label="@(Model.IsFavourite ? T["Remove from favourites"] : T["Save to favourites"])"><i class="bi bi-heart@(Model.IsFavourite ? "-fill text-danger" : "")"></i></button></form>
+            <form method="post" action="/item/@id/favourite" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/item/@id"><button class="btn btn-light btn-icon" type="submit" data-no-lock aria-pressed="@(Model.IsFavourite ? "true" : "false")" aria-label="@(Model.IsFavourite ? T["Remove from favourites"] : T["Save to favourites"])"><i class="bi bi-heart@(Model.IsFavourite ? "-fill text-danger" : "")"></i></button></form>
         }
     </div>
     <div class="rate-grid mt-3">
-        <div>@T["Daily"]<strong>@Fmt.MoneyShort(l.Dec("DailyPrice"))</strong></div>
-        @if (l.Has("WeeklyPrice")) { <div>@T["Weekly"]<strong>@Fmt.MoneyShort(l.Dec("WeeklyPrice"))</strong></div> }
-        @if (l.Has("MonthlyPrice")) { <div>@T["Monthly"]<strong>@Fmt.MoneyShort(l.Dec("MonthlyPrice"))</strong></div> }
-        <div>@T["Deposit"]<strong>@Fmt.MoneyShort(l.Dec("Deposit"))</strong></div>
+        <div>@T["Daily"]<strong>@Cur.Show(Context, l.Dec("DailyPrice"))</strong></div>
+        @if (l.Has("WeeklyPrice")) { <div>@T["Weekly"]<strong>@Cur.Show(Context, l.Dec("WeeklyPrice"))</strong></div> }
+        @if (l.Has("MonthlyPrice")) { <div>@T["Monthly"]<strong>@Cur.Show(Context, l.Dec("MonthlyPrice"))</strong></div> }
+        <div>@T["Deposit"]<strong>@Cur.Show(Context, l.Dec("Deposit"))</strong></div>
     </div>
+    @if (showApprox) { <p class="small text-muted mt-2 mb-0">@T.F("Prices shown in {0} are approximate. Every booking is charged in AED.", displayCur)</p> }
     @if (Settings.GetBool(SettingKeys.AllowDiscounts, true) && (l.Has("Discount3Days") || l.Has("Discount7Days") || l.Has("Discount28Days")))
     {
         <div class="small text-muted mt-2">@T["Long-rental discounts:"]

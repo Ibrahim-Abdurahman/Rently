@@ -142,15 +142,38 @@ public sealed partial class FriendlyModelErrorsFilter : IResultFilter
     public void OnResultExecuting(ResultExecutingContext context)
     {
         if (context.ModelState.IsValid) return;
-        foreach (var entry in context.ModelState.Values)
+        foreach (var (key, entry) in context.ModelState)
         {
             var builtin = entry.Errors.Where(e => Builtin().IsMatch(e.ErrorMessage)).ToList();
             if (builtin.Count == 0) continue;
             var hasOwn = entry.Errors.Count > builtin.Count;
             var required = builtin.Any(e => e.ErrorMessage.EndsWith(" field is required.", StringComparison.Ordinal) || e.ErrorMessage.StartsWith("A value", StringComparison.Ordinal));
             foreach (var e in builtin) entry.Errors.Remove(e);
-            if (!hasOwn) entry.Errors.Add(required ? "This field is required." : "Enter a valid value.");
+            if (!hasOwn)
+            {
+                var field = Humanize(key);
+                entry.Errors.Add(field is null
+                    ? (required ? "This field is required." : "Enter a valid value.")
+                    : (required ? $"{field} is required." : $"Enter a valid {field.ToLowerInvariant()}."));
+            }
         }
+    }
+
+    /// <summary>Turns a model-state key such as "req.PickupInstructions" into "Pickup instructions" for a
+    /// readable message. Returns null for empty/indexed keys so the generic wording is used instead.</summary>
+    private static string? Humanize(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return null;
+        var name = key.Contains('.') ? key[(key.LastIndexOf('.') + 1)..] : key;
+        if (name.Length == 0 || name.Contains('[') || !char.IsLetter(name[0])) return null;
+        var sb = new System.Text.StringBuilder(name.Length + 4);
+        for (var i = 0; i < name.Length; i++)
+        {
+            var c = name[i];
+            if (i > 0 && char.IsUpper(c) && !char.IsUpper(name[i - 1])) sb.Append(' ').Append(char.ToLowerInvariant(c));
+            else sb.Append(i == 0 ? char.ToUpperInvariant(c) : c);
+        }
+        return sb.ToString();
     }
 
     public void OnResultExecuted(ResultExecutedContext context) { }

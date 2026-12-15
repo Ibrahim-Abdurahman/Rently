@@ -11,3 +11,7 @@ Tests/Rently.Uat/results-*.json
 # Database backups are ignored except the checked-in snapshot in Database/Backup
 !Database/Backup/*.bak
 .testbuild/
+
+# QA screenshots (472MB) and local test build outputs
+qa/screenshots/
+.testrun/

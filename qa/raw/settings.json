@@ -1,0 +1,803 @@
+[
+ {
+  "key": "general",
+  "group": "Marketplace",
+  "title": "General",
+  "subtitle": "Website identity, regional formats and maintenance mode.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Website",
+    "description": "",
+    "fields": [
+     {
+      "key": "site.name",
+      "label": "Website name",
+      "type": "Text",
+      "required": true,
+      "options": null
+     },
+     {
+      "key": "site.tagline",
+      "label": "Tagline",
+      "type": "Text",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Region and format",
+    "description": "",
+    "fields": [
+     {
+      "key": "currency.code",
+      "label": "Currency",
+      "type": "Select",
+      "required": false,
+      "options": [
+       "AED"
+      ]
+     },
+     {
+      "key": "region.timezone",
+      "label": "Time zone",
+      "type": "Select",
+      "required": false,
+      "options": [
+       "Asia/Dubai"
+      ]
+     },
+     {
+      "key": "region.dateFormat",
+      "label": "Date format",
+      "type": "Select",
+      "required": false,
+      "options": [
+       "dd MMM yyyy",
+       "dd/MM/yyyy",
+       "yyyy-MM-dd"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Maintenance mode",
+    "description": "Visitors see a maintenance page. The admin area keeps working.",
+    "fields": [
+     {
+      "key": "maintenance.enabled",
+      "label": "Maintenance mode",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "branding",
+  "group": "Marketplace",
+  "title": "Branding",
+  "subtitle": "Company details printed on receipts and shown in the footer and emails.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Company",
+    "description": "",
+    "fields": [
+     {
+      "key": "brand.legalName",
+      "label": "Legal name",
+      "type": "Text",
+      "required": true,
+      "options": null
+     },
+     {
+      "key": "brand.tradeLicence",
+      "label": "Trade licence number",
+      "type": "Text",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "brand.trn",
+      "label": "Tax registration number (TRN)",
+      "type": "Text",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "brand.address",
+      "label": "Registered address",
+      "type": "Text",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "brand.supportEmail",
+      "label": "Support email",
+      "type": "Email",
+      "required": true,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Look",
+    "description": "",
+    "fields": [
+     {
+      "key": "brand.primaryColor",
+      "label": "Primary brand colour",
+      "type": "Color",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "registration",
+  "group": "Accounts",
+  "title": "Registration",
+  "subtitle": "Who can sign up and the password rules.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Registration",
+    "description": "",
+    "fields": [
+     {
+      "key": "reg.enabled",
+      "label": "Enable registration",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "reg.requireEmailVerification",
+      "label": "Email verification required before booking",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "reg.requireMobileVerification",
+      "label": "Mobile verification required before booking",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Password rules",
+    "description": "Applied to customers, members and staff.",
+    "fields": [
+     {
+      "key": "pw.minLength",
+      "label": "Minimum length",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "pw.upperLower",
+      "label": "Require upper and lower case",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "pw.number",
+      "label": "Require a number",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "pw.symbol",
+      "label": "Require a symbol",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "members",
+  "group": "Accounts",
+  "title": "Members",
+  "subtitle": "Rules for getting listing privileges.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Member applications",
+    "description": "",
+    "fields": [
+     {
+      "key": "member.applicationsEnabled",
+      "label": "Accept member applications",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "member.requireVerifiedId",
+      "label": "Require a verified ID document before approval",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "member.approvalSlaHours",
+      "label": "Approval target",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "security",
+  "group": "Accounts",
+  "title": "Security",
+  "subtitle": "Sessions, log-in protection and uploads.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Sessions",
+    "description": "",
+    "fields": [
+     {
+      "key": "session.customerIdleMinutes",
+      "label": "Customer and member idle timeout",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "session.adminIdleMinutes",
+      "label": "Admin idle timeout",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "session.customerAbsoluteHours",
+      "label": "Customer maximum session length",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Log-in protection",
+    "description": "",
+    "fields": [
+     {
+      "key": "login.maxAttempts",
+      "label": "Failed attempts before lockout",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "login.lockoutMinutes",
+      "label": "Lockout duration",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "staff.passwordExpiryDays",
+      "label": "Staff password expiry",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "File uploads",
+    "description": "JPEG, PNG, WEBP and PDF only; file signatures are checked and files are stored outside the web root.",
+    "fields": []
+   }
+  ]
+ },
+ {
+  "key": "listings",
+  "group": "Rentals",
+  "title": "Listings",
+  "subtitle": "Approval and photo rules for listings.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Approval",
+    "description": "",
+    "fields": [
+     {
+      "key": "listing.requireApproval",
+      "label": "Require approval before publishing",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Photos",
+    "description": "",
+    "fields": [
+     {
+      "key": "listing.minImages",
+      "label": "Minimum photos",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "bookings",
+  "group": "Rentals",
+  "title": "Bookings",
+  "subtitle": "How bookings are confirmed and limited.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Confirmation",
+    "description": "",
+    "fields": [
+     {
+      "key": "booking.allowInstant",
+      "label": "Allow instant booking",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "booking.ownerResponseHours",
+      "label": "Owner response window",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Limits",
+    "description": "",
+    "fields": [
+     {
+      "key": "booking.maxDays",
+      "label": "Maximum rental duration",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "booking.minNoticeHours",
+      "label": "Minimum notice (marketplace floor)",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pricing",
+  "group": "Rentals",
+  "title": "Rental pricing",
+  "subtitle": "Fees and VAT added at checkout.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Fees",
+    "description": "",
+    "fields": [
+     {
+      "key": "pricing.serviceFee",
+      "label": "Customer service fee",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "pricing.vatRate",
+      "label": "VAT rate",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "pricing.allowDiscounts",
+      "label": "Allow long-rental discounts on listings",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "deposits",
+  "group": "Rentals",
+  "title": "Security deposits",
+  "subtitle": "Deposits are held liabilities, never revenue or commission.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Deposits",
+    "description": "",
+    "fields": [
+     {
+      "key": "deposit.min",
+      "label": "Minimum deposit",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "deposit.max",
+      "label": "Maximum deposit",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "deposit.claimWindowHours",
+      "label": "Owner claim window after return",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "deposit.autoRelease",
+      "label": "Release deposits automatically after the claim window",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "cancellation",
+  "group": "Rentals",
+  "title": "Cancellation and refunds",
+  "subtitle": "Customer refund amounts are calculated from these rules.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Customer cancellation",
+    "description": "",
+    "fields": [
+     {
+      "key": "cancel.freeHours",
+      "label": "Full refund if cancelled at least",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "cancel.partialPercent",
+      "label": "Refund of rental when cancelled later (before pickup)",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Member cancellation",
+    "description": "Renters always get 100% back when the owner cancels.",
+    "fields": []
+   },
+   {
+    "title": "Refund processing",
+    "description": "",
+    "fields": [
+     {
+      "key": "refund.processingText",
+      "label": "Refund time shown to customers",
+      "type": "Text",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "late-returns",
+  "group": "Rentals",
+  "title": "Late returns",
+  "subtitle": "Defaults for new listings, and how overdue rentals are handled.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Late fees",
+    "description": "",
+    "fields": [
+     {
+      "key": "late.enabled",
+      "label": "Charge late fees",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "late.graceMinutes",
+      "label": "Default grace period",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "late.hourlyFee",
+      "label": "Default hourly late fee",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "late.dailyMax",
+      "label": "Default daily cap",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "locations",
+  "group": "Rentals",
+  "title": "Locations and privacy",
+  "subtitle": "Service area and what renters can see before booking.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Service area",
+    "description": "",
+    "fields": [
+     {
+      "key": "locations.emirates",
+      "label": "Emirates served",
+      "type": "Multi",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "payment-gateway",
+  "group": "Money",
+  "title": "Payment gateway",
+  "subtitle": "Stripe Checkout. Keys are encrypted and never shown again in full.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Mode",
+    "description": "",
+    "fields": []
+   },
+   {
+    "title": "Stripe credentials",
+    "description": "Find these in the Stripe dashboard under Developers.",
+    "fields": [
+     {
+      "key": "stripe.secretKey",
+      "label": "Secret key",
+      "type": "Secret",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "payouts",
+  "group": "Money",
+  "title": "Member payouts",
+  "subtitle": "When members can withdraw earnings.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Payouts",
+    "description": "",
+    "fields": [
+     {
+      "key": "payout.min",
+      "label": "Minimum payout",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "payout.max",
+      "label": "Maximum per request",
+      "type": "Decimal",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "payout.holdDaysAfterIbanChange",
+      "label": "Hold payouts after IBAN change",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "email",
+  "group": "Communication",
+  "title": "Email",
+  "subtitle": "SMTP server used for all outgoing email.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "SMTP",
+    "description": "",
+    "fields": [
+     {
+      "key": "smtp.enabled",
+      "label": "Send email",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "smtp.host",
+      "label": "SMTP host",
+      "type": "Text",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "smtp.port",
+      "label": "SMTP port",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "smtp.ssl",
+      "label": "Use TLS",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "smtp.username",
+      "label": "SMTP username",
+      "type": "Text",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "smtp.password",
+      "label": "SMTP password",
+      "type": "Secret",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "smtp.fromName",
+      "label": "Sender name",
+      "type": "Text",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "sms",
+  "group": "Communication",
+  "title": "SMS",
+  "subtitle": "Generic HTTP SMS gateway (JSON POST).",
+  "custom": null,
+  "sections": []
+ },
+ {
+  "key": "notifications",
+  "group": "Communication",
+  "title": "Notifications",
+  "subtitle": "Reminders, quiet hours and messaging rules.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Reminders",
+    "description": "",
+    "fields": [
+     {
+      "key": "notify.pickupReminderHours",
+      "label": "Pickup reminder",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "notify.returnReminderHours",
+      "label": "Return reminder",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "notify.smsQuietStart",
+      "label": "SMS quiet hours start",
+      "type": "Int",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "notify.smsQuietEnd",
+      "label": "SMS quiet hours end",
+      "type": "Int",
+      "required": false,
+      "options": null
+     }
+    ]
+   },
+   {
+    "title": "Messaging",
+    "description": "",
+    "fields": []
+   }
+  ]
+ },
+ {
+  "key": "seo",
+  "group": "Marketplace",
+  "title": "SEO",
+  "subtitle": "Search engine settings.",
+  "custom": null,
+  "sections": [
+   {
+    "title": "Meta",
+    "description": "",
+    "fields": [
+     {
+      "key": "seo.homeTitle",
+      "label": "Homepage title",
+      "type": "Text",
+      "required": false,
+      "options": null
+     },
+     {
+      "key": "seo.sitemap",
+      "label": "Publish sitemap.xml",
+      "type": "Bool",
+      "required": false,
+      "options": null
+     }
+    ]
+   }
+  ]
+ }
+]

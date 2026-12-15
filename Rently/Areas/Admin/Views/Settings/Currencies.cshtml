@@ -1,0 +1,72 @@
+@using Rently.Infrastructure
+@model SettingPage
+@{
+    ViewData["Title"] = "Currencies";
+    var canEdit = ViewData["CanEdit"] as bool? ?? false;
+    var rows = (List<Row>)ViewData["Currencies"]!;
+}
+<partial name="_PageHead" model='new PageHead("Currencies", Model.Subtitle, new[] { new Crumb("Dashboard", "/admin"), new Crumb("Settings", "/admin/settings/general"), new Crumb("Currencies") })' />
+<div class="row g-3">
+    <div class="col-lg-3 col-xl-2"><div class="sticky-side"><partial name="_SettingsNav" model='"currencies"' /></div></div>
+    <div class="col-lg-9 col-xl-10">
+        @if (!canEdit) { @UI.Notice("You can view currencies but not change them.", "private") <div class="mb-3"></div> }
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>Display currencies</h2><span class="small text-muted">@rows.Count(c => c.Bool("IsActive")) active · base @(rows.FirstOrDefault(c => c.Bool("IsBase"))?.Str("Code"))</span></div>
+            <div class="panel-body">
+                <p class="small text-muted">Prices on the public site can be shown in any active currency, converted from the base using the rate below. Every booking is still charged in the base currency (AED). Rates are entered by hand.</p>
+                <div class="table-responsive"><table class="table-rn align-middle">
+                    <thead><tr><th style="width:4.5rem">Order</th><th>Code</th><th>Name</th><th>Symbol</th><th style="width:5rem">Decimals</th><th>AED per unit</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in rows)
+                    {
+                        var code = c.Str("Code");
+                        var isBase = c.Bool("IsBase");
+                        <tr>
+                            <td colspan="6">
+                                <form method="post" action="/admin/settings/currencies/save" class="row g-2 align-items-center" id="c@(code)">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="code" value="@code">
+                                    <div class="col-auto" style="width:5rem"><input class="form-control form-control-sm" type="number" name="sortOrder" value="@c.Int("SortOrder")" min="0" max="999" aria-label="Order"></div>
+                                    <div class="col-auto" style="width:4.5rem"><input class="form-control form-control-sm fw-600" value="@code" readonly aria-label="Code"></div>
+                                    <div class="col"><input class="form-control form-control-sm" name="nameEn" value="@c.Str("NameEn")" maxlength="60" required aria-label="Name"><input class="form-control form-control-sm mt-1" name="nameAr" value="@c.Str("NameAr")" maxlength="60" dir="rtl" lang="ar" placeholder="Name (Arabic)" aria-label="Name in Arabic"></div>
+                                    <div class="col-auto" style="width:5rem"><input class="form-control form-control-sm" name="symbol" value="@c.Str("Symbol")" maxlength="8" aria-label="Symbol"></div>
+                                    <div class="col-auto" style="width:5rem"><input class="form-control form-control-sm" type="number" name="decimalPlaces" value="@c.Int("DecimalPlaces")" min="0" max="4" aria-label="Decimals"></div>
+                                    <div class="col-auto" style="width:8rem"><input class="form-control form-control-sm" type="number" step="0.000001" min="0.000001" name="rateToBase" value="@c.Dec("RateToBase").ToString(System.Globalization.CultureInfo.InvariantCulture)" @(isBase ? "readonly" : "") aria-label="AED per unit"></div>
+                                </form>
+                            </td>
+                            <td>@UI.Status(isBase ? "Base" : c.Bool("IsActive") ? "Active" : "Off")</td>
+                            <td class="text-end">
+                                <button class="btn btn-light btn-sm" type="submit" form="c@(code)" @(canEdit ? "" : "disabled")>Save</button>
+                                @if (!isBase)
+                                {
+                                    <form method="post" action="/admin/settings/currencies/@code/toggle" class="d-inline" data-confirm="@(c.Bool("IsActive") ? "Hide this currency from the site?" : "Show this currency on the site?")">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm @(c.Bool("IsActive") ? "btn-light" : "btn-primary")" type="submit" @(canEdit ? "" : "disabled")>@(c.Bool("IsActive") ? "Turn off" : "Turn on")</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            </div>
+        </section>
+        @if (canEdit)
+        {
+            <section class="panel">
+                <div class="panel-head"><h2>Add a currency</h2></div>
+                <div class="panel-body">
+                    <form method="post" action="/admin/settings/currencies/save" class="row g-2 align-items-end" style="max-width:860px">
+                        @Html.AntiForgeryToken()
+                        <div class="col-auto" style="width:5rem"><label class="form-label small" for="nCode">Code</label><input class="form-control form-control-sm" id="nCode" name="code" maxlength="3" minlength="3" placeholder="USD" required></div>
+                        <div class="col"><label class="form-label small" for="nName">Name</label><input class="form-control form-control-sm" id="nName" name="nameEn" maxlength="60" required></div>
+                        <div class="col-auto" style="width:5rem"><label class="form-label small" for="nSym">Symbol</label><input class="form-control form-control-sm" id="nSym" name="symbol" maxlength="8"></div>
+                        <div class="col-auto" style="width:5rem"><label class="form-label small" for="nDp">Decimals</label><input class="form-control form-control-sm" id="nDp" type="number" name="decimalPlaces" value="2" min="0" max="4"></div>
+                        <div class="col-auto" style="width:8rem"><label class="form-label small" for="nRate">AED per unit</label><input class="form-control form-control-sm" id="nRate" type="number" step="0.000001" min="0.000001" name="rateToBase" required></div>
+                        <div class="col-auto"><input type="hidden" name="sortOrder" value="@(rows.Count + 1)"><button class="btn btn-primary btn-sm" type="submit">Add</button></div>
+                    </form>
+                </div>
+            </section>
+        }
+    </div>
+</div>

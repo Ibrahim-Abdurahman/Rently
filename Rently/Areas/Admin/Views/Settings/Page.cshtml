@@ -86,6 +86,33 @@
                 </form>
             </div></section>
         }
+        @if (pg.Key == "integrations")
+        {
+            bool Set(string k) => Val(k) is { Length: > 0 };
+            string Chip(bool ok) => ok ? "<span class=\"badge bg-success-subtle text-success\">Configured</span>" : "<span class=\"badge bg-secondary-subtle text-secondary\">Not set</span>";
+            var waOn = Val("whatsapp.enabled") == "true" && Set("whatsapp.endpoint") && Set("whatsapp.token");
+            <section class="panel mb-3"><div class="panel-head"><h2>Status</h2></div><div class="panel-body">
+                <ul class="list-unstyled small mb-0 d-grid gap-2">
+                    <li class="d-flex justify-content-between"><span>WhatsApp</span> @Html.Raw(Chip(Set("whatsapp.endpoint") && Set("whatsapp.token")))</li>
+                    <li class="d-flex justify-content-between"><span>Maps (@(Val("maps.provider") ?? "None"))</span> @Html.Raw(Chip(Val("maps.provider") is { Length: > 0 } mp && mp != "None" && Set("maps.apiKey")))</li>
+                    <li class="d-flex justify-content-between"><span>reCAPTCHA</span> @Html.Raw(Chip(Set("recaptcha.siteKey") && Set("recaptcha.secret")))</li>
+                    <li class="d-flex justify-content-between"><span>Analytics (@(Val("analytics.provider") ?? "None"))</span> @Html.Raw(Chip(Val("analytics.provider") is { Length: > 0 } ap && ap != "None" && Set("analytics.id")))</li>
+                </ul>
+                <p class="form-text mt-2 mb-0">Enabling analytics or maps that load a remote script also needs the provider's origin added to the site's content-security policy. Hand this to the server team with the keys.</p>
+            </div></section>
+            @if (canEdit)
+            {
+                <section class="panel mb-3"><div class="panel-head"><h2>Send a WhatsApp test</h2></div><div class="panel-body">
+                    <p class="small text-muted">Save the endpoint and token first. Uses the WhatsApp Cloud API with sample text.</p>
+                    <form method="post" action="/admin/settings/integrations/whatsapp-test" class="row g-2 align-items-end">
+                        @Html.AntiForgeryToken()
+                        <div class="col-md-6"><label class="form-label" for="waTo">Mobile number</label><input class="form-control" id="waTo" name="to" type="tel" placeholder="+9715..." required></div>
+                        <div class="col-md-3"><button class="btn btn-light w-100" type="submit" @(waOn ? "" : "disabled")>Send test</button></div>
+                    </form>
+                    @if (!waOn) { <p class="form-text mb-0 mt-1">Turn WhatsApp on and add the endpoint and token to enable the test.</p> }
+                </div></section>
+            }
+        }
         <p class="audit-note mb-0"><i class="bi bi-shield-check"></i>Changes on this page are recorded in the audit log with your name, time and IP address. Secret values are encrypted and never shown again.</p>
     </div>
 </div>

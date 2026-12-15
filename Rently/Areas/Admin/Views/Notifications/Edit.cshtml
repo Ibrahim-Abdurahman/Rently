@@ -36,6 +36,18 @@
             @if (preview.Length == 0) { <p class="small text-muted mb-0">Save the template to see a preview.</p> }
             else { <div dir="@(Model.Str("Language") == "ar" ? "rtl" : "ltr")"><p class="fw-600 mb-1">@previewSubject</p><div class="small" style="white-space:pre-line">@preview</div></div> }
         </div></section>
+        @if (id > 0 && Model.Str("Channel") != "In-app")
+        {
+            var isSms = Model.Str("Channel") == "SMS";
+            <section class="panel mb-3"><div class="panel-head"><h2>Send a test</h2></div><div class="panel-body">
+                <form method="post" action="/admin/notifications/templates/@id/test" class="row g-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <div class="col"><label class="form-label small" for="testTo">@(isSms ? "Mobile number" : "Email address")</label><input class="form-control form-control-sm" id="testTo" name="to" type="@(isSms ? "tel" : "email")" placeholder="@(isSms ? "+9715..." : "you@example.ae")" required></div>
+                    <div class="col-auto"><button class="btn btn-primary btn-sm" type="submit">Send test</button></div>
+                </form>
+                <p class="form-text mb-0 mt-2">Sends this @(isSms ? "SMS" : "email") with sample data. Uses the @(isSms ? "SMS" : "email") provider configured under Integrations; in sandbox mode it is logged, not delivered.</p>
+            </div></section>
+        }
         <section class="panel"><div class="panel-head"><h2>Placeholders</h2></div><div class="panel-body small">
             <p>Use these in the subject or body. Unknown placeholders become empty. Values are inserted as plain text.</p>
             <ul class="mb-0">@foreach (var k in new[] { "name", "booking_ref", "item", "pickup", "return", "amount", "total", "refund", "reason", "link", "site_name", "site_url", "support_email", "payout_ref", "dispute_ref", "status", "reference", "code" }) { <li><code>{{@k}}</code></li> }</ul>

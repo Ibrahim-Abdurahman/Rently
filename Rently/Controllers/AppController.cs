@@ -19,6 +19,13 @@ public abstract class AppController : Controller
     protected void Flash(string message) => TempData["flash"] = message;
     protected void FlashError(string message) => TempData["flash-error"] = message;
 
+    /// <summary>True when the request came from site.js fetch() rather than a full-page form post.</summary>
+    protected bool IsAjax => Request.Headers.XRequestedWith == "fetch" || Request.Headers.XRequestedWith == "XMLHttpRequest";
+
+    /// <summary>Active emirate names from the admin-managed Emirates table (via the mirrored setting). Single
+    /// source for every emirate dropdown and filter (QA F-10).</summary>
+    protected string[] Emirates() => HttpContext.RequestServices.GetRequiredService<ISettingsService>().GetList(SettingKeys.Emirates);
+
     /// <summary>Reads standard list query-string parameters: q, sort, dir, page, size, status, from, to, f_*.</summary>
     protected ListRequest ListRequestFromQuery()
     {

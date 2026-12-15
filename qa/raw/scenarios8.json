@@ -1,0 +1,82 @@
+{
+ "results": [
+  {
+   "id": "L04",
+   "name": "Member submits the listing with 3 photos for approval",
+   "result": "PASS",
+   "evidence": "url=/member/listings/2043 flash=\"Listing submitted. We'll review it and let you know.\"",
+   "screenshot": "screenshots/scenarios/L04-submit.png"
+  },
+  {
+   "id": "L05",
+   "name": "Pending listing in admin approval queue",
+   "result": "PASS",
+   "evidence": "['QA_TEST_ Projector | RN-2043 | \\tElectronics and Gadgets\\tFatima Events & Party\\t | Member-owned\\tDubai\\tAED 80.00\\t0\\t04 Dec 2026\\tPending Approval']",
+   "screenshot": ""
+  },
+  {
+   "id": "L07",
+   "name": "Admin approves the listing",
+   "result": "PASS",
+   "evidence": "Listing approved and published.",
+   "screenshot": "screenshots/scenarios/L07-approve.png"
+  },
+  {
+   "id": "L08",
+   "name": "Approved listing is public and bookable",
+   "result": "PASS",
+   "evidence": "title=\"QA_TEST_ Projector | Rently — UAE's Rental Marketplace\" reserve=1",
+   "screenshot": "screenshots/scenarios/L08-public.png"
+  },
+  {
+   "id": "L09",
+   "name": "Listing appears in browse search",
+   "result": "PASS",
+   "evidence": "cards=1",
+   "screenshot": ""
+  },
+  {
+   "id": "L11",
+   "name": "Pause -> not bookable publicly",
+   "result": "PASS",
+   "evidence": "flash=\"Listing paused. It's hidden from search; existing bookings are not affected.\" public reserve inputs=0",
+   "screenshot": ""
+  },
+  {
+   "id": "L12",
+   "name": "Unpause -> bookable again",
+   "result": "PASS",
+   "evidence": "flash=\"Listing is live again.\" reserve=1",
+   "screenshot": ""
+  },
+  {
+   "id": "L14",
+   "name": "Edit price -> public shows new price",
+   "result": "PASS",
+   "evidence": "flash=\"Listing saved and live.\" public AED 95=True",
+   "screenshot": ""
+  },
+  {
+   "id": "M06",
+   "name": "Admin creates a Rently inventory item (Draft)",
+   "result": "PASS",
+   "evidence": "url=/admin/inventory/2044 flash=\"Item saved.\"",
+   "screenshot": "screenshots/scenarios/M06-inventory.png"
+  },
+  {
+   "id": "M10",
+   "name": "Promotion",
+   "result": "NOT TESTED",
+   "evidence": "g 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not visible\n    - retrying fill action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and editable\n       - element is not visible\n     - retrying fill action\n       - waiting 500ms\n\n",
+   "screenshot": ""
+  }
+ ],
+ "created": {
+  "listings": [],
+  "inventory": [
+   "2044"
+  ],
+  "promotions": [],
+  "bookings": []
+ }
+}

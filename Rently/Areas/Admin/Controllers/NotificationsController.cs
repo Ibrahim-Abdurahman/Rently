@@ -49,7 +49,7 @@ public sealed class NotificationsController : AdminBaseController
         };
         ViewData["Head"] = new PageHead("Notifications", "Email, SMS and in-app messages sent for each event. Only active templates are sent.",
             new[] { Fin.Home, new Crumb("Notifications") },
-            Fin.Links(("New template", "/admin/notifications/templates/new", "primary"), ("Delivery log", "/admin/notifications/logs", "light"), ("My inbox", "/admin/notifications/inbox", "light")));
+            Fin.Links(("New template", "/admin/notifications/templates/new", "primary"), ("Matrix", "/admin/notifications/matrix", "light"), ("Delivery log", "/admin/notifications/logs", "light"), ("My inbox", "/admin/notifications/inbox", "light")));
         ViewData["Table"] = new TableOptions { SearchPlaceholder = "Search templates…", EmptyTitle = "No templates", EmptyIcon = "bell" };
         return ListPage(def, Fin.ListView, title: "Notification templates");
     }
@@ -110,6 +110,62 @@ public sealed class NotificationsController : AdminBaseController
         var n = await _db.ExecuteAsync("UPDATE dbo.NotificationTemplates SET IsDeleted = 1, Status = N'Draft', UpdatedUtc = SYSUTCDATETIME(), UpdatedBy = @by WHERE TemplateId = @id AND IsDeleted = 0", new { id, by = User.DisplayName() });
         if (n > 0) { await _audit.LogAsync("Deleted notification template", "Notifications", "T-" + id); Flash("Template deleted. That event will no longer send on this channel."); }
         return LocalRedirect("/admin/notifications");
+    }
+
+    [HttpGet("matrix")]
+    [RequirePermission("Notifications.View")]
+    public async Task<IActionResult> Matrix()
+    {
+        var rows = await _db.QueryAsync("SELECT TemplateId, EventKey, Channel, Audience, Language, Name, Status FROM dbo.NotificationTemplates WHERE IsDeleted = 0 ORDER BY EventKey, Audience, Channel, Language");
+        ViewData["CanEdit"] = await Can("Notifications.Edit");
+        return View("~/Areas/Admin/Views/Notifications/Matrix.cshtml", rows);
+    }
+
+    [HttpPost("templates/{id:int}/toggle")]
+    [RequirePermission("Notifications.Edit")]
+    public async Task<IActionResult> Toggle(int id, string? returnUrl)
+    {
+        var t = await _db.QuerySingleAsync("SELECT EventKey, Status FROM dbo.NotificationTemplates WHERE TemplateId = @id AND IsDeleted = 0", new { id });
+        if (t is null) return NotFound();
+        var next = t.Str("Status") == "Active" ? "Draft" : "Active";
+        await _db.ExecuteAsync("UPDATE dbo.NotificationTemplates SET Status = @next, UpdatedUtc = SYSUTCDATETIME(), UpdatedBy = @by WHERE TemplateId = @id", new { id, next, by = User.DisplayName() });
+        await _audit.LogAsync("Toggled notification template", "Notifications", "T-" + id, t.Str("Status"), next);
+        Flash(next == "Active" ? "Message turned on." : "Message turned off.");
+        return LocalRedirect(HtmlSanitizer.IsLocalUrl(returnUrl) ? returnUrl! : "/admin/notifications/matrix");
+    }
+
+    [HttpPost("templates/{id:int}/test")]
+    [RequirePermission("Notifications.Edit")]
+    public async Task<IActionResult> TestTemplate(int id, string? to, [FromServices] IEmailSender email, [FromServices] ISmsSender sms, [FromServices] ISettingsService s)
+    {
+        var t = await _db.QuerySingleAsync("SELECT Channel, Subject, Body FROM dbo.NotificationTemplates WHERE TemplateId = @id AND IsDeleted = 0", new { id });
+        if (t is null) return NotFound();
+        var back = $"/admin/notifications/templates/{id}";
+        to = (to ?? "").Trim();
+        var channel = t.Str("Channel");
+        var bodyText = TemplateText.Render(t.Str("Body"), Sample);
+        var subject = TemplateText.Render(t.Str("Subject"), Sample);
+        try
+        {
+            if (channel == "In-app") { FlashError("In-app templates can't be sent as a test. Use Email or SMS."); return LocalRedirect(back); }
+            if (channel == "SMS")
+            {
+                if (!Validation.IsPhone(to)) { FlashError("Enter a valid mobile number."); return LocalRedirect(back); }
+                await sms.SendAsync(Validation.NormalizePhone(to), bodyText, HttpContext.RequestAborted);
+            }
+            else
+            {
+                if (!Validation.IsEmail(to)) { FlashError("Enter a valid email address."); return LocalRedirect(back); }
+                await email.SendAsync(to, subject.Length > 0 ? subject : $"{s.Get(SettingKeys.SiteName)} test", bodyText, HttpContext.RequestAborted);
+            }
+            await _audit.LogAsync("Sent template test", "Notifications", "T-" + id, null, to);
+            Flash($"Test sent to {to} (sample data).");
+        }
+        catch (Exception ex) when (ex is System.Net.Mail.SmtpException or HttpRequestException or InvalidOperationException or IOException or TaskCanceledException or FormatException)
+        {
+            FlashError("Couldn't send: " + ex.Message);
+        }
+        return LocalRedirect(back);
     }
 
     [HttpGet("logs")]

@@ -40,6 +40,8 @@ public interface IBookingService
     Task MarkReadyAsync(int bookingId, Actor actor, int? ownerUserId);
     Task<Pricing.RefundSplit> PreviewCancellationAsync(int bookingId, bool byOwnerOrAdmin);
     Task CancelAsync(int bookingId, Actor actor, string reason, bool byOwnerOrAdmin, int? restrictToRenter = null, int? restrictToOwner = null);
+    Task RescheduleAsync(int bookingId, DateTime newStartLocal, Actor actor, int? restrictToRenter = null);
+    Task OwnerNoShowAsync(int bookingId, Actor actor, string? reason);
     Task ConfirmHandoverAsync(int bookingId, string stage, string party, Actor actor, string? condition, string? notes, string? accessories, string? idCheck);
     Task<int> RequestExtensionAsync(int bookingId, int renterId, DateTime newEndLocal, string? message);
     Task DecideExtensionAsync(int extensionId, bool approve, string? reason, Actor actor, int? ownerUserId);
@@ -58,6 +60,9 @@ public sealed class BookingService : IBookingService
     private readonly IFinanceService _finance;
     private readonly IServiceProvider _sp;
     private readonly Fmt _fmt;
+
+    // A booking may be rescheduled once, free of charge, no later than this many hours before the current pickup time.
+    private const int RescheduleMinHours = 24;
 
     public BookingService(IDb db, ISettingsService s, IAuditService audit, INotificationService notify, IFinanceService finance, IServiceProvider sp)
     { _db = db; _s = s; _audit = audit; _notify = notify; _finance = finance; _sp = sp; _fmt = new Fmt(s); }
@@ -127,7 +132,17 @@ public sealed class BookingService : IBookingService
         var input = new PriceInput(l.Dec("DailyPrice"), l.Has("WeeklyPrice") ? l.Dec("WeeklyPrice") : null, l.Has("MonthlyPrice") ? l.Dec("MonthlyPrice") : null,
             l.Has("Discount3Days") ? l.Dec("Discount3Days") : null, l.Has("Discount7Days") ? l.Dec("Discount7Days") : null, l.Has("Discount28Days") ? l.Dec("Discount28Days") : null,
             l.Dec("Deposit"), charges);
-        return (Pricing.Calculate(startUtc, endUtc, input, Rules(), promo, l.Str("OwnerType") == "M"), null, l);
+        var quote = Pricing.Calculate(startUtc, endUtc, input, Rules(), promo, l.Str("OwnerType") == "M");
+        // A valid, applicable promo that wasn't applied because the rental is below its minimum: tell the
+        // customer instead of silently dropping it (otherwise the entered code just disappears with no reason).
+        if (promo is not null)
+        {
+            if (promo.MinAmount is { } min && quote.Rental < min)
+                quote = quote with { PromoNote = $"Code {promo.Code} applies once the rental reaches {_s.Get(SettingKeys.Currency)} {min:0.##}." };
+            else if (promo.MinDays is { } md && days < md)
+                quote = quote with { PromoNote = $"Code {promo.Code} applies to rentals of {md} day(s) or more." };
+        }
+        return (quote, null, l);
     }
 
     public async Task<int> CreateReservationAsync(int userId, BookingRequest req)
@@ -380,6 +395,66 @@ public sealed class BookingService : IBookingService
             var data = D(("booking_ref", b.Str("BookingRef")), ("item", b.Str("ListingName")), ("refund", _fmt.Money(split.Total + b.Dec("DepositAmount"))), ("reason", reason));
             await _notify.NotifyUserAsync(b.Int("RenterUserId"), "booking.cancelled", "Customer", data, $"/customer/bookings/{bookingId}", tx);
             if (b.IntOrNull("OwnerUserId") is { } owner) await _notify.NotifyUserAsync(owner, "booking.cancelled_owner", "Member", data, $"/member/bookings/{bookingId}", tx);
+        });
+    }
+
+    /// <summary>Free one-time move of a confirmed, not-yet-collected booking to a new pickup date, at least 24h before the current pickup.
+    /// Duration is kept; the new window must be free. The owner is notified.</summary>
+    public async Task RescheduleAsync(int bookingId, DateTime newStartLocal, Actor actor, int? restrictToRenter = null)
+    {
+        var b = await _db.QuerySingleAsync(@"SELECT b.*, l.Name AS ListingName FROM dbo.Bookings b JOIN dbo.Listings l ON l.ListingId = b.ListingId WHERE b.BookingId = @bookingId", new { bookingId })
+                ?? throw new BusinessException("Booking not found.");
+        if (restrictToRenter is { } rr && b.Int("RenterUserId") != rr) throw new BusinessException("Booking not found.");
+        var status = b.Str("Status");
+        if (status is not (BookingStatus.Confirmed or BookingStatus.ReadyForPickup))
+            throw new BusinessException("Only a confirmed booking that hasn't been collected can be rescheduled.");
+        if (b.Int("RescheduleCount") >= 1)
+            throw new BusinessException("This booking has already been rescheduled once. Contact Rently support for any further change.");
+        var oldStart = b.Date("StartUtc");
+        var oldEnd = b.Date("EndUtc");
+        if ((oldStart - DateTime.UtcNow).TotalHours < RescheduleMinHours)
+            throw new BusinessException($"A booking can be rescheduled free up to {RescheduleMinHours} hours before pickup. It's now too close – cancel or contact support instead.");
+        var newStart = _fmt.ToUtc(newStartLocal);
+        if (newStart <= DateTime.UtcNow.AddHours(RescheduleMinHours))
+            throw new BusinessException($"Choose a new pickup at least {RescheduleMinHours} hours from now.");
+        var newEnd = newStart + (oldEnd - oldStart);
+        await _db.InTransactionAsync(async tx =>
+        {
+            await _db.ScalarAsync<int>("DECLARE @r int; EXEC @r = sp_getapplock @Resource = @res, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000; SELECT @r;", new { res = "listing:" + b.Int("ListingId") }, tx);
+            if (!await IsAvailableAsync(b.Int("ListingId"), newStart, newEnd, bookingId, tx))
+                throw new BusinessException("The item isn't free for those dates. Please pick another time.");
+            await _db.ExecuteAsync(@"UPDATE dbo.Bookings SET StartUtc = @newStart, EndUtc = @newEnd, RescheduleCount = RescheduleCount + 1, RescheduledUtc = SYSUTCDATETIME(), UpdatedUtc = SYSUTCDATETIME() WHERE BookingId = @bookingId",
+                new { bookingId, newStart, newEnd }, tx);
+            await _db.ExecuteAsync("UPDATE dbo.AvailabilityBlocks SET StartUtc = @newStart, EndUtc = @newEnd WHERE BookingId = @bookingId AND BlockType = N'Booking'", new { bookingId, newStart, newEnd }, tx);
+            await History(bookingId, status, status, actor, $"Rescheduled pickup to {_fmt.DateTime(newStart)}", tx);
+            await _audit.LogAsync("Rescheduled booking", "Bookings", b.Str("BookingRef"), _fmt.DateTime(oldStart), _fmt.DateTime(newStart), tx: tx);
+            var data = D(("booking_ref", b.Str("BookingRef")), ("item", b.Str("ListingName")), ("pickup", _fmt.DateTime(newStart)), ("return", _fmt.DateTime(newEnd)));
+            await _notify.NotifyUserAsync(b.Int("RenterUserId"), "booking.rescheduled", "Customer", data, $"/customer/bookings/{bookingId}", tx);
+            if (b.IntOrNull("OwnerUserId") is { } owner) await _notify.NotifyUserAsync(owner, "booking.rescheduled_owner", "Member", data, $"/member/bookings/{bookingId}", tx);
+        });
+    }
+
+    /// <summary>Owner failed to hand the item over at pickup: the rental is cancelled and the renter is refunded in full, deposit included,
+    /// with no penalty. Recorded by Rently staff once the pickup time has passed.</summary>
+    public async Task OwnerNoShowAsync(int bookingId, Actor actor, string? reason)
+    {
+        var b = await _db.QuerySingleAsync(@"SELECT b.*, l.Name AS ListingName FROM dbo.Bookings b JOIN dbo.Listings l ON l.ListingId = b.ListingId WHERE b.BookingId = @bookingId", new { bookingId })
+                ?? throw new BusinessException("Booking not found.");
+        var status = b.Str("Status");
+        if (status is not (BookingStatus.Confirmed or BookingStatus.ReadyForPickup))
+            throw new BusinessException("An owner no-show can only be recorded for a confirmed booking that hasn't been collected.");
+        if (DateTime.UtcNow < b.Date("StartUtc"))
+            throw new BusinessException("Wait until the pickup time has passed before recording a no-show.");
+        var why = "Owner no-show. " + (Cut(reason, 500) ?? "Rental forfeited; full refund including deposit.");
+        await _db.InTransactionAsync(async tx =>
+        {
+            await TransitionAsync(bookingId, BookingStatus.Cancelled, actor, why, tx);
+            await _finance.CancelFinancialsAsync(bookingId, tx);
+            await _finance.QueueFullRefundAsync(bookingId, null, why, actor, tx);
+            await _audit.LogAsync("Recorded owner no-show", "Bookings", b.Str("BookingRef"), status, "Rental forfeited; full refund including deposit", tx: tx);
+            var data = D(("booking_ref", b.Str("BookingRef")), ("item", b.Str("ListingName")), ("refund", _fmt.Money(b.Dec("TotalAmount") + b.Dec("DepositAmount"))), ("reason", Cut(reason, 500)));
+            await _notify.NotifyUserAsync(b.Int("RenterUserId"), "booking.owner_noshow", "Customer", data, $"/customer/bookings/{bookingId}", tx);
+            if (b.IntOrNull("OwnerUserId") is { } owner) await _notify.NotifyUserAsync(owner, "booking.noshow_owner", "Member", data, $"/member/bookings/{bookingId}", tx);
         });
     }
 

@@ -1,0 +1,246 @@
+{
+ "results": [
+  {
+   "id": "F01",
+   "name": "facts: Dubai time at run start / same-day pickup slot used",
+   "result": "INFO",
+   "evidence": "dubai=12:21 pickup slot=15:00 (listings need 2 h notice; pickup can be confirmed from 12 h before)",
+   "screenshot": ""
+  },
+  {
+   "id": "D01",
+   "name": "Same-day Rently booking paid (sandbox) -> Confirmed",
+   "result": "FAIL",
+   "evidence": "BK-261055 status=Confirmed Successful flash=\"\"",
+   "screenshot": "screenshots/scenarios/D01-confirmed.png"
+  },
+  {
+   "id": "D02",
+   "name": "Customer in-app notification for the new booking",
+   "result": "PASS",
+   "evidence": "['Booking BK-261055 confirmed\\tElectric Scooter – pickup 04 Dec 2026, 15:00.\\t04 Dec 2026, 12:21\\tUnread\\tOpen']",
+   "screenshot": ""
+  },
+  {
+   "id": "D03a",
+   "name": "Rently hub: owner side confirms handover (ID check + condition + accessories)",
+   "result": "PASS",
+   "evidence": "Pickup confirmed by staff. The rental starts once the renter confirms too.",
+   "screenshot": "screenshots/scenarios/D03a-owner-pickup.png"
+  },
+  {
+   "id": "D03b",
+   "name": "Rently hub: status after one-sided pickup (should still wait for renter)",
+   "result": "INFO",
+   "evidence": "status=Confirmed Successful",
+   "screenshot": ""
+  },
+  {
+   "id": "D03c",
+   "name": "Rently hub: renter confirms pickup -> Active Rental",
+   "result": "FAIL",
+   "evidence": "flash=\"\" status=Active Rental Successful",
+   "screenshot": "screenshots/scenarios/D03c-active.png"
+  },
+  {
+   "id": "E01",
+   "name": "Same-day member booking paid -> Pending Owner Approval",
+   "result": "FAIL",
+   "evidence": "BK-261056 status=Pending Owner Approval Successful respond-by=[]",
+   "screenshot": "screenshots/scenarios/E01-pending.png"
+  },
+  {
+   "id": "E02",
+   "name": "Owner notified of the new request",
+   "result": "PASS",
+   "evidence": "['New request BK-261056']",
+   "screenshot": ""
+  },
+  {
+   "id": "E03",
+   "name": "Owner approves -> Confirmed",
+   "result": "FAIL",
+   "evidence": "flash=\"Request accepted. The renter has been notified.\" status=Confirmed Successful",
+   "screenshot": ""
+  },
+  {
+   "id": "E04",
+   "name": "Owner marks Ready for Pickup",
+   "result": "PASS",
+   "evidence": "Marked as ready for pickup.",
+   "screenshot": ""
+  },
+  {
+   "id": "E05",
+   "name": "Exact pickup address revealed to the renter after confirmation",
+   "result": "INFO",
+   "evidence": "['Pickup  Message owner Pickup and return Pickup 04 Dec 2026, 15:00 Warehouse 14, Street 8, Al Quoz Industri', 'Pickup 04 Dec 2026, 12:21 · Fatima Al Hashimi Extensions New return date and time Message to the owner (op']",
+   "screenshot": ""
+  },
+  {
+   "id": "E06a",
+   "name": "Member item: owner side confirms handover (ID check + condition + accessories)",
+   "result": "PASS",
+   "evidence": "Handover confirmed. You've confirmed the handover. Waiting for the renter to confirm in their account.",
+   "screenshot": "screenshots/scenarios/E06a-owner-pickup.png"
+  },
+  {
+   "id": "E06b",
+   "name": "Member item: status after one-sided pickup (should still wait for renter)",
+   "result": "INFO",
+   "evidence": "status=Ready for Pickup Successful",
+   "screenshot": ""
+  },
+  {
+   "id": "E06c",
+   "name": "Member item: renter confirms pickup -> Active Rental",
+   "result": "FAIL",
+   "evidence": "flash=\"\" status=Active Rental Successful",
+   "screenshot": "screenshots/scenarios/E06c-active.png"
+  },
+  {
+   "id": "F02",
+   "name": "Customer pays the already-approved extension on BK-261047 -> return date moves 20 Jan -> 21 Jan",
+   "result": "PASS",
+   "evidence": "flash=\"You can confirm pickup from 17 Jan 2027, 22:00, 12 hours before the pickup time.\" before=['18 Jan 2027, 10:00', '20 Jan 2027, 10:00'] after=['18 Jan 2027, 10:00', '21 Jan 2027, 10:00'] status=Ready for Pickup Paid Successful Success url=/customer/bookings/261047",
+   "screenshot": "screenshots/scenarios/F02-ext-paid.png"
+  },
+  {
+   "id": "F02b",
+   "name": "Extension payment row recorded (type Extension)",
+   "result": "PASS",
+   "evidence": "['PAY-261204-354D309E\\tBK-261047\\t | SM | Sara Al Mansoori | \\tExtension\\tAED 367.50\\tAED 367.50\\tAED 0.00\\tSandbox (simulated)\\tS', 'PAY-261204-1712C8F9\\tBK-261047\\t | SM | Sara Al Mansoori | \\tBooking\\tAED 2,250.75\\tAED 750.75\\tAED 1,500.00\\tSandbox (simulate']",
+   "screenshot": ""
+  },
+  {
+   "id": "F03",
+   "name": "Refund outcome BK-261048: cancelled >=48h before pickup (expect full refund incl. deposit)",
+   "result": "INFO",
+   "evidence": "status=Refunded Refunded Completed Completed pickup=['23 Jan 2027, 10:00'] price=[' Rental – 1 day AED 60.00 Service fee AED 15.00 VAT 5% AED 3.75 Rental total AED 78.75 Security deposit AED 500.00  Status: Released. Released AED 500.00.  Payments and refunds PAY-261204-EC16EF9C · Booking (Sandbox) AED'] payments/refunds=\" PAY-261204-EC16EF9C · Booking (Sandbox) AED 578.75 Refunded RF-4331 · Deposit return AED 500.00 Completed RF-4332 · Refund AED 78.75 Completed How refunds work\"",
+   "screenshot": "screenshots/scenarios/F03-261048.png"
+  },
+  {
+   "id": "F03",
+   "name": "Refund outcome BK-261049: cancelled <48h before pickup (expect 50% rental, deposit back)",
+   "result": "INFO",
+   "evidence": "status=Refunded Partially refunded Completed Co pickup=['05 Dec 2026, 10:00'] price=[' Rental – 1 day AED 60.00 Service fee AED 15.00 VAT 5% AED 3.75 Rental total AED 78.75 Security deposit AED 500.00  Status: Released. Released AED 500.00.  Payments and refunds PAY-261204-B7703441 · Booking (Sandbox) AED'] payments/refunds=\" PAY-261204-B7703441 · Booking (Sandbox) AED 578.75 Partially refunded RF-4333 · Deposit return AED 500.00 Completed RF-4334 · Refund AED 31.50 Completed How refunds work\"",
+   "screenshot": "screenshots/scenarios/F03-261049.png"
+  },
+  {
+   "id": "F04",
+   "name": "Promo HUB50 on /item/1041 (expect AED 50 off (Rently-owned))",
+   "result": "FAIL",
+   "evidence": "checkout=/checkout/261057 discount lines=[] amounts=[60.0, 15.0, 3.75, 78.75, 500.0, 578.75]",
+   "screenshot": "screenshots/scenarios/F04-promo.png"
+  },
+  {
+   "id": "F05",
+   "name": "Promo HUB50 on /item/1007 (expect rejected on a member-owned item)",
+   "result": "PASS",
+   "evidence": "stayed on /item/1007 flash=\"That promo code doesn't apply to this item. The exact address is shared in your booking once it's confirmed.\"",
+   "screenshot": "screenshots/scenarios/F05-promo.png"
+  },
+  {
+   "id": "F06a",
+   "name": "Remove from the favourites page: stays on the page / scroll position",
+   "result": "FAIL",
+   "evidence": "url after=/item/1007 scrollY before=400 after=0 flash=\"The exact address is shared in your booking once it's confirmed.\" remaining=0 (was 3)",
+   "screenshot": "screenshots/scenarios/F06a-fav-remove.png"
+  },
+  {
+   "id": "F06b",
+   "name": "Favourite from the item page reloads the page and loses the scroll position",
+   "result": "PASS",
+   "evidence": "url after=/item/1007 scrollY before=600 after=600 flash=\"The exact address is shared in your booking once it's confirmed.\"",
+   "screenshot": "screenshots/scenarios/F06b-fav-item.png"
+  },
+  {
+   "id": "F06c",
+   "name": "Favourite from a browse card reloads to the top (reported bug #4)",
+   "result": "FAIL",
+   "evidence": "url after=/browse scrollY before=600 after=0 flash=\"Removed from your favourites.\"",
+   "screenshot": "screenshots/scenarios/F06c-fav-browse.png"
+  },
+  {
+   "id": "F07a",
+   "name": "After submitting /contact with errors: message position in viewport (0-800) and scroll",
+   "result": "FAIL",
+   "evidence": "scrollY before=417 after=0 first visible message box=None msg=\"Check the form. Write at least 10 characters. Enter your name. Enter a valid email address. Choose a topic.\"",
+   "screenshot": "screenshots/scenarios/F07a-after-error.png"
+  },
+  {
+   "id": "F07b",
+   "name": "After submitting /member/listings/new with errors: message position in viewport (0-800) and scroll",
+   "result": "PASS",
+   "evidence": "scrollY before=2137 after=0 first visible message box={'x': 297, 'y': 523.5625, 'width': 663.328125, 'height': 19.1875} msg=\"Check the form. Enter an item name (3–80 characters). Add at least 3 photos before submitting. The deposit must be between 0 and 10000. Choose a categ\"",
+   "screenshot": "screenshots/scenarios/F07b-after-error.png"
+  },
+  {
+   "id": "F07c",
+   "name": "After submitting /account/register with errors: message position in viewport (0-800) and scroll",
+   "result": "PASS",
+   "evidence": "scrollY before=483 after=0 first visible message box={'x': 336, 'y': 517.484375, 'width': 694, 'height': 19.1875} msg=\"Check the form. Enter a valid email address. Enter a valid mobile number, e.g. +971 50 123 4567. Enter your first and last name. Enter a password. You\"",
+   "screenshot": "screenshots/scenarios/F07c-after-error.png"
+  },
+  {
+   "id": "F07d",
+   "name": "After submitting /customer/profile with errors: message position in viewport (0-800) and scroll",
+   "result": "FAIL",
+   "evidence": "scrollY before=611 after=0 first visible message box=None msg=\"You've been logged out.\"",
+   "screenshot": "screenshots/scenarios/F07d-after-error.png"
+  },
+  {
+   "id": "F08",
+   "name": "Payout request is disabled while available balance is below the AED 100 minimum",
+   "result": "PASS",
+   "evidence": "disabled=True balances=['Available to withdraw AED 0.00', 'Pending AED 2,660.00'] text=['minimum payout is AED 100']",
+   "screenshot": "screenshots/scenarios/F08-payout.png"
+  },
+  {
+   "id": "F09",
+   "name": "Guest sees \"Log in to book\" (with return URL) instead of a Reserve button",
+   "result": "PASS",
+   "evidence": "submit buttons=0 links=['/account/login?returnUrl=%2Fitem%2F1007 Log in to book', '/account/register Create an account']",
+   "screenshot": "screenshots/scenarios/F09-guest-item.png"
+  },
+  {
+   "id": "F10",
+   "name": "Notification templates: total rows, distinct event keys, per channel, per language",
+   "result": "INFO",
+   "evidence": "rows=134 pages=6 event keys=52 channels={'Email': 31, 'SMS': 10, 'In-app': 93} en=72 ar=62 sample=['Payout bank account changed|| |account.bank_changed| |Email| |Member| |English| |Your {{site_name}} payout account was changed| ||Active|| |05 Nov 2026, 15:45| |System', 'account.bank_changed (Arabic)|| |account.bank_changed| |Email| |Member| |Arabic| |&#x62A;&#x645; &#x62A;&#x63A;&#x64A;&#x64A;&#x631; &#x62D;&#x633;&#x627;&#x628; &#x627;&#x644;&#x62F;&#x641;&#x639;&#x627;&#x62A; &#x641;&#x64A; {{site_name}}| ||Active|| |05 Nov 2026, 15:45| |System']",
+   "screenshot": ""
+  },
+  {
+   "id": "F10b",
+   "name": "New template form: fields",
+   "result": "INFO",
+   "evidence": "['__RequestVerificationToken:input', 'name:input', 'eventKey:input', 'channel:select[Email,SMS,In-app]', 'audience:select[Customer,Member,Admin]', 'language:select[en,ar]', 'status:select[Active,Draft]', 'subject:input', 'body:textarea']",
+   "screenshot": ""
+  },
+  {
+   "id": "F11",
+   "name": "Customer notification preference matrix (channel:event toggles)",
+   "result": "INFO",
+   "evidence": "count=1 channels=['remember'] events=[]",
+   "screenshot": ""
+  },
+  {
+   "id": "F11b",
+   "name": "Member sees the same preference page (owner events included?)",
+   "result": "INFO",
+   "evidence": "count=27 owner events=[]",
+   "screenshot": ""
+  }
+ ],
+ "created": {
+  "bookings": [
+   261055,
+   261056,
+   261057
+  ],
+  "cases": [],
+  "disputes": [],
+  "reviews": [],
+  "messages": []
+ }
+}

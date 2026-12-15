@@ -1,0 +1,372 @@
+{
+ "results": [
+  {
+   "id": "C01",
+   "name": "Past start date is rejected server-side (forged POST, JS bypassed)",
+   "result": "PASS",
+   "evidence": "status=302 location=/item/1007 fields=['__RequestVerificationToken', 'ListingId', 'IdempotencyKey', 'StartDate', 'StartTime', 'EndDate', 'EndTime', 'PromoCode']",
+   "screenshot": ""
+  },
+  {
+   "id": "C02",
+   "name": "End date before start date is rejected server-side (forged POST)",
+   "result": "PASS",
+   "evidence": "status=302 location=/item/1007",
+   "screenshot": ""
+  },
+  {
+   "id": "C01m",
+   "name": "Message shown after past-date rejection",
+   "result": "PASS",
+   "evidence": "The return time must be after the pickup time. The exact address is shared in your booking once it's confirmed.",
+   "screenshot": ""
+  },
+  {
+   "id": "C03",
+   "name": "Dates actually stored for reservation BK-261042 (created in run 1 with past / inverted dates typed in the picker)",
+   "result": "INFO",
+   "evidence": "dates on page=['04 Dec 2026, 14:00', '05 Dec 2026, 10:00', '04 Dec 2026, 11:55', '04 Dec 2026, 12:05'] status=Expired",
+   "screenshot": ""
+  },
+  {
+   "id": "C03",
+   "name": "Dates actually stored for reservation BK-261043 (created in run 1 with past / inverted dates typed in the picker)",
+   "result": "INFO",
+   "evidence": "dates on page=['16 Dec 2026, 10:00', '17 Dec 2026, 10:00', '04 Dec 2026, 11:56', '04 Dec 2026, 12:06'] status=Expired",
+   "screenshot": ""
+  },
+  {
+   "id": "C04a",
+   "name": "/customer/bookings/261044/receipt opens (status/type/size)",
+   "result": "PASS",
+   "evidence": "status=200 type=application/pdf disposition=attachment; filename=receipt-BK-261044.pdf; filename*=UTF-8' bytes=79886 peek=25504446",
+   "screenshot": ""
+  },
+  {
+   "id": "C04b",
+   "name": "/admin/bookings/261044/receipt opens (status/type/size)",
+   "result": "PASS",
+   "evidence": "status=200 type=application/pdf disposition=attachment; filename=receipt-BK-261044.pdf; filename*=UTF-8' bytes=79886 peek=25504446",
+   "screenshot": ""
+  },
+  {
+   "id": "C04c",
+   "name": "/member/bookings/261047/receipt opens (status/type/size)",
+   "result": "PASS",
+   "evidence": "status=200 type=application/pdf disposition=attachment; filename=booking-261047.pdf; filename*=UTF-8''bo bytes=80643 peek=25504446",
+   "screenshot": ""
+  },
+  {
+   "id": "C04d",
+   "name": "/customer/bookings/261044/qr opens (status/type/size)",
+   "result": "FAIL",
+   "evidence": "status=200 type=image/png disposition= bytes=397 peek=89504e47",
+   "screenshot": ""
+  },
+  {
+   "id": "C04e",
+   "name": "/member/earnings/statement opens (status/type/size)",
+   "result": "PASS",
+   "evidence": "status=200 type=application/pdf disposition=attachment; filename=rently-statement-2026-12.pdf; filename* bytes=60870 peek=25504446",
+   "screenshot": ""
+  },
+  {
+   "id": "C04f",
+   "name": "/customer/bookings/261047/receipt opens (status/type/size)",
+   "result": "PASS",
+   "evidence": "status=200 type=application/pdf disposition=attachment; filename=receipt-BK-261047.pdf; filename*=UTF-8' bytes=80643 peek=25504446",
+   "screenshot": ""
+  },
+  {
+   "id": "C05a",
+   "name": "Customer in-app notification for BK-261044 (booking.confirmed)",
+   "result": "FAIL",
+   "evidence": "The return time must be after the pickup time. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 7 Active rentals 1 Favourites MONEY Payments Refunds and deposits INBOX Notifications 81 Messages Reviews Claims an",
+   "screenshot": "screenshots/scenarios/C05a-cust-notifs.png"
+  },
+  {
+   "id": "C05b",
+   "name": "Staff inbox alert for the new Rently booking",
+   "result": "PASS",
+   "evidence": "Dashboard My notifications My notifications  Alerts for staff: new claims, payouts, overdue rentals and more.  Mark all as read New booking BK-261051 for Electric Scooter Pickup 02 Feb 2027, 10:00. Prepare the item. 15 min ago Open New booking BK-261",
+   "screenshot": ""
+  },
+  {
+   "id": "C05c",
+   "name": "Booking BK-261044 visible in admin as Confirmed",
+   "result": "PASS",
+   "evidence": "Admin Bookings BK-261044 BK-261044  Electric Scooter · created 04 Dec 2026, 11:56   Receipt  Issue refund Confirmed Paid Rently-owned Rental Item Electric Scooter (RN-1041) Pickup 03 Jan 2027, 10:00 R",
+   "screenshot": "screenshots/scenarios/C05c-admin-booking.png"
+  },
+  {
+   "id": "C05d",
+   "name": "Delivery log rows for BK-261044 (email/sms channel state while SMTP/SMS are not configured)",
+   "result": "PASS",
+   "evidence": "Dashboard Notifications Delivery log Delivery log  Every email and SMS Rently tries to send. Failed messages are retried up to 5 times automatically.  All1 Queued0 Sent0 Failed0 Skipped1 Channel Email SMS  Apply  Clear  Export Queued \tChannel \tEvent \tRecipient \tSubject\tStatus \tAttempts \tLast error\tSent \t Actions  04 Dec 2026, 11:56\tEmail\tbooking.confirmed\tsara@rently.test\tBooking BK-261044 confirm",
+   "screenshot": "screenshots/scenarios/C05d-logs.png"
+  },
+  {
+   "id": "C06a",
+   "name": "Staff confirms pickup (hub handover)",
+   "result": "PASS",
+   "evidence": "Pickup can be confirmed from 12 hours before the pickup time.",
+   "screenshot": "screenshots/scenarios/C06a-staff-pickup.png"
+  },
+  {
+   "id": "C06b",
+   "name": "Renter pickup form",
+   "result": "FAIL",
+   "evidence": "no pickup form: The return time must be after the pickup time. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 7 Active rentals 1 Favourites MONEY Payments Refunds and deposits",
+   "screenshot": ""
+  },
+  {
+   "id": "C07a",
+   "name": "Renter return form",
+   "result": "FAIL",
+   "evidence": "no return form (status now Confirmed)",
+   "screenshot": ""
+  },
+  {
+   "id": "C07b",
+   "name": "Staff return form",
+   "result": "FAIL",
+   "evidence": "no return form: Admin Bookings BK-261044 BK-261044  Electric Scooter · created 04 Dec 2026, 11:56   Receipt  Issue refund Confirmed Paid Rently-owned Rental Item Electric Scooter (RN-1041) Pickup 03 Jan 2027, 10:00 R",
+   "screenshot": ""
+  },
+  {
+   "id": "C08a",
+   "name": "Review form after completion",
+   "result": "FAIL",
+   "evidence": "no review form; status=Confirmed",
+   "screenshot": ""
+  },
+  {
+   "id": "C09a",
+   "name": "Owner approves extension",
+   "result": "NOT TESTED",
+   "evidence": "no pending extension approve form: Dashboard Extensions Extensions  Renters asking to keep your item longer. Approved extensions are confirmed once the renter pays.  Booking\tRenter\tCurrent return\tRequested return\tExtra rental\tYour earn",
+   "screenshot": ""
+  },
+  {
+   "id": "C10a",
+   "name": "Owner confirms handover (ID checked, condition, accessories)",
+   "result": "FAIL",
+   "evidence": "Pickup can be confirmed from 12 hours before the pickup time.",
+   "screenshot": "screenshots/scenarios/C10a-owner-pickup.png"
+  },
+  {
+   "id": "C10b",
+   "name": "Renter pickup form (member item)",
+   "result": "FAIL",
+   "evidence": "no pickup form; status=Ready for Pickup",
+   "screenshot": ""
+  },
+  {
+   "id": "C09",
+   "name": "Member chain",
+   "result": "NOT TESTED",
+   "evidence": "ing 20ms\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n      - waiting 100ms\n    47 × waiting for element to be visible and enabled\n       - element is not visible\n     - retrying select option action\n       - waiting 500ms\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "C16",
+   "name": "Cancel outcome BK-261048 (>=48h before pickup: expect full refund)",
+   "result": "INFO",
+   "evidence": "status=Pending Payment customer amounts=[20.0, 150.0, 60.0, 15.0, 3.75, 78.75, 500.0, 500.0] admin refund text=['Refunded Refunded Rently-owned Rental Item Electric Scooter (RN-1041) Pickup 23 Jan 2027, 10:00 ', 'Refunded\\tStatus PAY-261204-EC16EF9C 04 Dec 2026, 11:57 \\tBooking\\tSandbox\\tAED 578', 'Refunded Refunds Refund\\tKind\\tReason\\tAmount\\tStatus RF-4331\\tDeposit\\tSecurity deposit returned (boo']",
+   "screenshot": "screenshots/scenarios/C16-261048.png"
+  },
+  {
+   "id": "C16",
+   "name": "Cancel outcome BK-261049 (<48h before pickup: expect 50% rental + deposit)",
+   "result": "INFO",
+   "evidence": "status=Pending Payment customer amounts=[20.0, 150.0, 60.0, 15.0, 3.75, 78.75, 500.0, 500.0] admin refund text=['Refunded Refunded Rently-owned Rental Item Electric Scooter (RN-1041) Pickup 05 Dec 2026, 10:00 ', 'Refunded\\tStatus PAY-261204-B7703441 04 Dec 2026, 11:57 \\tBooking\\tSandbox\\tAED 578', 'refunded Refunds Refund\\tKind\\tReason\\tAmount\\tStatus RF-4333\\tDeposit\\tSecurity deposit returned (boo']",
+   "screenshot": "screenshots/scenarios/C16-261049.png"
+  },
+  {
+   "id": "C16r",
+   "name": "Customer refunds page rows for today's cancellations",
+   "result": "PASS",
+   "evidence": "['BK-261051\\tElectric Scooter\\tAED 500.00\\tAED 0.00\\tAED 0.00\\tHeld\\tAfter return', 'BK-261050\\tJBL PA Sound System 2kW\\tAED 1,500.00\\tAED 0.00\\tAED 0.00\\tHeld\\tAfter return', 'BK-261049\\tElectric Scooter\\tAED 500.00\\tAED 0.00\\tAED 500.00\\tReleased\\tReleased 04 Dec 2026', 'BK-261048\\tElectric Scooter\\tAED 500.00\\tAED 0.00\\tAED 500.00\\tReleased\\tReleased 04 Dec 2026', 'BK-261047\\tJBL PA Sound System 2kW\\tAED 1,500.00\\tAED 0.00\\tAED 0.00\\tHeld\\tAfter return', 'BK-261044\\tElectric Scooter\\tAED 500.00\\tAED 0.00\\tAED 0.00\\tHeld\\tAfter return']",
+   "screenshot": "screenshots/scenarios/C16r-refunds.png"
+  },
+  {
+   "id": "C17",
+   "name": "Owner cancels confirmed BK-261050 with reason -> Cancelled, renter fully refunded",
+   "result": "PASS",
+   "evidence": "flash=\"Booking cancelled. The renter receives a full refund.\" status=Cancelled amounts=[25.0, 200.0, 350.0, 15.0, 18.25, 383.25]",
+   "screenshot": "screenshots/scenarios/C17-261050.png"
+  },
+  {
+   "id": "C18",
+   "name": "Admin cancels BK-261051 with reason -> Cancelled + refund + customer notification",
+   "result": "PASS",
+   "evidence": "flash=\"Booking cancelled. A full refund and the deposit have been queued for the gateway.\" status=Cancelled notified=True",
+   "screenshot": "screenshots/scenarios/C18-261051.png"
+  },
+  {
+   "id": "C19",
+   "name": "Promo WINTER15 on /item/1007 (expect 15%)",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/checkout/261053 discount lines=['WINTER15) −AED 202.13'] amounts=[1050.0, 202.13, 15.0, 43.14, 906.01, 1500.0, 2406.01]",
+   "screenshot": "screenshots/scenarios/C19-promo.png"
+  },
+  {
+   "id": "C20",
+   "name": "Promo HUB50 on /item/1041 (expect AED 50)",
+   "result": "FAIL",
+   "evidence": "stayed on https://rently.x1980.com/item/1041 flash=\"Those dates are no longer available. Choose other dates.\"",
+   "screenshot": "screenshots/scenarios/C20-promo.png"
+  },
+  {
+   "id": "C21",
+   "name": "Promo HUB50 on /item/1007 (expect rejected: Rently-owned items only)",
+   "result": "PASS",
+   "evidence": "stayed on https://rently.x1980.com/item/1007 flash=\"Those dates are no longer available. Choose other dates. The exact address is shared in your booking once it's confirmed.\"",
+   "screenshot": "screenshots/scenarios/C21-promo.png"
+  },
+  {
+   "id": "C22",
+   "name": "Double-click on Pay / sandbox Complete creates one payment only",
+   "result": "PASS",
+   "evidence": "payment rows for BK-261054: 1 status=Confirmed rows=['PAY-261204-5443594F\\tBK-261054\\t | SM | Sara Al Mansoori | \\tBooking\\tAED 578.75\\tAED 78.75\\tAED 500.00\\tSa']",
+   "screenshot": "screenshots/scenarios/C22-payments.png"
+  },
+  {
+   "id": "C23",
+   "name": "Favourites/scroll",
+   "result": "NOT TESTED",
+   "evidence": "or element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <a class=\"ic-title\" href=\"/item/1007\">JBL PA Sound System 2kW</a> intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "C25",
+   "name": "XSS payload saved through the CMS editor is sanitised on the public page",
+   "result": "PASS",
+   "evidence": "save url=/admin/cms/pages/11 flash=\"Page saved and published.\" public status=200 marker=True raw tags=[]",
+   "screenshot": "screenshots/scenarios/C25-cms.png"
+  },
+  {
+   "id": "C25r",
+   "name": "QA_TEST_ CMS page set back to Draft (delete manually)",
+   "result": "INFO",
+   "evidence": "public now=404",
+   "screenshot": ""
+  },
+  {
+   "id": "C26a",
+   "name": "Upload QA_TEST_evil.jpg is rejected",
+   "result": "PASS",
+   "evidence": "Upload a JPG, PNG, WEBP or PDF file. Your identity is verified. You can book items on Rently.",
+   "screenshot": "screenshots/scenarios/C26a-upload.png"
+  },
+  {
+   "id": "C26b",
+   "name": "Upload QA_TEST_evil.exe is rejected",
+   "result": "PASS",
+   "evidence": "Upload a JPG, PNG, WEBP or PDF file. Your identity is verified. You can book items on Rently.",
+   "screenshot": "screenshots/scenarios/C26b-upload.png"
+  },
+  {
+   "id": "C26c",
+   "name": "Upload QA_TEST_script.svg is rejected",
+   "result": "PASS",
+   "evidence": "Upload a JPG, PNG, WEBP or PDF file. Your identity is verified. You can book items on Rently.",
+   "screenshot": "screenshots/scenarios/C26c-upload.png"
+  },
+  {
+   "id": "C26d",
+   "name": "No QA_TEST_ file was stored after rejected uploads",
+   "result": "PASS",
+   "evidence": "The return time must be after the pickup time. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 6 Active rentals 1 Favourites MONEY Payments Refunds and deposits",
+   "screenshot": ""
+  },
+  {
+   "id": "C27",
+   "name": "Payout",
+   "result": "NOT TESTED",
+   "evidence": "Locator.click: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator(\"form[action=\\\"/member/payouts/request\\\"]\").locator(\"button[type=submit], i",
+   "screenshot": ""
+  },
+  {
+   "id": "C28",
+   "name": "Guest reserve",
+   "result": "NOT TESTED",
+   "evidence": "Locator.click: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator(\"form[action=\\\"/checkout/reserve\\\"]\").locator(\"button[type=submit]\").first\n",
+   "screenshot": ""
+  },
+  {
+   "id": "C29",
+   "name": "Changing Website name in settings is reflected on the public site immediately",
+   "result": "PASS",
+   "evidence": "flash=\"General settings saved.\" public html contains marker=True; restored to \"Rently\" (True)",
+   "screenshot": ""
+  },
+  {
+   "id": "C30",
+   "name": "Changing the brand primary colour is applied to the public CSS variable",
+   "result": "PASS",
+   "evidence": "page=/admin/settings/branding flash=\"Branding settings saved.\" marker in public html=True; restored to \"#49495b\"",
+   "screenshot": ""
+  },
+  {
+   "id": "C31",
+   "name": "Notification templates list: rows / pagination / distinct event keys on first page",
+   "result": "INFO",
+   "evidence": "rows on page=25 pagination links=5 totals text=[] distinct event keys seen=6 filters=['Dashboard Notifications Notifications  Email', ' SMS and in', 'app messages sent for each event', ' Only active templates are sent', '  New template Delivery log My inbox All', ' Active']",
+   "screenshot": "screenshots/scenarios/C31-templates.png"
+  },
+  {
+   "id": "C31b",
+   "name": "Template editor is a plain textarea (no WYSIWYG, no variable picker)",
+   "result": "FAIL",
+   "evidence": "textarea=1 rich editor=0 placeholders text=['{{name}}', '{{booking_ref}}', '{{item}}', '{{pickup}}', '{{return}}', '{{amount}}']",
+   "screenshot": "screenshots/scenarios/C31b-template-edit.png"
+  },
+  {
+   "id": "C32",
+   "name": "Customer notification preferences: toggles available (channel x event)",
+   "result": "INFO",
+   "evidence": "checkboxes=27 names=['email:booking.cancelled', 'email:booking.confirmed', 'email:booking.overdue', 'email:dispute.resolved', 'email:extension.approved', 'email:message.new', 'email:refund.completed', 'email:reminder.pickup', 'email:reminder.return', 'inapp:booking.cancelled', 'inapp:booking.confirmed', 'inapp:booking.overdue'] text=The return time must be after the pickup time. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 6 Active rentals 1 Favourites MONEY Payments Refunds and deposits",
+   "screenshot": "screenshots/scenarios/C32-prefs.png"
+  },
+  {
+   "id": "C33a",
+   "name": "SMTP \"Send test\" with no credentials configured gives a clear error",
+   "result": "PASS",
+   "evidence": "Sending failed: SMTP host is not configured.",
+   "screenshot": "screenshots/scenarios/C33a-sendtest.png"
+  },
+  {
+   "id": "C33b",
+   "name": "SMS \"Send test\" with no credentials configured gives a clear error",
+   "result": "PASS",
+   "evidence": "Enter a valid mobile number.",
+   "screenshot": "screenshots/scenarios/C33b-sendtest.png"
+  },
+  {
+   "id": "C34",
+   "name": "No-show / reschedule actions on a booking (admin)",
+   "result": "FAIL",
+   "evidence": "no-show=False reschedule=False actions=['Add note', 'Cancel with full refund']",
+   "screenshot": ""
+  }
+ ],
+ "created": {
+  "bookings": [
+   261053,
+   261054
+  ],
+  "cases": [],
+  "disputes": [],
+  "cms_pages": [
+   "11"
+  ],
+  "payout_requests": [],
+  "reviews": [],
+  "uploads": [],
+  "settings_restored": [
+   "site.name",
+   "brand.primaryColor"
+  ]
+ }
+}

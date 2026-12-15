@@ -122,6 +122,18 @@ public sealed class InboxController : CustomerBaseController
         return View();
     }
 
+    [HttpGet("claims")]
+    public async Task<IActionResult> Claims()
+    {
+        var rows = await _db.QueryAsync(@"SELECT d.DisputeId, d.DisputeRef, d.BookingId, b.BookingRef, l.Name AS ListingName, d.DisputeType, d.ClaimAmount, b.Currency,
+                d.Status, d.RaisedByType, d.Description, d.CreatedUtc, d.DecisionDueUtc, r.Decision, r.DeductAmount, r.Reason AS DecisionReason
+            FROM dbo.Disputes d JOIN dbo.Bookings b ON b.BookingId = d.BookingId JOIN dbo.Listings l ON l.ListingId = b.ListingId
+            LEFT JOIN dbo.DisputeResolutions r ON r.DisputeId = d.DisputeId
+            WHERE b.RenterUserId = @uid ORDER BY d.DisputeId DESC", new { uid = UserId });
+        ViewData["Title"] = "My claims";
+        return View(rows);
+    }
+
     // ---------------- Favourites and money ----------------
     [HttpGet("favourites")]
     public async Task<IActionResult> Favourites()
@@ -138,6 +150,7 @@ public sealed class InboxController : CustomerBaseController
     public async Task<IActionResult> RemoveFavourite(int listingId)
     {
         await _db.ExecuteAsync("DELETE FROM dbo.Favourites WHERE UserId = @uid AND ListingId = @listingId", new { uid = UserId, listingId });
+        if (IsAjax) return Json(new { removed = true });
         Flash("Removed from favourites.");
         return LocalRedirect("/customer/favourites");
     }

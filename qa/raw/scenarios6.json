@@ -1,0 +1,200 @@
+{
+ "results": [
+  {
+   "id": "L00",
+   "name": "Listing flow",
+   "result": "NOT TESTED",
+   "evidence": " raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Locator.click: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator(\"form[action=\\\"/member/listings/new\\\"], main form[method=post]\").first.locator(\"button[name=\\\"draft\\\"]\").first\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "A01",
+   "name": "Register a new customer (QA_TEST_)",
+   "result": "PASS",
+   "evidence": "url=/customer flash=\"Welcome to Rently! We've sent a link to qa_test_1796373717@rently.test – confirm your email to start booking.\"",
+   "screenshot": "screenshots/scenarios/A01-register.png"
+  },
+  {
+   "id": "A01b",
+   "name": "Email verification step after registration",
+   "result": "INFO",
+   "evidence": "url=/customer text=['test – confirm your email to start booking', ' QU QA_TEST_ User Customer account Dashboard MY RENTALS All bookings Upcoming pickups Active rentals Favourites MONEY Payments Refunds and deposits INBOX Notifications Messages Reviews Claims and issues ACCOUNT Profile Verification Security Notification settings  Become a member  Log out Good afternoon, QA_TEST_  You have no rentals in progress']",
+   "screenshot": ""
+  },
+  {
+   "id": "A01c",
+   "name": "Welcome / verification email queued in delivery log",
+   "result": "PASS",
+   "evidence": "['ID verification', '04 Dec 2026, 12:42\\tEmail\\taccount.verify_email\\tqa_test_1796373717@rently.test\\tConfirm your email for Rently\\tQueued\\t0\\t\\t—\\t']",
+   "screenshot": ""
+  },
+  {
+   "id": "A02",
+   "name": "Duplicate email registration is refused with a message",
+   "result": "FAIL",
+   "evidence": "url=/ flash=\"You've been logged out.\"",
+   "screenshot": ""
+  },
+  {
+   "id": "A03",
+   "name": "Weak password / mismatch refused server-side",
+   "result": "PASS",
+   "evidence": "Check the form. Use at least 10 characters. Passwords don't match. Use at least 10 characters. Passwords don't match.",
+   "screenshot": ""
+  },
+  {
+   "id": "A04",
+   "name": "Login with wrong password shows a generic error",
+   "result": "PASS",
+   "evidence": "Check the form. Email or password is incorrect.",
+   "screenshot": ""
+  },
+  {
+   "id": "A05",
+   "name": "Login with the new account",
+   "result": "PASS",
+   "evidence": "url=/customer flash=\"\"",
+   "screenshot": ""
+  },
+  {
+   "id": "A06",
+   "name": "Change password",
+   "result": "PASS",
+   "evidence": "Password changed. You've been signed out on your other devices.",
+   "screenshot": ""
+  },
+  {
+   "id": "A06b",
+   "name": "Change password with wrong current password is refused",
+   "result": "PASS",
+   "evidence": "Your current password is incorrect.",
+   "screenshot": ""
+  },
+  {
+   "id": "A07",
+   "name": "Active sessions listed with sign-out buttons",
+   "result": "FAIL",
+   "evidence": "session rows=0",
+   "screenshot": ""
+  },
+  {
+   "id": "A08",
+   "name": "Edit profile name -> saved and shown",
+   "result": "PASS",
+   "evidence": "value=QA_TEST_ User Edited flash=\"\"",
+   "screenshot": ""
+  },
+  {
+   "id": "A08b",
+   "name": "Profile: invalid email refused",
+   "result": "FAIL",
+   "evidence": "Profile saved.",
+   "screenshot": ""
+  },
+  {
+   "id": "A08c",
+   "name": "Profile photo upload (1x1 PNG)",
+   "result": "PASS",
+   "evidence": "Profile saved.",
+   "screenshot": ""
+  },
+  {
+   "id": "A09",
+   "name": "Forgot password accepted (neutral message); email queued?",
+   "result": "PASS",
+   "evidence": "If an account exists for that email, we've sent a reset link. It expires in 60 minutes.",
+   "screenshot": ""
+  },
+  {
+   "id": "A09b",
+   "name": "Password-reset email in delivery log (SMTP unconfigured -> Failed/Queued)",
+   "result": "PASS",
+   "evidence": "['04 Dec 2026, 12:42\\tEmail\\taccount.password_reset\\tqa_test_1796373717@rently.test\\tReset your Rently password\\tQueued\\t0\\t\\t—\\t']",
+   "screenshot": ""
+  },
+  {
+   "id": "A10",
+   "name": "Reset link with invalid token is refused",
+   "result": "FAIL",
+   "evidence": "url=/account/reset-password?token=QA_TEST_invalid text=Choose a new password  Use at least 10 characters. You'll be signed out of all other devices.  New password * Confirm new password * Change password",
+   "screenshot": ""
+  },
+  {
+   "id": "A00",
+   "name": "Account flow",
+   "result": "NOT TESTED",
+   "evidence": "ing 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    47 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "S01",
+   "name": "Guest sends the contact form",
+   "result": "PASS",
+   "evidence": "url=/contact flash=\"Thanks, QA_TEST_. We've received your message (ref C-1005) and will reply to qa_test_visitor@rently.test.\"",
+   "screenshot": "screenshots/scenarios/S01-contact.png"
+  },
+  {
+   "id": "S02",
+   "name": "Contact message appears in admin Contact inbox",
+   "result": "PASS",
+   "evidence": "['QV | QA_TEST_ Visitor | qa_test_visitor@rently.test | \\tBooking question\\t\\tQA_TEST_ contact form message from the audit, please ignore.\\t04 Dec 2026, 12:42\\tOpen\\tRe']",
+   "screenshot": ""
+  },
+  {
+   "id": "S00",
+   "name": "Support flow",
+   "result": "NOT TESTED",
+   "evidence": "   raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://rently.x1980.commailto:qa_test_visitor@rently.test/?subject=Re%3A%20Booking%20question\", waiting until \"load\"\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "M01",
+   "name": "Create a custom role with limited permissions",
+   "result": "PASS",
+   "evidence": "url=/admin/roles/8 flash=\"Role saved. Permission changes apply immediately.\"",
+   "screenshot": ""
+  },
+  {
+   "id": "M02",
+   "name": "Create staff account with the custom role (invitation)",
+   "result": "PASS",
+   "evidence": "url=/admin/staff/8 flash=\"Staff account created. An invitation to set a password has been emailed (valid 30 minutes; resend from their page if needed).\"",
+   "screenshot": "screenshots/scenarios/M02-staff.png"
+  },
+  {
+   "id": "M02b",
+   "name": "Staff invitation email in delivery log",
+   "result": "PASS",
+   "evidence": "['Staff', '04 Dec 2026, 12:43\\tEmail\\taccount.password_reset\\tqa_test_staff_1796373808@rently.test\\tReset your Rently admin password\\tQueued\\t0\\t\\t—\\t']",
+   "screenshot": ""
+  },
+  {
+   "id": "M00",
+   "name": "Admin flows",
+   "result": "NOT TESTED",
+   "evidence": "ion.py\", line 636, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Locator.get_attribute: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator(\"a[href^=\\\"/admin/staff/\\\"]\").filter(has_text=\"QA_TEST_\").first\n\n",
+   "screenshot": ""
+  }
+ ],
+ "created": {
+  "listings": [],
+  "users": [
+   "qa_test_1796373717@rently.test"
+  ],
+  "contact_cases": [
+   "QV | QA_TEST_ Visitor | qa_test_visitor@"
+  ],
+  "messages": [],
+  "staff": [
+   "qa_test_staff_1796373808@rently.test"
+  ],
+  "roles": [
+   "QA_TEST_ Support Only"
+  ],
+  "inventory": [],
+  "locations": [],
+  "refunds": [],
+  "categories": [],
+  "promotions": []
+ }
+}

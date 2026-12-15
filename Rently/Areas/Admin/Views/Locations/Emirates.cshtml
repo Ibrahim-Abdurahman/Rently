@@ -1,0 +1,55 @@
+@model List<Row>
+@{
+    ViewData["Title"] = "Emirates";
+}
+<partial name="_PageHead" model='new PageHead("Emirates", "The served areas shown in every emirate dropdown and filter. Active emirates appear to customers; existing records keep their value if you deactivate one.", new[] { new Crumb("Dashboard", "/admin"), new Crumb("Locations", "/admin/locations"), new Crumb("Emirates") })' />
+
+<section class="panel mb-3">
+    <div class="panel-head"><h2>Served emirates</h2><span class="small text-muted">@Model.Count(e => e.Bool("IsActive")) active</span></div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table-rn align-middle">
+                <thead><tr><th style="width:5rem">Order</th><th>Name</th><th>Name (Arabic)</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        var id = e.Int("EmirateId");
+                        <tr>
+                            <td colspan="3">
+                                <form method="post" action="/admin/locations/emirates/save" class="row g-2 align-items-center" id="e@(id)">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="EmirateId" value="@id">
+                                    <div class="col-auto" style="width:5.5rem"><input class="form-control form-control-sm" type="number" name="SortOrder" value="@e.Int("SortOrder")" min="0" max="999" aria-label="Sort order"></div>
+                                    <div class="col"><input class="form-control form-control-sm" name="NameEn" value="@e.Str("NameEn")" maxlength="80" required aria-label="Name"></div>
+                                    <div class="col"><input class="form-control form-control-sm" name="NameAr" value="@e.Str("NameAr")" maxlength="80" dir="rtl" lang="ar" aria-label="Name in Arabic"></div>
+                                </form>
+                            </td>
+                            <td>@UI.Status(e.Bool("IsActive") ? "Active" : "Inactive")</td>
+                            <td class="text-end">
+                                <button class="btn btn-light btn-sm" type="submit" form="e@(id)">Save</button>
+                                <form method="post" action="/admin/locations/emirates/@id/toggle" class="d-inline"
+                                      data-confirm="@(e.Bool("IsActive") ? "Deactivate this emirate? It will no longer appear in dropdowns." : "Activate this emirate?")">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm @(e.Bool("IsActive") ? "btn-light" : "btn-primary")" type="submit">@(e.Bool("IsActive") ? "Deactivate" : "Activate")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><h2>Add an emirate</h2></div>
+    <div class="panel-body">
+        <form method="post" action="/admin/locations/emirates/save" class="row g-2 align-items-end" style="max-width:720px">
+            @Html.AntiForgeryToken()
+            <div class="col-auto" style="width:6rem"><label class="form-label small" for="nSort">Order</label><input class="form-control form-control-sm" id="nSort" type="number" name="SortOrder" value="@(Model.Count + 1)" min="0" max="999"></div>
+            <div class="col"><label class="form-label small" for="nEn">Name <span class="req">*</span></label><input class="form-control form-control-sm" id="nEn" name="NameEn" maxlength="80" required></div>
+            <div class="col"><label class="form-label small" for="nAr">Name (Arabic)</label><input class="form-control form-control-sm" id="nAr" name="NameAr" maxlength="80" dir="rtl" lang="ar"></div>
+            <div class="col-auto"><button class="btn btn-primary btn-sm" type="submit">Add emirate</button></div>
+        </form>
+    </div>
+</section>

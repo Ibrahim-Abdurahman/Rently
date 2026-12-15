@@ -15,6 +15,11 @@ public static class UI
     private static string TE(string? s) => WebUtility.HtmlEncode(Loc.Current.Msg(s));
     private static HtmlString H(string s) => new(s);
 
+    /// <summary>Renders admin/owner-authored rich text safely: re-sanitised to the allow-list every time it is
+    /// shown, so legacy plain text, location-sourced snapshots and stored HTML are all XSS-safe. Plain text with
+    /// &lt; or &amp; is encoded by the sanitiser and still reads correctly.</summary>
+    public static HtmlString Html(string? raw) => H(Rently.Security.HtmlSanitizer.Sanitize(raw));
+
     public static HtmlString Status(string? label) => H($"<span class=\"status status-{Tone.Of(label)}\">{E(Loc.Current[label ?? ""])}</span>");
 
     public static HtmlString Owner(string? ownerType) => ownerType == "R"

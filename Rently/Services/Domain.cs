@@ -49,7 +49,12 @@ public sealed record PriceRules(decimal ServiceFee, decimal VatRate, bool AllowD
 public sealed record Promo(string Code, bool IsPercent, decimal Value, decimal? MinAmount, int? MinDays);
 
 public sealed record Quote(int Days, string Basis, decimal Rental, decimal Discount, string? DiscountLabel, decimal Fees, decimal ServiceFee, decimal VatRate, decimal Vat,
-    decimal Total, decimal Deposit, decimal PayNow, decimal CommissionRate, decimal CommissionBase, decimal Commission, decimal OwnerEarning, IReadOnlyList<(string Name, decimal Amount)> FeeLines);
+    decimal Total, decimal Deposit, decimal PayNow, decimal CommissionRate, decimal CommissionBase, decimal Commission, decimal OwnerEarning, IReadOnlyList<(string Name, decimal Amount)> FeeLines)
+{
+    /// <summary>Non-fatal note shown with the quote, e.g. a valid promo code that wasn't applied because the
+    /// rental is below its minimum spend or length. Null when there is nothing to say.</summary>
+    public string? PromoNote { get; init; }
+}
 
 /// <summary>Pure money rules. All amounts are AED rounded half away from zero to 2 decimals.</summary>
 public static class Pricing

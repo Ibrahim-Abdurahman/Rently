@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.Net.Http.Headers;
 using System.Reflection;
+using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Rently.Controllers;
 using Rently.Data;
@@ -23,7 +26,8 @@ public sealed class SettingsController : AdminBaseController
     private readonly IDb _db;
     private readonly ISettingsService _s;
     private readonly IAuditService _audit;
-    public SettingsController(IDb db, ISettingsService s, IAuditService audit) { _db = db; _s = s; _audit = audit; }
+    private readonly ICurrencyService _currencies;
+    public SettingsController(IDb db, ISettingsService s, IAuditService audit, ICurrencyService currencies) { _db = db; _s = s; _audit = audit; _currencies = currencies; }
     private const string V = "~/Areas/Admin/Views/Settings/";
 
     [HttpGet("")]
@@ -43,6 +47,16 @@ public sealed class SettingsController : AdminBaseController
             case "commission": return LocalRedirect("/admin/commissions");
             case "backup": return await Backup();
             case "system": return await SystemInfo();
+            case "theme": ViewData["CanEdit"] = await Can("Settings.Edit"); return View(V + "Theme.cshtml", new SettingsPageModel { Page = page, Values = ThemeValues() });
+            case "currencies":
+                ViewData["CanEdit"] = await Can("Settings.Edit");
+                ViewData["Currencies"] = await _db.QueryAsync("SELECT Code, NameEn, NameAr, Symbol, DecimalPlaces, RateToBase, IsBase, IsActive, SortOrder, UpdatedUtc FROM dbo.Currencies ORDER BY SortOrder, Code");
+                return View(V + "Currencies.cshtml", page);
+            case "tax":
+                ViewData["CanEdit"] = await Can("Settings.Edit");
+                ViewData["TaxRates"] = await _db.QueryAsync("SELECT Country, NameAr, RatePercent, IsActive, SortOrder FROM dbo.TaxRates ORDER BY SortOrder, Country");
+                ViewData["OperatingCountry"] = OperatingCountry();
+                return View(V + "Tax.cshtml", page);
         }
         var values = page.Sections.SelectMany(s => s.Fields).ToDictionary(f => f.Key, f => f.Type == FieldType.Secret ? (_s.HasSecret(f.Key) ? "set" : null) : _s.Get(f.Key));
         ViewData["CanEdit"] = await Can("Settings.Edit");
@@ -78,6 +92,58 @@ public sealed class SettingsController : AdminBaseController
         return LocalRedirect($"/admin/settings/{key}");
     }
 
+    // ---------------- Theme & branding (QA F-06) ----------------
+
+    private Dictionary<string, string?> ThemeValues() => new[]
+    {
+        SettingKeys.CustomTheme, SettingKeys.PrimaryColor, SettingKeys.PrimaryDark, SettingKeys.AccentColor, SettingKeys.FontStyle,
+        SettingKeys.LogoFileId, SettingKeys.LogoDarkFileId, SettingKeys.FaviconFileId, SettingKeys.OgImageFileId,
+    }.ToDictionary(k => k, k => (string?)_s.Get(k));
+
+    [HttpPost("branding-theme/save")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> SaveTheme([FromServices] IFileStorage files)
+    {
+        var form = new Dictionary<string, string?>
+        {
+            [SettingKeys.CustomTheme] = Request.Form["brand.customTheme"].Contains("true") ? "true" : "false",
+            [SettingKeys.PrimaryColor] = Request.Form[SettingKeys.PrimaryColor].ToString(),
+            [SettingKeys.PrimaryDark] = Request.Form[SettingKeys.PrimaryDark].ToString(),
+            [SettingKeys.AccentColor] = Request.Form[SettingKeys.AccentColor].ToString(),
+            [SettingKeys.FontStyle] = Request.Form[SettingKeys.FontStyle].ToString(),
+        };
+        foreach (var (field, key) in new[] { ("logo", SettingKeys.LogoFileId), ("logoDark", SettingKeys.LogoDarkFileId), ("favicon", SettingKeys.FaviconFileId), ("ogImage", SettingKeys.OgImageFileId) })
+        {
+            var up = Request.Form.Files[field];
+            if (Request.Form[key + ".clear"] == "1") form[key] = "";
+            else if (up is { Length: > 0 })
+            {
+                try { form[key] = (await files.SaveAsync(up, "branding", false, null, StaffId)).FileId.ToString(); }
+                catch (BusinessException ex) { FlashError($"{field}: {ex.Message}"); return LocalRedirect("/admin/settings/branding-theme"); }
+            }
+            else form[key] = _s.Get(key); // unchanged
+        }
+        var errors = await _s.SavePageAsync("branding-theme", form, User.DisplayName(), StaffId);
+        if (errors.Count > 0) { FlashError(string.Join(" ", errors.Values)); return LocalRedirect("/admin/settings/branding-theme"); }
+        Flash("Theme & branding saved.");
+        return LocalRedirect("/admin/settings/branding-theme");
+    }
+
+    [HttpPost("branding-theme/reset")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> ResetTheme()
+    {
+        var form = new Dictionary<string, string?>
+        {
+            [SettingKeys.CustomTheme] = "false", [SettingKeys.PrimaryColor] = "#0B4A3F", [SettingKeys.PrimaryDark] = "#083A31",
+            [SettingKeys.AccentColor] = "#D9A21B", [SettingKeys.FontStyle] = "Default",
+            [SettingKeys.LogoFileId] = "", [SettingKeys.LogoDarkFileId] = "", [SettingKeys.FaviconFileId] = "", [SettingKeys.OgImageFileId] = "",
+        };
+        await _s.SavePageAsync("branding-theme", form, User.DisplayName(), StaffId);
+        Flash("Theme reset to the Rently default.");
+        return LocalRedirect("/admin/settings/branding-theme");
+    }
+
     [HttpPost("payment-gateway/test")]
     [RequirePermission("Settings.Edit")]
     public async Task<IActionResult> TestGateway([FromServices] IPaymentService payments)
@@ -87,6 +153,137 @@ public sealed class SettingsController : AdminBaseController
         if (result.StartsWith("Connected", StringComparison.Ordinal) || result.StartsWith("Sandbox", StringComparison.Ordinal)) Flash(result); else FlashError(result);
         return LocalRedirect("/admin/settings/payment-gateway");
     }
+
+    [HttpPost("integrations/whatsapp-test")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> TestWhatsApp(string? to, [FromServices] IHttpClientFactory http)
+    {
+        const string back = "/admin/settings/integrations";
+        to = (to ?? "").Trim();
+        if (!Validation.IsPhone(to)) { FlashError("Enter a valid mobile number in international format, e.g. +9715..."); return LocalRedirect(back); }
+        var endpoint = _s.Get(SettingKeys.WhatsAppEndpoint);
+        var token = _s.GetSecret(SettingKeys.WhatsAppToken);
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || string.IsNullOrEmpty(token))
+        {
+            FlashError("Add the WhatsApp endpoint and access token, then save, before sending a test.");
+            return LocalRedirect(back);
+        }
+        var number = Validation.NormalizePhone(to).TrimStart('+');
+        var payload = new { messaging_product = "whatsapp", to = number, type = "text", text = new { body = $"Test message from {_s.Get(SettingKeys.SiteName)}. If you received this, WhatsApp is configured correctly." } };
+        try
+        {
+            var client = http.CreateClient("whatsapp");
+            using var req = new HttpRequestMessage(HttpMethod.Post, uri) { Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json") };
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var res = await client.SendAsync(req, HttpContext.RequestAborted);
+            if (res.IsSuccessStatusCode) { await _audit.LogAsync("Sent WhatsApp test", "Settings", "integrations", null, number); Flash($"WhatsApp test sent to {to}."); }
+            else { var msg = $"WhatsApp API returned {(int)res.StatusCode}."; await _audit.LogAsync("WhatsApp test failed", "Settings", "integrations", null, msg, "Failure"); FlashError(msg + " Check the endpoint, token and that the number is allowed."); }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or TaskCanceledException or UriFormatException)
+        {
+            FlashError("Couldn't reach WhatsApp: " + ex.Message);
+        }
+        return LocalRedirect(back);
+    }
+
+    // ---------------------------------------------------------------- Currencies and tax (F-07)
+    private string OperatingCountry() => _s.Get(SettingKeys.OperatingCountry) is { Length: > 0 } c ? c : "United Arab Emirates";
+
+    [HttpPost("currencies/save")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> SaveCurrency(string? code, string? nameEn, string? nameAr, string? symbol, int decimalPlaces, decimal rateToBase, int sortOrder)
+    {
+        const string back = "/admin/settings/currencies";
+        code = (code ?? "").Trim().ToUpperInvariant();
+        if (code.Length != 3 || !code.All(char.IsLetter)) { FlashError("Enter a 3-letter currency code, e.g. USD."); return LocalRedirect(back); }
+        var nameEnC = Validation.Clean(nameEn, 60); var symbolC = Validation.Clean(symbol, 8);
+        if (nameEnC.Length < 2) { FlashError("Enter the currency name."); return LocalRedirect(back); }
+        if (symbolC.Length < 1) symbolC = code;
+        if (decimalPlaces < 0 || decimalPlaces > 4) decimalPlaces = 2;
+        if (rateToBase <= 0) { FlashError("Enter an exchange rate greater than zero (how many AED one unit is worth)."); return LocalRedirect(back); }
+        await _db.ExecuteAsync(@"MERGE dbo.Currencies AS t USING (SELECT @code AS Code) AS s ON t.Code = s.Code
+            WHEN MATCHED THEN UPDATE SET NameEn=@nameEn, NameAr=@nameAr, Symbol=@symbol, DecimalPlaces=@dp, RateToBase=@rate, SortOrder=@sort, UpdatedUtc=SYSUTCDATETIME()
+            WHEN NOT MATCHED THEN INSERT (Code,NameEn,NameAr,Symbol,DecimalPlaces,RateToBase,IsBase,IsActive,SortOrder,UpdatedUtc)
+                VALUES (@code,@nameEn,@nameAr,@symbol,@dp,@rate,0,1,@sort,SYSUTCDATETIME());",
+            new { code, nameEn = nameEnC, nameAr = Validation.Clean(nameAr, 60), symbol = symbolC, dp = (byte)decimalPlaces, rate = rateToBase, sort = sortOrder });
+        await _audit.LogAsync("Saved currency", "Settings", code, null, "rate " + rateToBase.ToString(CultureInfo.InvariantCulture));
+        await _currencies.LoadAsync();
+        Flash($"Currency {code} saved.");
+        return LocalRedirect(back);
+    }
+
+    [HttpPost("currencies/{code}/toggle")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> ToggleCurrency(string code)
+    {
+        code = (code ?? "").Trim().ToUpperInvariant();
+        var c = await _db.QuerySingleAsync("SELECT IsBase, IsActive FROM dbo.Currencies WHERE Code = @code", new { code });
+        if (c is null) return NotFound();
+        if (c.Bool("IsBase")) { FlashError("The base currency can't be turned off."); return LocalRedirect("/admin/settings/currencies"); }
+        await _db.ExecuteAsync("UPDATE dbo.Currencies SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END, UpdatedUtc = SYSUTCDATETIME() WHERE Code = @code", new { code });
+        await _audit.LogAsync("Toggled currency", "Settings", code, c.Bool("IsActive") ? "Active" : "Off", c.Bool("IsActive") ? "Off" : "Active");
+        await _currencies.LoadAsync();
+        Flash("Currency updated.");
+        return LocalRedirect("/admin/settings/currencies");
+    }
+
+    [HttpPost("tax/save")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> SaveTax(string? country, string? nameAr, decimal ratePercent, int sortOrder)
+    {
+        const string back = "/admin/settings/tax";
+        var countryC = Validation.Clean(country, 60);
+        if (countryC.Length < 2) { FlashError("Enter a country name."); return LocalRedirect(back); }
+        if (ratePercent < 0 || ratePercent > 100) { FlashError("Enter a tax rate between 0 and 100."); return LocalRedirect(back); }
+        await _db.ExecuteAsync(@"MERGE dbo.TaxRates AS t USING (SELECT @country AS Country) AS s ON t.Country = s.Country
+            WHEN MATCHED THEN UPDATE SET NameAr=@nameAr, RatePercent=@rate, SortOrder=@sort
+            WHEN NOT MATCHED THEN INSERT (Country,NameAr,RatePercent,IsActive,SortOrder) VALUES (@country,@nameAr,@rate,1,@sort);",
+            new { country = countryC, nameAr = Validation.Clean(nameAr, 60), rate = ratePercent, sort = sortOrder });
+        await _audit.LogAsync("Saved tax rate", "Settings", countryC, null, ratePercent.ToString(CultureInfo.InvariantCulture) + "%");
+        await SyncOperatingVatAsync();
+        Flash($"Tax rate for {countryC} saved.");
+        return LocalRedirect(back);
+    }
+
+    [HttpPost("tax/{country}/toggle")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> ToggleTax(string country)
+    {
+        var countryC = Validation.Clean(country, 60);
+        var n = await _db.ExecuteAsync("UPDATE dbo.TaxRates SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END WHERE Country = @country", new { country = countryC });
+        if (n == 0) return NotFound();
+        await SyncOperatingVatAsync();
+        Flash("Tax rate updated.");
+        return LocalRedirect("/admin/settings/tax");
+    }
+
+    [HttpPost("tax/operating")]
+    [RequirePermission("Settings.Edit")]
+    public async Task<IActionResult> SaveOperatingCountry(string? country)
+    {
+        var countryC = Validation.Clean(country, 60);
+        if (await _db.ScalarAsync<int>("SELECT COUNT(1) FROM dbo.TaxRates WHERE Country = @country AND IsActive = 1", new { country = countryC }) == 0)
+        { FlashError("Choose a country that has an active tax rate."); return LocalRedirect("/admin/settings/tax"); }
+        await SetSettingAsync(SettingKeys.OperatingCountry, countryC, "pricing");
+        await SyncOperatingVatAsync();
+        await _audit.LogAsync("Changed operating country", "Settings", "tax", null, countryC);
+        Flash($"Operating country set to {countryC}. Checkout VAT now follows its rate.");
+        return LocalRedirect("/admin/settings/tax");
+    }
+
+    // Mirror the operating country's active tax rate into pricing.vatRate so the pricing engine (unchanged) uses it.
+    private async Task SyncOperatingVatAsync()
+    {
+        var rate = await _db.ScalarAsync<decimal?>("SELECT RatePercent FROM dbo.TaxRates WHERE Country = @country AND IsActive = 1", new { country = OperatingCountry() });
+        await SetSettingAsync(SettingKeys.VatRate, (rate ?? 0m).ToString(CultureInfo.InvariantCulture), "pricing");
+        await _s.LoadAsync();
+    }
+
+    private Task SetSettingAsync(string key, string value, string category) => _db.ExecuteAsync(
+        @"MERGE dbo.SystemSettings AS t USING (SELECT @key AS [Key]) AS s ON t.[Key] = s.[Key]
+          WHEN MATCHED THEN UPDATE SET Value=@value, UpdatedUtc=SYSUTCDATETIME(), UpdatedBy=@by
+          WHEN NOT MATCHED THEN INSERT ([Key],Category,Value,IsSecret,UpdatedUtc,UpdatedBy) VALUES (@key,@cat,@value,0,SYSUTCDATETIME(),@by);",
+        new { key, value, cat = category, by = User.DisplayName() });
 
     // ---------------------------------------------------------------- My admin account
     private async Task<IActionResult> Account()

@@ -277,7 +277,13 @@ a.kpi:hover { border-color: var(--rn-emerald); color: inherit; }
 .item-card .ic-price { font-family: var(--rn-display); font-size: 1.15rem; font-weight: 600; }
 .item-card .ic-price small { font-family: var(--rn-font); font-size: .78rem; color: var(--rn-ink-3); font-weight: 500; }
 .item-card .ic-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: .45rem; }
+.rn-steps { margin: .5rem 0 0; padding-left: 1.1rem; }
+.rn-steps li { margin-bottom: .5rem; line-height: 1.5; }
+[dir=rtl] .rn-steps { padding-left: 0; padding-right: 1.1rem; }
 .item-card .ic-foot .btn { position: relative; z-index: 2; }
+/* Any control inside the card body (e.g. the Remove button on the favourites page) must sit above the
+   stretched .ic-title::after link, or clicks land on the link and open the item instead. */
+.item-card .ic-body form, .item-card .ic-body .btn { position: relative; z-index: 2; }
 .stars { color: var(--rn-gold); }
 .rating { display: inline-flex; align-items: center; gap: .25rem; font-weight: 600; font-size: .8rem; }
 .rating .bi { color: var(--rn-gold); }
@@ -439,3 +445,18 @@ img { max-width: 100%; }
 .ledger .row-l span:last-child { white-space: nowrap; }
 .setting-row .setting-control { justify-content: flex-start; min-width: 260px; }
 .table-rn.receipt td { white-space: normal; }
+
+/* ---- Responsive & accessibility fixes (QA F-13) ---- */
+/* Bootstrap-style utility used in several flex rows (message/notification lists) but never defined, so
+   .text-truncate children couldn't shrink and forced horizontal page scroll on narrow screens. */
+.min-w-0 { min-width: 0 !important; }
+/* Long unbreakable tokens (URLs, refs) in a message bubble must wrap, not widen the thread. */
+.msg, .chat .msg { overflow-wrap: anywhere; word-break: break-word; }
+/* Page titles wrap instead of being clipped on very narrow screens. */
+.page-head h1 { overflow-wrap: anywhere; }
+/* Larger touch targets for small inline controls on phones (was < 24px on dense tables/links). */
+@media (max-width: 575.98px) {
+  .table-rn td a:not(.btn), .footer-links a, a.inline-link, .chat-item { min-height: 40px; display: inline-flex; align-items: center; }
+  .form-check-input { width: 1.15rem; height: 1.15rem; }
+  .btn-icon, .btn-sm.btn-icon { min-width: 40px; min-height: 40px; }
+}

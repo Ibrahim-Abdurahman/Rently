@@ -1,0 +1,38 @@
+@model List<Row>
+<partial name="_PageHead" model='new PageHead("My claims", "Damage, missing-item and other claims on your bookings. Open a claim from the booking page.", new[] { new Crumb("Dashboard", "/customer"), new Crumb("My claims") })' />
+<section class="panel">
+    <div class="panel-head"><h2>@T["Claims"]</h2><a class="btn btn-light btn-sm" href="/customer/issues">@T["Support cases"]</a></div>
+    @if (Model.Count == 0)
+    {
+        @UI.Empty("exclamation-diamond", "No claims", "A claim opened by you or an owner on one of your bookings appears here. You can open one from a booking page after pickup.")
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table table-rn align-middle">
+            <thead><tr><th>@T["Claim"]</th><th>@T["Booking"]</th><th>@T["Type"]</th><th>@T["Raised by"]</th><th class="text-end">@T["Amount"]</th><th>@T["Status"]</th><th>@T["Outcome"]</th></tr></thead>
+            <tbody>
+            @foreach (var d in Model)
+            {
+                var cur = d.Str("Currency");
+                <tr>
+                    <td><a href="/customer/bookings/@d.Int("BookingId")#claims">@d.Str("DisputeRef")</a><div class="small text-muted">@Fmt.Date(d.Date("CreatedUtc"))</div></td>
+                    <td><a href="/customer/bookings/@d.Int("BookingId")">@d.Str("BookingRef")</a><div class="small text-muted">@d.Str("ListingName")</div></td>
+                    <td>@T[d.Str("DisputeType")]</td>
+                    <td>@T[d.Str("RaisedByType") == "Renter" ? "You" : "Owner"]</td>
+                    <td class="text-end">@Fmt.Money(d.Dec("ClaimAmount"), cur)</td>
+                    <td>@UI.Status(d.Str("Status"))@if (d.Str("Status") is "Open" or "Under Review" && d.Has("DecisionDueUtc")) {<div class="small text-muted">@T.F("Decision due {0}", Fmt.Date(d.Date("DecisionDueUtc")))</div>}</td>
+                    <td class="small">
+                        @if (d.Has("Decision"))
+                        {
+                            <span class="fw-600">@T[d.Str("Decision")]</span>
+                            @if (d.Dec("DeductAmount") > 0) { <div>@T.F("Deducted {0}", Fmt.Money(d.Dec("DeductAmount"), cur))</div> }
+                            @if (d.Has("DecisionReason")) { <div class="text-muted">@d.Str("DecisionReason")</div> }
+                        }
+                        else { <span class="text-muted">—</span> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

@@ -1,0 +1,92 @@
+# Rently — deployment notes for the server team
+
+_Written for: the server/ops team deploying Rently to production (IIS + SQL Server). Updated 4 Dec 2026, after the Phase-2 build (all QA fixes F-01…F-14)._
+
+The application is an ASP.NET Core (self-contained, win-x64) MVC app that runs behind IIS. It talks to SQL Server over ADO.NET. SMS, SMTP and the payment gateway are **coded but intentionally stubbed** — the app runs end-to-end in sandbox mode without any of them. You do **not** need third-party keys to go live; you add them later from the admin panel when the client has accounts.
+
+---
+
+## 1. What we need from you
+
+This is the only genuine blocker. Everything else below we can do or has defaults.
+
+| # | Item | Why |
+|---|------|-----|
+| 1 | **SQL Server connection** for production: server host/instance, database name, and a SQL login (user + password) with `db_owner` (or at least DDL + DML) on that database. | The app's connection string `ConnectionStrings:Rently`. |
+| 2 | **Deploy access** to the IIS site: FTP/web-deploy path or RDP, plus the site/app-pool name and the public hostname (e.g. `rently.x1980.com`). | To publish the build and set the app-pool to "No Managed Code" (it's self-contained). |
+| 3 | Confirmation the app pool runs as a user that can write the app's `App_Data` folder. | First-run writes a one-time setup token there (`App_Data/setup-token.txt`). |
+
+The DB/FTP credentials we had from 16 Nov no longer work, so we could not test against the server. Fresh credentials unblock the deploy.
+
+---
+
+## 2. Database setup
+
+Run, in order, against the production database (scripts are in `Database/`):
+
+1. `Database/CreateDatabase.sql` — only if the database doesn't exist yet. (See `DATABASE-SETUP.md`.)
+2. `Database/Schema/01-Tables.sql` — full schema (fresh install), then the rest of `Schema/`.
+3. `Database/Seed/01-Seed.sql` and `Database/Seed/02-Arabic.sql` — reference data (categories, settings, notification templates, emirates, currencies, tax rates).
+
+**If you are upgrading an existing database** (not a fresh install), run the new upgrade scripts in `Database/UpgradeScripts/` in numeric order. They are all idempotent (safe to run more than once):
+
+- `003-refund-policy.sql` — richer refund-policy CMS page.
+- `004-emirates-table.sql` — `dbo.Emirates` table + seed.
+- `005-reschedule.sql` — adds `Bookings.RescheduleCount` / `RescheduledUtc` + 6 notification templates.
+- `006-multicurrency-tax.sql` — adds `dbo.Currencies` and `dbo.TaxRates` (+ seeds), and the `pricing.operatingCountry` setting.
+
+All four were run clean against our local database on 4 Dec 2026.
+
+---
+
+## 3. Application configuration (production)
+
+Set these (environment variables or `appsettings.Production.json` **on the server only** — never commit it):
+
+| Setting | Value | Notes |
+|---------|-------|-------|
+| `ASPNETCORE_ENVIRONMENT` | `Production` | Turns off the demo-login panel and dev conveniences. |
+| `ConnectionStrings:Rently` | your SQL connection string | From §1. Use an encrypted/least-privilege login. |
+| `Rently:ShowDemoLogins` | `false` (or unset) | Demo logins must not show in production. |
+
+`web.config` (already in the repo root of the web project) strips the `Server` and `X-Powered-By` headers; keep it. Kestrel is also configured with `AddServerHeader=false`. Confirm IIS `requestFiltering removeServerHeader="true"` is honoured on your IIS version.
+
+HTTPS: terminate TLS at IIS as usual and bind the hostname. The app sets secure cookies automatically when the request is HTTPS.
+
+---
+
+## 4. Stubs — leave as sandbox until the client has accounts
+
+These are built and configurable from **Admin → Settings**, but need provider accounts the client doesn't have yet. The site works fully without them:
+
+- **Payments** (Settings → Payment gateway): leave **Mode = Sandbox**. Sandbox simulates payment success/refunds without contacting Stripe and is clearly labelled to customers. When the client has a Stripe account, enter the publishable key, secret key and webhook signing secret and switch to Test, then Live. Webhook URL: `https://<host>/payments/webhook/stripe`.
+- **Email** (Settings → Email): SMTP is off by default; outgoing email is logged as "Skipped" in the delivery log. Enter SMTP host/credentials and turn it on when ready. There's a "Send test email" button.
+- **SMS** (Settings → SMS): generic HTTP JSON gateway; off by default. "Send test SMS" button.
+- **Integrations** (Settings → Integrations): WhatsApp Cloud API, Maps, reCAPTCHA, Analytics — all optional and off until keys are added. A status panel shows what's configured, and WhatsApp has a live test-send.
+  - **Note for you:** if the client later enables **Analytics or Maps that load a remote script**, the site's Content-Security-Policy (`script-src 'self'`) will block it. You'll need to add the provider's script origin to the CSP in `Security/Middleware.cs` (or its config) at that time. Nothing to do now.
+
+---
+
+## 5. Currency & tax (new in Phase 2)
+
+- All money is **stored and charged in AED** (base currency). This is unchanged and does not depend on any new config.
+- The shopfront can **display** prices in other currencies (GCC + majors) using **manually entered** exchange rates — managed in **Settings → Currencies**. Customers pick a display currency from the header; a note tells them bookings are charged in AED. Charging in a foreign currency would require a multi-currency merchant account and is out of scope for this deploy.
+- **Tax**: per-country rates are editable in **Settings → Tax**. The **operating country** (default United Arab Emirates, 5%) selects the VAT applied at checkout. Changing it updates the checkout VAT automatically. Nothing for you to configure; defaults are correct for a UAE launch.
+
+---
+
+## 6. First run
+
+1. Start the site. On first run with an empty database it writes `App_Data/setup-token.txt` and logs a warning pointing to `/setup`.
+2. Open `https://<host>/setup`, enter the token, and create the first super-admin account.
+3. Log in at `/admin`, review Settings (branding/theme, pricing, locations), and you're live.
+
+Background jobs (reminders, reservation expiry, notification dispatch, return-status updates) run automatically inside the app — no separate scheduler or cron needed.
+
+---
+
+## 7. Do NOT
+
+- Do not commit `appsettings.Production.json` or any secrets to the repo or ship them in a zip.
+- Do not read or modify other sites on the shared server.
+- Keep the demo-login panel off in production.

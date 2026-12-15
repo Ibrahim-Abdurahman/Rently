@@ -11,6 +11,7 @@ using Serilog;
 using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false); // don't advertise the server software (QA F-14)
 var appData = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
 Directory.CreateDirectory(Path.Combine(appData, "logs"));
 
@@ -43,6 +44,7 @@ try
     s.AddSingleton<IListService, ListService>();
     s.AddSingleton<ISecretProtector, SecretProtector>();
     s.AddSingleton<ISettingsService, SettingsService>();
+    s.AddSingleton<ICurrencyService, CurrencyService>();
     s.AddSingleton<IClock, SystemClock>();
     s.AddSingleton<Fmt>();
     s.AddSingleton(Loc.Load(Path.Combine(builder.Environment.ContentRootPath, "Resources", "ar")));

@@ -1,0 +1,260 @@
+{
+ "results": [
+  {
+   "id": "F00",
+   "name": "facts: service fee / VAT / free-cancel hours / partial %",
+   "result": "INFO",
+   "evidence": "fee=15% vat=5% free=48h partial=50% promos=['Winter camping 15% off\\tWINTER15\\t15.00%\\tAll items\\t05 Nov 2026\\t04 Feb 2027\\t2\\tActive', 'Rently hub launch AED 50 off\\tHUB50\\tAED 50.00\\tRently-owned items\\t05 Nov 2026\\t06 Dec 2026\\t1\\tActive']",
+   "screenshot": ""
+  },
+  {
+   "id": "B01",
+   "name": "Guest cannot reserve (login prompt on item page)",
+   "result": "FAIL",
+   "evidence": "AED 350 / day Daily AED 350 Weekly AED 2,000 Monthly AED 6,500 Deposit AED 1,500 Long-rental discounts: 3+ days 5% · 7+ days 10% · 28+ days 20% Pickup 08:00 08:15 08:30 08:45 09:00 09:15 09:30 09:45 1",
+   "screenshot": "screenshots/scenarios/B01-guest-item.png"
+  },
+  {
+   "id": "B02",
+   "name": "Past start date is blocked",
+   "result": "FAIL",
+   "evidence": "url=https://rently.x1980.com/checkout/261042 msg=\"Your dates are held until 12:05 (about 10 min). If you don't pay in time, the dates are released and you'll need to start again.\"",
+   "screenshot": "screenshots/scenarios/B02.png"
+  },
+  {
+   "id": "B03",
+   "name": "Start today (under minimum notice) is blocked",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/item/1007 msg=\"Those dates are no longer available. Choose other dates. The exact address is shared in your booking once it's confirmed.\"",
+   "screenshot": "screenshots/scenarios/B03.png"
+  },
+  {
+   "id": "B04",
+   "name": "Rental longer than the listing maximum is blocked",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/item/1007 msg=\"The maximum rental for this item is 30 days. The exact address is shared in your booking once it's confirmed.\"",
+   "screenshot": "screenshots/scenarios/B04.png"
+  },
+  {
+   "id": "B05",
+   "name": "End before start is blocked",
+   "result": "FAIL",
+   "evidence": "url=https://rently.x1980.com/checkout/261043 msg=\"Your dates are held until 12:06 (about 10 min). If you don't pay in time, the dates are released and you'll need to start again.\"",
+   "screenshot": "screenshots/scenarios/B05.png"
+  },
+  {
+   "id": "B06",
+   "name": "Terms not accepted is blocked",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/item/1007 msg=\"Accept the rental terms to continue. The exact address is shared in your booking once it's confirmed.\"",
+   "screenshot": "screenshots/scenarios/B06.png"
+  },
+  {
+   "id": "B07",
+   "name": "Far-future booking (> 1 year) is blocked or accepted (record)",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/item/1007 msg=\"That date is too far ahead to book. The exact address is shared in your booking once it's confirmed.\"",
+   "screenshot": "screenshots/scenarios/B07.png"
+  },
+  {
+   "id": "B08",
+   "name": "Pickup time outside listing hours is refused (forged POST)",
+   "result": "PASS",
+   "evidence": "status=302 location=/item/1007",
+   "screenshot": ""
+  },
+  {
+   "id": "B09",
+   "name": "Reserve Rently-owned item → checkout summary shown",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/checkout/261044 amounts=[120.0, 15.0, 6.75, 141.75, 500.0, 641.75] text=\"Pickup is possible between 08:00 and 21:00. Home Electric Scooter Checkout Review and pay  Booking BK-261044   Sandbox mode – payments are simulated and no real money is taken. Bookings made here are for testing. Your dates are held until 12:06 (about 10 min). If you don't pay in time, the dates are\"",
+   "screenshot": "screenshots/scenarios/B09-checkout.png"
+  },
+  {
+   "id": "B10",
+   "name": "After payment: confirmation / thank-you page shown",
+   "result": "FAIL",
+   "evidence": "landed on https://rently.x1980.com/customer/bookings/261044 h1=\"Booking BK-261044\" flash=\"Sandbox payment recorded. No real money was taken. Pickup is possible between 08:00 and 21:00. You can confirm pickup from 02 Jan 2027, 22:00, 12 hours before the pickup time.\"",
+   "screenshot": "screenshots/scenarios/B10-after-pay.png"
+  },
+  {
+   "id": "B11",
+   "name": "Rently-owned (instant) booking is Confirmed after payment",
+   "result": "PASS",
+   "evidence": "status text=\"Confirmed Successful\" Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 4 Active rentals 1 Favourites MONEY Payments Refunds and deposits IN",
+   "screenshot": ""
+  },
+  {
+   "id": "B09",
+   "name": "Valid Rently-owned booking chain",
+   "result": "NOT TESTED",
+   "evidence": "mpl\\_connection.py\", line 636, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.Error: Page.goto: Download is starting\nCall log:\n  - navigating to \"https://rently.x1980.com/customer/bookings/261044/receipt\", waiting until \"load\"\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "B18",
+   "name": "Double-click pay",
+   "result": "NOT TESTED",
+   "evidence": "Page.goto: net::ERR_ABORTED at https://rently.x1980.com/customer/payments\nCall log:\n  - navigating to \"https://rently.x1980.com/customer/payments\", wa",
+   "screenshot": ""
+  },
+  {
+   "id": "B19",
+   "name": "Refresh/re-submit of reserve (same idempotency key) does not create a second reservation",
+   "result": "PASS",
+   "evidence": "first=/checkout/261046 second=/checkout/261046",
+   "screenshot": ""
+  },
+  {
+   "id": "B20",
+   "name": "Member-owned item → Pending Owner Approval after payment",
+   "result": "PASS",
+   "evidence": "Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourites MONEY Payments Refunds and deposits IN",
+   "screenshot": "screenshots/scenarios/B20-pending.png"
+  },
+  {
+   "id": "B21",
+   "name": "Overlapping booking on the same dates is blocked for another customer",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/item/1007 msg=\"هذه التواريخ لم تعد متاحة. اختر تواريخ أخرى. يُشارك العنوان الدقيق في حجزك بعد تأكيده.\"",
+   "screenshot": "screenshots/scenarios/B21-overlap.png"
+  },
+  {
+   "id": "B22",
+   "name": "Owner sees the request with Approve / Decline",
+   "result": "PASS",
+   "evidence": "Bookings BK-261047 Booking BK-261047  JBL PA Sound System 2kW · Sara   Receipt Pending Owner Approval Respond by 04 Dec 2026, 23:56 or the request expires and the renter is refunded.  Message renter B",
+   "screenshot": "screenshots/scenarios/B22-owner-request.png"
+  },
+  {
+   "id": "B23",
+   "name": "Owner approval → Confirmed; customer notified",
+   "result": "PASS",
+   "evidence": "Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourites MONEY Payments Refunds and deposits IN",
+   "screenshot": ""
+  },
+  {
+   "id": "B24",
+   "name": "booking.confirmed notification to customer",
+   "result": "PASS",
+   "evidence": "Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourite",
+   "screenshot": ""
+  },
+  {
+   "id": "B25",
+   "name": "Owner marks Ready for Pickup",
+   "result": "PASS",
+   "evidence": "Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourites MONEY Payments Refunds and deposits IN",
+   "screenshot": ""
+  },
+  {
+   "id": "B26",
+   "name": "Handover (pickup) → Active Rental",
+   "result": "FAIL",
+   "evidence": "code used=\"\" flash=\"\" Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourites MONEY Payments Refunds and deposits IN",
+   "screenshot": "screenshots/scenarios/B26-pickup.png"
+  },
+  {
+   "id": "B27",
+   "name": "Customer requests an extension",
+   "result": "PASS",
+   "evidence": "Extension requested. You'll be asked to pay once it's approved. Pickup is possible between 08:00 and 21:00. You can confirm pickup from 17 Jan 2027, 22:00, 12 hours before the pickup time.",
+   "screenshot": "screenshots/scenarios/B27-extend.png"
+  },
+  {
+   "id": "B20",
+   "name": "Member-owned booking chain",
+   "result": "NOT TESTED",
+   "evidence": "right\\_impl\\_connection.py\", line 636, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"form[action*=\\\"/pay\\\"] button[type=submit]\").first\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "B34",
+   "name": "Customer cancels ≥48h before pickup → full refund",
+   "result": "INFO",
+   "evidence": "preview=\"Reason My plans changed Booked the wrong dates Found an alternative Owner asked me to cancel Other Cancel booking\" flash=\"Pickup is possible between 08:00 and 21:00.\" Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourites MONEY Payments Refunds and deposits INBOX Notifications 72 Messages Reviews Claims and i",
+   "screenshot": "screenshots/scenarios/B34-cancel-full.png"
+  },
+  {
+   "id": "B35",
+   "name": "Refund row appears for the cancelled booking",
+   "result": "PASS",
+   "evidence": "Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourites MONEY Payments Refunds and deposits INBOX Notifications 72 Messages Reviews Claims and i",
+   "screenshot": "screenshots/scenarios/B35-refunds.png"
+  },
+  {
+   "id": "B36",
+   "name": "Customer cancels <48h before pickup → 50% rental refund + deposit",
+   "result": "INFO",
+   "evidence": "preview=\"Reason My plans changed Booked the wrong dates Found an alternative Owner asked me to cancel Other Cancel booking\" flash=\"Pickup is possible between 08:00 and 21:00.\" Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 5 Active rentals 1 Favourites MONEY Payments Refunds and deposits INBOX Notifications 74 Messages Reviews Claims and issues ACCOUNT Profile Verification Security Notifi",
+   "screenshot": "screenshots/scenarios/B36-cancel-partial.png"
+  },
+  {
+   "id": "B37",
+   "name": "Owner cancels a confirmed booking → customer fully refunded",
+   "result": "PASS",
+   "evidence": "flash=\"Enter at least 5 characters.\" Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 6 Active rentals 1 Favourites MONEY Payments Refunds and deposits INBOX Notifications 76 Messages Reviews Claims and i",
+   "screenshot": "screenshots/scenarios/B37-owner-cancel.png"
+  },
+  {
+   "id": "B38",
+   "name": "Admin cancels a booking → refund + notification",
+   "result": "PASS",
+   "evidence": "flash=\"Enter at least 10 characters.\" Pickup is possible between 08:00 and 21:00. SM Sara Al Mansoori Customer account Dashboard MY RENTALS All bookings Upcoming pickups 7 Active rentals 1 Favourites MONEY Payments Refunds and deposits INBOX Notifications 77 Messages Reviews Claims and i",
+   "screenshot": "screenshots/scenarios/B38-admin-cancel.png"
+  },
+  {
+   "id": "B44",
+   "name": "Invalid promo code is rejected with a message",
+   "result": "PASS",
+   "evidence": "url=https://rently.x1980.com/item/1041 msg=\"That promo code isn't valid.\" That promo code isn't valid. Home Browse Vehicles and Mobility Electric Scooter Electric Scooter Rently-owned Vehicles and Mobility Condition: Excelle",
+   "screenshot": "screenshots/scenarios/B44-bad-promo.png"
+  },
+  {
+   "id": "B45",
+   "name": "Extra charges (add-ons) included in the checkout total",
+   "result": "PASS",
+   "evidence": "Pickup is possible between 08:00 and 21:00. Home JBL PA Sound System 2kW Checkout Review and pay  Booking BK-261052   Sandbox mode – payments are simulated and no real money is taken. Bookings made here are for testing. Your dates are held until 12:07 (about 10 min). If you don't pay in time, the da",
+   "screenshot": "screenshots/scenarios/B45-addons.png"
+  },
+  {
+   "id": "X04a",
+   "name": "Favourite from a browse card: where does the page go / scroll?",
+   "result": "INFO",
+   "evidence": "url after=https://rently.x1980.com/browse scrollY before=600 after=0 flash=\"Saved to your favourites. Pickup is possible between 08:00 and 21:00.\"",
+   "screenshot": "screenshots/scenarios/X04a-fav-browse.png"
+  },
+  {
+   "id": "X04",
+   "name": "Favourites/scroll",
+   "result": "NOT TESTED",
+   "evidence": "e visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"bar\">…</div> from <header class=\"site-header\">…</header> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n\n",
+   "screenshot": ""
+  },
+  {
+   "id": "X01",
+   "name": "Item gallery: slider with zoom/lightbox?",
+   "result": "FAIL",
+   "evidence": "thumbs=4 thumb target=_blank slider/lightbox elements=0",
+   "screenshot": "screenshots/scenarios/X01-gallery.png"
+  }
+ ],
+ "created": {
+  "bookings": [
+   261044,
+   261044,
+   261045,
+   261046,
+   261047,
+   261048,
+   261049,
+   261050,
+   261051,
+   261052
+  ],
+  "cases": [],
+  "listings": [],
+  "messages": [],
+  "users": []
+ }
+}

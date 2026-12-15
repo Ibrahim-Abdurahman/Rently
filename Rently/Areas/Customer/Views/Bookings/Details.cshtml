@@ -19,6 +19,10 @@
     var canReturn = BookingStatus.IsInProgress(status) && !renterReturnDone;
     var canExtend = status is BookingStatus.Confirmed or BookingStatus.ReadyForPickup or BookingStatus.ActiveRental or BookingStatus.ReturnDue
         && !Model.Extensions.Any(e => e.Str("Status") is "Pending" or "Approved");
+    // A booking can be rescheduled once, free, up to 24 hours before pickup (mirrors BookingService.RescheduleAsync).
+    var rescheduled = b.Has("RescheduleCount") && b.Int("RescheduleCount") >= 1;
+    var canReschedule = status is BookingStatus.Confirmed or BookingStatus.ReadyForPickup && !rescheduled
+        && (b.Date("StartUtc") - DateTime.UtcNow).TotalHours >= 24;
     // Same window as DisputeService.OpenAsync: during the rental, after return, or within the claim window after completion.
     var canClaim = openDispute is null && (status is BookingStatus.Returned or BookingStatus.ActiveRental or BookingStatus.Overdue or BookingStatus.ReturnDue or BookingStatus.ExtensionRequested
         || (status == BookingStatus.Completed && b.DateOrNull("ReturnedUtc") is { } returnedAt && returnedAt.AddHours(Settings.GetInt(SettingKeys.DepositClaimWindowHours, 48)) > DateTime.UtcNow));
@@ -75,14 +79,14 @@
                         <div class="fw-600">@Fmt.DateTime(b.Date("StartUtc"))</div>
                         <div>@(showExact ? b.Str("PickupLocationText") : b.Str("PickupPublicArea"))</div>
                         @if (!showExact) { <div class="small text-muted">@T["The exact address is shown once the booking is confirmed."]</div> }
-                        @if (showExact && b.Has("PickupInstructions")) { <div class="small mt-1">@b.Str("PickupInstructions")</div> }
+                        @if (showExact && b.Has("PickupInstructions")) { <div class="small mt-1">@UI.Html(b.Str("PickupInstructions"))</div> }
                         @if (b.Has("RentlyLocationName")) { <div class="small mt-1"><i class="bi bi-telephone"></i> @b.Str("RentlyLocationName") · @b.Str("RentlyPhone")</div> }
                     </div>
                     <div class="col-md-6">
                         <div class="small text-muted">@T["Return"]</div>
                         <div class="fw-600">@Fmt.DateTime(b.Date("EndUtc"))</div>
                         <div>@(showExact ? b.Str("ReturnLocationText") : b.Str("PickupPublicArea"))</div>
-                        @if (showExact && b.Has("ReturnInstructions")) { <div class="small mt-1">@b.Str("ReturnInstructions")</div> }
+                        @if (showExact && b.Has("ReturnInstructions")) { <div class="small mt-1">@UI.Html(b.Str("ReturnInstructions"))</div> }
                         <div class="small text-muted mt-1">@T.F("Grace period {0} min, then {1}/hour (max {2}/day).", b.Int("GraceMinutes"), Fmt.Money(b.Dec("LateFeeHourly"), cur), Fmt.Money(b.Dec("LateFeeDailyMax"), cur))</div>
                     </div>
                 </div>
@@ -154,6 +158,30 @@
                             </div>
                             <button class="btn btn-light mt-3" type="submit"><i class="bi bi-calendar-plus"></i> @T["Request extension"]</button>
                             <div class="small text-muted mt-1">@T["Priced at the daily rate. You pay once the owner approves."]</div>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (canReschedule || rescheduled)
+        {
+            <section class="panel mb-3" id="reschedule">
+                <div class="panel-head"><h2>@T["Reschedule"]</h2></div>
+                <div class="panel-body">
+                    @if (rescheduled)
+                    {
+                        <p class="small text-muted mb-0">@T["This booking has already been rescheduled once. For any further change, please contact Rently support."]</p>
+                    }
+                    else
+                    {
+                        <form method="post" action="/customer/bookings/@id/reschedule">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-2">
+                                <div class="col-md-6"><label class="form-label" for="newStart">@T["New pickup date and time"]</label><input class="form-control" type="datetime-local" id="newStart" name="newStart" required min="@Fmt.Local(DateTime.UtcNow).AddHours(25).ToString("yyyy-MM-ddTHH:mm")"></div>
+                            </div>
+                            <button class="btn btn-light mt-3" type="submit"><i class="bi bi-calendar2-week"></i> @T["Move my booking"]</button>
+                            <div class="small text-muted mt-1">@T["Free, once per booking, up to 24 hours before pickup. The rental length stays the same and the new dates must be available."]</div>
                         </form>
                     }
                 </div>

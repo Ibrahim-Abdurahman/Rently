@@ -1,0 +1,82 @@
+@using Rently.Infrastructure
+@model SettingPage
+@{
+    ViewData["Title"] = "Tax";
+    var canEdit = ViewData["CanEdit"] as bool? ?? false;
+    var rows = (List<Row>)ViewData["TaxRates"]!;
+    var operating = (string)ViewData["OperatingCountry"]!;
+}
+<partial name="_PageHead" model='new PageHead("Tax", Model.Subtitle, new[] { new Crumb("Dashboard", "/admin"), new Crumb("Settings", "/admin/settings/general"), new Crumb("Tax") })' />
+<div class="row g-3">
+    <div class="col-lg-3 col-xl-2"><div class="sticky-side"><partial name="_SettingsNav" model='"tax"' /></div></div>
+    <div class="col-lg-9 col-xl-10">
+        @if (!canEdit) { @UI.Notice("You can view tax rates but not change them.", "private") <div class="mb-3"></div> }
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>Operating country</h2></div>
+            <div class="panel-body">
+                <p class="small text-muted">The VAT charged at checkout is this country's active rate. Change it only if the marketplace's billing moves to another country.</p>
+                <form method="post" action="/admin/settings/tax/operating" class="row g-2 align-items-end" style="max-width:520px">
+                    @Html.AntiForgeryToken()
+                    <div class="col"><label class="form-label small" for="opc">Country</label>
+                        <select class="form-select form-select-sm" id="opc" name="country" @(canEdit ? "" : "disabled")>
+                            @foreach (var c in rows.Where(r => r.Bool("IsActive"))) { <option value="@c.Str("Country")" selected="@(c.Str("Country") == operating)">@c.Str("Country") — @c.Dec("RatePercent").ToString("0.##")%</option> }
+                        </select>
+                    </div>
+                    <div class="col-auto"><button class="btn btn-primary btn-sm" type="submit" @(canEdit ? "" : "disabled")>Set</button></div>
+                </form>
+                <p class="small mt-2 mb-0">Current checkout VAT: <strong>@(rows.FirstOrDefault(r => r.Str("Country") == operating)?.Dec("RatePercent").ToString("0.##") ?? "0")%</strong> (@operating).</p>
+            </div>
+        </section>
+        <section class="panel mb-3">
+            <div class="panel-head"><h2>Tax rates by country</h2></div>
+            <div class="panel-body">
+                <div class="table-responsive"><table class="table-rn align-middle">
+                    <thead><tr><th style="width:4.5rem">Order</th><th>Country</th><th>Name (Arabic)</th><th style="width:7rem">Rate %</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in rows)
+                    {
+                        var country = r.Str("Country");
+                        var slug = Uri.EscapeDataString(country);
+                        var isOp = country == operating;
+                        <tr>
+                            <td colspan="4">
+                                <form method="post" action="/admin/settings/tax/save" class="row g-2 align-items-center" id="t@(r.Int("SortOrder"))_@(country.GetHashCode())">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="country" value="@country">
+                                    <div class="col-auto" style="width:5rem"><input class="form-control form-control-sm" type="number" name="sortOrder" value="@r.Int("SortOrder")" min="0" max="999" aria-label="Order"></div>
+                                    <div class="col"><input class="form-control form-control-sm fw-600" value="@country" readonly aria-label="Country">@if (isOp) { <span class="badge bg-success-subtle text-success ms-1">Operating</span> }</div>
+                                    <div class="col"><input class="form-control form-control-sm" name="nameAr" value="@r.Str("NameAr")" maxlength="60" dir="rtl" lang="ar" aria-label="Name in Arabic"></div>
+                                    <div class="col-auto" style="width:7rem"><input class="form-control form-control-sm" type="number" step="0.01" min="0" max="100" name="ratePercent" value="@r.Dec("RatePercent").ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="Rate percent"></div>
+                                </form>
+                            </td>
+                            <td>@UI.Status(r.Bool("IsActive") ? "Active" : "Off")</td>
+                            <td class="text-end">
+                                <button class="btn btn-light btn-sm" type="submit" form="t@(r.Int("SortOrder"))_@(country.GetHashCode())" @(canEdit ? "" : "disabled")>Save</button>
+                                <form method="post" action="/admin/settings/tax/@slug/toggle" class="d-inline" data-confirm="@(r.Bool("IsActive") ? "Turn this tax rate off?" : "Turn this tax rate on?")">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm @(r.Bool("IsActive") ? "btn-light" : "btn-primary")" type="submit" @(canEdit && !isOp ? "" : "disabled")>@(r.Bool("IsActive") ? "Turn off" : "Turn on")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            </div>
+        </section>
+        @if (canEdit)
+        {
+            <section class="panel">
+                <div class="panel-head"><h2>Add a country</h2></div>
+                <div class="panel-body">
+                    <form method="post" action="/admin/settings/tax/save" class="row g-2 align-items-end" style="max-width:720px">
+                        @Html.AntiForgeryToken()
+                        <div class="col"><label class="form-label small" for="nC">Country</label><input class="form-control form-control-sm" id="nC" name="country" maxlength="60" required></div>
+                        <div class="col"><label class="form-label small" for="nCAr">Name (Arabic)</label><input class="form-control form-control-sm" id="nCAr" name="nameAr" maxlength="60" dir="rtl" lang="ar"></div>
+                        <div class="col-auto" style="width:7rem"><label class="form-label small" for="nR">Rate %</label><input class="form-control form-control-sm" id="nR" type="number" step="0.01" min="0" max="100" name="ratePercent" value="0" required></div>
+                        <div class="col-auto"><input type="hidden" name="sortOrder" value="@(rows.Count + 1)"><button class="btn btn-primary btn-sm" type="submit">Add</button></div>
+                    </form>
+                </div>
+            </section>
+        }
+    </div>
+</div>

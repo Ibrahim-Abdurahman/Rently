@@ -118,6 +118,7 @@ public sealed class StartupTasks : IHostedService
             var version = await db.ScalarAsync<int?>("SELECT MAX(Version) FROM dbo.SchemaVersions", null, null, ct);
             _log.LogInformation("Database schema version {Version}", version);
             await settings.EnsureDefaultsAsync(ct);
+            await _sp.GetRequiredService<ICurrencyService>().LoadAsync(ct);
             if (!await settings.IsInitializedAsync())
             {
                 var path = SetupTokenPath(_env);

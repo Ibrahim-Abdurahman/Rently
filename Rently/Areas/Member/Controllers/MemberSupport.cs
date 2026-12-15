@@ -104,6 +104,15 @@ public static class MemberSupport
 
     public static string? Cut(string? s, int max) => string.IsNullOrWhiteSpace(s) ? null : s.Trim().Length > max ? s.Trim()[..max] : s.Trim();
 
+    /// <summary>Cut + allow-list sanitise for owner-authored rich-text fields, keeping null when empty.</summary>
+    public static string? RichCut(string? s, int max)
+    {
+        var c = Cut(s, max);
+        if (c is null) return null;
+        var h = Rently.Security.HtmlSanitizer.Sanitize(c);
+        return h.Length == 0 ? null : h;
+    }
+
     public static TimeSpan? ParseTime(string? s) =>
         TimeSpan.TryParseExact(s, new[] { @"hh\:mm", @"hh\:mm\:ss" }, CultureInfo.InvariantCulture, out var t) ? t : null;
 

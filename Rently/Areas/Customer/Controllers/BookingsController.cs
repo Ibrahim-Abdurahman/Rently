@@ -124,10 +124,11 @@ public sealed class BookingsController : CustomerBaseController
     [HttpGet("bookings/{id:int}/receipt")]
     public async Task<IActionResult> Receipt(int id)
     {
+        var b = await Own(id);
+        if (b is null) return NotFound(); // not this customer's booking: don't leak existence via a redirect loop
         var pdf = await _pdf.BookingReceiptAsync(id, renterId: UserId, ownerId: null);
         if (pdf is null) { FlashError("A receipt is available once the booking has been paid."); return LocalRedirect($"/customer/bookings/{id}"); }
-        var b = await Own(id);
-        return File(pdf, "application/pdf", $"receipt-{b?.Str("BookingRef") ?? id.ToString(CultureInfo.InvariantCulture)}.pdf");
+        return File(pdf, "application/pdf", $"receipt-{b.Str("BookingRef")}.pdf");
     }
 
     [HttpPost("bookings/{id:int}/cancel")]
@@ -166,6 +167,18 @@ public sealed class BookingsController : CustomerBaseController
         }
         return await Try(() => _bookings.RequestExtensionAsync(id, UserId, end, message),
             "Extension requested. You'll be asked to pay once it's approved.", $"/customer/bookings/{id}");
+    }
+
+    [HttpPost("bookings/{id:int}/reschedule")]
+    public async Task<IActionResult> Reschedule(int id, string? newStart)
+    {
+        if (!DateTime.TryParseExact(newStart, "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start))
+        {
+            FlashError("Choose a new pickup date and time.");
+            return LocalRedirect($"/customer/bookings/{id}");
+        }
+        return await Try(() => _bookings.RescheduleAsync(id, start, CurrentActor, restrictToRenter: UserId),
+            "Your booking has been moved. The owner has been notified of the new dates.", $"/customer/bookings/{id}");
     }
 
     [HttpPost("extensions/{extensionId:int}/pay")]

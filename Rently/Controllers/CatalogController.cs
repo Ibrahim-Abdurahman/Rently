@@ -153,7 +153,7 @@ public sealed class CatalogController : AppController
             lines.Add(new { label = t["Total rental charges"], amount = _fmt.Money(q.Total), css = "total" });
             if (q.Deposit > 0) lines.Add(new { label = t["Refundable security deposit (held)"], amount = _fmt.Money(q.Deposit), css = "sub" });
             lines.Add(new { label = t["Pay now"], amount = _fmt.Money(q.PayNow), css = "total" });
-            return Json(new { lines });
+            return Json(new { lines, note = q.PromoNote is null ? null : t.Msg(q.PromoNote) });
         }
         catch (Exception ex) when (ex is ArgumentException or BusinessException or FormatException)
         {
@@ -166,17 +166,21 @@ public sealed class CatalogController : AppController
     {
         var uid = User.UserId();
         var exists = await _db.ScalarAsync<int>("SELECT COUNT(1) FROM dbo.Favourites WHERE UserId = @uid AND ListingId = @id", new { uid, id }) > 0;
+        bool favourited;
         if (exists)
         {
             await _db.ExecuteAsync("DELETE FROM dbo.Favourites WHERE UserId = @uid AND ListingId = @id", new { uid, id });
             Flash("Removed from your favourites.");
+            favourited = false;
         }
         else
         {
             if (await LoadVisibleAsync(id) is null) return NotFound();
             await _db.ExecuteAsync("INSERT INTO dbo.Favourites (UserId, ListingId) VALUES (@uid, @id)", new { uid, id });
             Flash("Saved to your favourites.");
+            favourited = true;
         }
+        if (IsAjax) return Json(new { favourited });
         return BackOr($"/item/{id}");
     }
 

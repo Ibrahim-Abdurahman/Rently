@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Rently.Controllers;
 using Rently.Data;
@@ -36,6 +37,14 @@ public sealed class LocationFormModel
     public int Items { get; init; }
 }
 
+public sealed class EmirateForm
+{
+    public int EmirateId { get; set; }
+    public string NameEn { get; set; } = "";
+    public string? NameAr { get; set; }
+    public int SortOrder { get; set; }
+}
+
 [Route("admin/locations")]
 public sealed class LocationsController : AdminBaseController
 {
@@ -61,7 +70,8 @@ public sealed class LocationsController : AdminBaseController
             Tabs = new[] { new StatusTab("all", "All", Array.Empty<string>()), new StatusTab("active", "Active", new[] { "Active" }), new StatusTab("inactive", "Inactive", new[] { "Inactive" }) },
             DefaultSort = "x.Name ASC",
         };
-        ViewData["Head"] = Head("Rently locations", "Stores and depots where Rently-owned items are picked up and returned.", "Locations", actions: Link("/admin/locations/new", "Add location", "btn btn-primary"));
+        ViewData["Head"] = Head("Rently locations", "Stores and depots where Rently-owned items are picked up and returned.", "Locations",
+            actions: new HtmlString(Link("/admin/locations/emirates", "Manage emirates").ToString() + " " + Link("/admin/locations/new", "Add location", "btn btn-primary").ToString()));
         ViewData["Table"] = new TableOptions { RowHref = "/admin/locations/{LocationId}", EmptyIcon = "geo-alt", EmptyTitle = "No locations yet", EmptyText = "Add a location before adding Rently-owned items." };
         return ListPage(def, ListView, null, "Rently locations");
     }
@@ -115,7 +125,7 @@ public sealed class LocationsController : AdminBaseController
         if (f.Code.Length < 2 || !f.Code.All(c => char.IsLetterOrDigit(c) || c == '-')) ModelState.AddModelError("Code", "Use 2–20 letters, numbers or hyphens.");
         if (f.Name.Length < 3) ModelState.AddModelError("Name", "Enter the location name.");
         if (f.Address.Length < 5) ModelState.AddModelError("Address", "Enter the address.");
-        if (!_s.GetList(SettingKeys.Emirates).Contains(f.Emirate) && !SettingsCatalog.Emirates.Contains(f.Emirate)) ModelState.AddModelError("Emirate", "Choose an emirate.");
+        if (!_s.GetList(SettingKeys.Emirates).Contains(f.Emirate)) ModelState.AddModelError("Emirate", "Choose an emirate.");
         if (!Validation.IsPhone(f.Phone)) ModelState.AddModelError("Phone", "Enter a valid phone number.");
         if (f.Email.Length > 0 && !Validation.IsEmail(f.Email)) ModelState.AddModelError("Email", "Enter a valid email.");
         if (f.Latitude is < -90 or > 90 || f.Longitude is < -180 or > 180) ModelState.AddModelError("Latitude", "Latitude must be −90…90 and longitude −180…180.");
@@ -160,4 +170,69 @@ public sealed class LocationsController : AdminBaseController
             return View("Form", await Build(f));
         }
     }
+
+    // ---------------- Emirates (served areas) — QA F-10 ----------------
+
+    [HttpGet("emirates")]
+    [RequirePermission("Locations.View")]
+    public async Task<IActionResult> EmiratesList()
+    {
+        ViewData["Head"] = Head("Emirates", "The served areas shown in every emirate dropdown and filter across the site.", "Locations", "/admin/locations");
+        return View("Emirates", await _db.QueryAsync("SELECT EmirateId, NameEn, NameAr, SortOrder, IsActive FROM dbo.Emirates ORDER BY SortOrder, NameEn"));
+    }
+
+    [HttpPost("emirates/save")]
+    [RequirePermission("Locations.Edit")]
+    public async Task<IActionResult> SaveEmirate(EmirateForm f)
+    {
+        f.NameEn = Clean(f.NameEn, 80);
+        f.NameAr = Clean(f.NameAr, 80);
+        if (f.NameEn.Length < 2) { FlashError("Enter the emirate name (at least 2 characters)."); return Redirect("/admin/locations/emirates"); }
+        if (f.SortOrder is < 0 or > 999) f.SortOrder = 0;
+        try
+        {
+            await _db.InTransactionAsync(async tx =>
+            {
+                var a = new { f.NameEn, NameAr = string.IsNullOrWhiteSpace(f.NameAr) ? null : f.NameAr, f.SortOrder, f.EmirateId };
+                if (f.EmirateId == 0)
+                    await _db.ExecuteAsync("INSERT INTO dbo.Emirates (NameEn, NameAr, SortOrder, IsActive) VALUES (@NameEn, @NameAr, @SortOrder, 1)", a, tx);
+                else if (await _db.ExecuteAsync("UPDATE dbo.Emirates SET NameEn = @NameEn, NameAr = @NameAr, SortOrder = @SortOrder WHERE EmirateId = @EmirateId", a, tx) == 0)
+                    throw new BusinessException("That emirate no longer exists.");
+                await SyncEmiratesSettingAsync(tx);
+                await _audit.LogAsync(f.EmirateId == 0 ? "Added emirate" : "Updated emirate", "Locations", f.NameEn, null, f.NameEn, tx: tx);
+            });
+            await _s.LoadAsync();
+            Flash("Emirate saved.");
+        }
+        catch (BusinessException ex) { FlashError(ex.Message); }
+        catch (Exception ex) when (SqlErrors.IsDuplicate(ex)) { FlashError("Another emirate already uses that name."); }
+        return Redirect("/admin/locations/emirates");
+    }
+
+    [HttpPost("emirates/{id:int}/toggle")]
+    [RequirePermission("Locations.Edit")]
+    public async Task<IActionResult> ToggleEmirate(int id)
+    {
+        var e = await _db.QuerySingleAsync("SELECT NameEn, IsActive FROM dbo.Emirates WHERE EmirateId = @id", new { id });
+        if (e is null) return NotFound();
+        await _db.InTransactionAsync(async tx =>
+        {
+            await _db.ExecuteAsync("UPDATE dbo.Emirates SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END WHERE EmirateId = @id", new { id }, tx);
+            await SyncEmiratesSettingAsync(tx);
+            await _audit.LogAsync(e.Bool("IsActive") ? "Deactivated emirate" : "Activated emirate", "Locations", e.Str("NameEn"), tx: tx);
+        });
+        await _s.LoadAsync();
+        Flash(e.Bool("IsActive") ? "Emirate deactivated. It no longer appears in dropdowns; existing records keep their value." : "Emirate activated.");
+        return Redirect("/admin/locations/emirates");
+    }
+
+    /// <summary>Mirrors active emirate names (in sort order) into the locations.emirates setting that every
+    /// public and admin emirate dropdown reads, so the table is the single source of truth.</summary>
+    private Task SyncEmiratesSettingAsync(DbTx tx) =>
+        _db.ExecuteAsync(@"DECLARE @csv NVARCHAR(MAX);
+                           SELECT @csv = STRING_AGG(NameEn, N'|') WITHIN GROUP (ORDER BY SortOrder, NameEn) FROM dbo.Emirates WHERE IsActive = 1;
+                           IF EXISTS (SELECT 1 FROM dbo.SystemSettings WHERE [Key] = N'locations.emirates')
+                               UPDATE dbo.SystemSettings SET Value = @csv, UpdatedUtc = SYSUTCDATETIME(), UpdatedBy = N'System' WHERE [Key] = N'locations.emirates';
+                           ELSE
+                               INSERT INTO dbo.SystemSettings ([Key], Category, Value, IsSecret, UpdatedBy) VALUES (N'locations.emirates', N'locations', @csv, 0, N'System');", null, tx);
 }

@@ -237,8 +237,8 @@ public sealed class ListingsController : MemberBaseController
                     ["MinDays"] = form.MinDays, ["MaxDays"] = form.MaxDays, ["MinNoticeHours"] = form.MinNoticeHours, ["BufferHours"] = form.BufferHours,
                     ["PickupFrom"] = MemberSupport.ParseTime(form.PickupFrom), ["PickupTo"] = MemberSupport.ParseTime(form.PickupTo), ["ReturnFrom"] = MemberSupport.ParseTime(form.ReturnFrom), ["ReturnTo"] = MemberSupport.ParseTime(form.ReturnTo),
                     ["PublicArea"] = loc.Str("PublicArea"), ["Emirate"] = loc.Str("Emirate"), ["MemberLocationId"] = form.MemberLocationId,
-                    ["PickupInstructions"] = MemberSupport.Cut(form.PickupInstructions, 1000), ["ReturnInstructions"] = MemberSupport.Cut(form.ReturnInstructions, 1000), ["RentalTerms"] = MemberSupport.Cut(form.RentalTerms, 2000),
-                    ["CancellationPolicy"] = form.CancellationPolicy, ["DamageTerms"] = MemberSupport.Cut(form.DamageTerms, 1000), ["ExtraInstructions"] = MemberSupport.Cut(form.ExtraInstructions, 1000),
+                    ["PickupInstructions"] = MemberSupport.RichCut(form.PickupInstructions, 1000), ["ReturnInstructions"] = MemberSupport.RichCut(form.ReturnInstructions, 1000), ["RentalTerms"] = MemberSupport.RichCut(form.RentalTerms, 2000),
+                    ["CancellationPolicy"] = form.CancellationPolicy, ["DamageTerms"] = MemberSupport.RichCut(form.DamageTerms, 1000), ["ExtraInstructions"] = MemberSupport.Cut(form.ExtraInstructions, 1000),
                     ["GraceMinutes"] = form.GraceMinutes, ["LateFeeHourly"] = form.LateFeeHourly, ["LateFeeDailyMax"] = form.LateFeeDailyMax, ["InstantBooking"] = form.InstantBooking, ["Status"] = newStatus,
                 };
                 int lid;

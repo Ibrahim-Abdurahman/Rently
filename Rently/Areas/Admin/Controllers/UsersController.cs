@@ -52,7 +52,7 @@ public sealed class UsersController : AdminBaseController
             SearchSql = new[] { "u.FullName", "u.Email", "u.Mobile" },
             Filters = new[]
             {
-                new Filter("emirate", "Emirate", "u.Emirate", Opts(SettingsCatalog.Emirates)),
+                new Filter("emirate", "Emirate", "u.Emirate", Opts(Emirates())),
                 new Filter("member", "Member", "CAST(u.IsMember AS int)", YesNo),
                 new Filter("verified", "ID verified", "CAST(u.IdentityVerified AS int)", YesNo),
             },

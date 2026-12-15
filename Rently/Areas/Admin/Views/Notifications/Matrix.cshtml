@@ -1,0 +1,79 @@
+@model List<Row>
+@{
+    ViewData["Title"] = "Notification matrix";
+    var canEdit = ViewData["CanEdit"] as bool? ?? false;
+    var channels = Rently.Areas.Admin.NotificationsController.Channels;
+    // Group into event -> audience -> channel -> templates (one per language).
+    var events = Model.GroupBy(r => r.Str("EventKey")).OrderBy(g => g.Key).ToList();
+}
+<partial name="_PageHead" model='new PageHead("Notification matrix", "Every event by recipient and channel. A green cell is live and sending; a grey cell is a draft. Click a cell to edit it, or use the switch to turn it on or off.", new[] { new Crumb("Dashboard", "/admin"), new Crumb("Notifications", "/admin/notifications"), new Crumb("Matrix") })' />
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Events and channels</h2>
+        <a class="btn btn-light btn-sm" href="/admin/notifications">All templates</a>
+    </div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table-rn align-middle matrix">
+                <thead>
+                    <tr>
+                        <th style="min-width:14rem">Event</th>
+                        <th style="min-width:8rem">Recipient</th>
+                        @foreach (var c in channels) { <th class="text-center" style="min-width:9rem">@c</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ev in events)
+                    {
+                        var audiences = ev.Select(r => r.Str("Audience")).Distinct().OrderBy(a => Array.IndexOf(Rently.Areas.Admin.NotificationsController.Audiences, a)).ToList();
+                        var first = true;
+                        @foreach (var aud in audiences)
+                        {
+                            <tr>
+                                <td>@(first ? ev.Key : "")</td>
+                                <td class="text-muted">@aud</td>
+                                @foreach (var c in channels)
+                                {
+                                    var cell = ev.Where(r => r.Str("Audience") == aud && r.Str("Channel") == c).OrderBy(r => r.Str("Language")).ToList();
+                                    <td class="text-center">
+                                        @if (cell.Count == 0)
+                                        {
+                                            <span class="matrix-none" title="Not configured">—</span>
+                                        }
+                                        else
+                                        {
+                                            foreach (var t in cell)
+                                            {
+                                                var id = t.Int("TemplateId");
+                                                var on = t.Str("Status") == "Active";
+                                                var lang = t.Str("Language") == "ar" ? "AR" : "EN";
+                                                <span class="matrix-cell @(on ? "on" : "off")">
+                                                    <a href="/admin/notifications/templates/@id" title="@t.Str("Name")">@lang</a>
+                                                    @if (canEdit)
+                                                    {
+                                                        <form method="post" action="/admin/notifications/templates/@id/toggle" class="d-inline">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="returnUrl" value="/admin/notifications/matrix">
+                                                            <button type="submit" class="matrix-dot" title="@(on ? "Turn off" : "Turn on")" aria-label="@(on ? "Turn off" : "Turn on") @ev.Key @c @lang"></button>
+                                                        </form>
+                                                    }
+                                                </span>
+                                            }
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            first = false;
+                        }
+                    }
+                    @if (events.Count == 0)
+                    {
+                        <tr><td colspan="@(channels.Length + 2)" class="text-center text-muted py-4">No templates yet. <a href="/admin/notifications/templates/new">Add one</a>.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="form-text mt-2"><span class="matrix-key on">EN</span> live &nbsp; <span class="matrix-key off">EN</span> draft &nbsp; — not configured</p>
+    </div>
+</section>

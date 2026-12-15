@@ -12,6 +12,8 @@
     var handover = Model.Handovers;
     bool Has(string stage, string party) => handover.Any(h => h.Str("Stage") == stage && h.Str("Party") == party);
     var conditions = new[] { "Like new", "Excellent", "Good – normal wear", "Minor damage", "Damaged", "Missing parts" };
+    // Owner no-show can be recorded once the pickup time has passed and the item was never collected.
+    var canNoShow = st is "Confirmed" or "Ready for Pickup" && DateTime.UtcNow >= b.Date("StartUtc") && !Has("Pickup", "Renter") && !Has("Pickup", b.Str("OwnerType") == "M" ? "Owner" : "Staff");
 }
 <partial name="_PageHead" model="head" />
 <div class="d-flex gap-2 align-items-center flex-wrap mb-3">@UI.Status(st) @UI.Status(b.Str("PaymentStatus") == "Paid" ? "Paid" : b.Str("PaymentStatus")) @UI.Owner(b.Str("OwnerType"))</div>
@@ -147,7 +149,13 @@
                     <button class="btn btn-outline-danger btn-sm w-100" type="submit">Cancel with full refund</button></form>
                 <p class="small text-muted mb-0">Refund on cancel: @Fmt.Money(cp.Total) + deposit @Fmt.Money(b.Dec("DepositAmount")).</p>
             }
-            @if (!(st == "Pending Owner Approval" || (isR && st == "Confirmed") || Model.CancelPreview is not null)) { <p class="small text-muted mb-0">No actions for this status. Use refunds, deposits or disputes for money questions.</p> }
+            @if (canNoShow)
+            {
+                <form method="post" action="/admin/bookings/@id/no-show" data-confirm="Record an owner no-show? The rental is cancelled and the renter is refunded in full, deposit included." data-reason="What happened (shared with renter and owner)" data-reason-min="10" data-danger>@Html.AntiForgeryToken()
+                    <button class="btn btn-outline-danger btn-sm w-100" type="submit">Owner no-show – full refund</button></form>
+                <p class="small text-muted mb-0">The item was not collected after the pickup time. Refund: @Fmt.Money(b.Dec("TotalAmount")) + deposit @Fmt.Money(b.Dec("DepositAmount")).</p>
+            }
+            @if (!(st == "Pending Owner Approval" || (isR && st == "Confirmed") || Model.CancelPreview is not null || canNoShow)) { <p class="small text-muted mb-0">No actions for this status. Use refunds, deposits or disputes for money questions.</p> }
         </div></section>
         <section class="panel"><div class="panel-head"><h2>Timeline</h2></div><div class="panel-body">
             @UI.Timeline(Model.History.Select(h => ($"{h.Str("ToStatus")}{(h.Has("Reason") ? " – " + h.Str("Reason") : "")}", Fmt.DateTime(h.Date("CreatedUtc")) + " · " + (h.StrOrNull("ActorName") ?? h.Str("ActorType")), true)))

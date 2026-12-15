@@ -1,0 +1,88 @@
+@using Rently.Areas.Admin
+@model SettingsPageModel
+@{
+    ViewData["Title"] = "Theme & branding";
+    var canEdit = ViewData["CanEdit"] as bool? ?? false;
+    string V(string k) => Model.Values.TryGetValue(k, out var v) ? v ?? "" : "";
+    string? FileId(string k) => V(k) is { Length: > 0 } s ? s : null;
+    var on = V(SettingKeys.CustomTheme) == "true";
+    var primary = V(SettingKeys.PrimaryColor) is { Length: 7 } p ? p : "#0B4A3F";
+    var dark = V(SettingKeys.PrimaryDark) is { Length: 7 } d ? d : "#083A31";
+    var accent = V(SettingKeys.AccentColor) is { Length: 7 } a ? a : "#D9A21B";
+}
+<partial name="_PageHead" model='new PageHead("Theme & branding", "Upload your logo and set the colours and fonts used across the whole website.", new[] { new Crumb("Dashboard", "/admin"), new Crumb("Settings", "/admin/settings/general"), new Crumb("Theme & branding") })' />
+<div class="row g-3">
+    <div class="col-lg-3 col-xl-2"><div class="sticky-side"><partial name="_SettingsNav" model='"branding-theme"' /></div></div>
+    <div class="col-lg-9 col-xl-10">
+        <form method="post" action="/admin/settings/branding-theme/save" enctype="multipart/form-data" data-theme-editor>
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <section class="panel mb-3"><div class="panel-head"><h2>Logo and images</h2></div><div class="panel-body">
+                        <div class="row g-3">
+                            @foreach (var (field, key, label, hint) in new[] {
+                                ("logo", SettingKeys.LogoFileId, "Logo", "Shown in the site header. PNG with transparency works best."),
+                                ("logoDark", SettingKeys.LogoDarkFileId, "Logo (dark backgrounds)", "Optional light version for dark areas."),
+                                ("favicon", SettingKeys.FaviconFileId, "Favicon", "The small browser-tab icon. 32×32 or 64×64 PNG."),
+                                ("ogImage", SettingKeys.OgImageFileId, "Social share image", "Shown when a page is shared. 1200×630 works best.") })
+                            {
+                                <div class="col-md-6">
+                                    <label class="form-label" for="@field">@label</label>
+                                    <div class="brand-upload">
+                                        <div class="brand-thumb">@if (FileId(key) is { } id) { <img src="/files/@id" alt="@label" data-logo-preview="@field"> } else { <span class="text-muted small" data-logo-preview-empty="@field">None</span> }</div>
+                                        <input class="form-control form-control-sm" type="file" id="@field" name="@field" accept="image/png,image/jpeg,image/webp,image/svg+xml" @(canEdit ? "" : "disabled") @(field == "logo" ? "data-logo-source" : "")>
+                                    </div>
+                                    @if (FileId(key) is not null) { <div class="form-check mt-1"><input class="form-check-input" type="checkbox" id="@(field)Clear" name="@(key).clear" value="1"><label class="form-check-label small" for="@(field)Clear">Remove</label></div> }
+                                    <div class="form-text">@hint</div>
+                                </div>
+                            }
+                        </div>
+                    </div></section>
+
+                    <section class="panel mb-3"><div class="panel-head"><h2>Colours and fonts</h2><button class="btn btn-light btn-sm" type="button" data-suggest-from-logo>Suggest from logo</button></div><div class="panel-body">
+                        <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="customTheme" name="brand.customTheme" value="true" @(on ? "checked" : "")><label class="form-check-label" for="customTheme">Use these colours and fonts across the site</label></div>
+                        <div class="row g-3">
+                            <div class="col-sm-4"><label class="form-label" for="pc">Primary</label><input class="form-control form-control-color w-100" type="color" id="pc" name="brand.primaryColor" value="@primary" data-theme-color="primary"></div>
+                            <div class="col-sm-4"><label class="form-label" for="pd">Primary (dark)</label><input class="form-control form-control-color w-100" type="color" id="pd" name="brand.primaryDark" value="@dark" data-theme-color="dark"></div>
+                            <div class="col-sm-4"><label class="form-label" for="ac">Accent</label><input class="form-control form-control-color w-100" type="color" id="ac" name="brand.accentColor" value="@accent" data-theme-color="accent"></div>
+                            <div class="col-sm-6"><label class="form-label" for="fs">Font style</label>
+                                <select class="form-select" id="fs" name="brand.fontStyle" data-theme-font>
+                                    @foreach (var f in new[] { "Default", "Modern", "Classic", "Rounded" }) { <option value="@f" selected="@(V(SettingKeys.FontStyle) == f)">@f</option> }
+                                </select>
+                            </div>
+                        </div>
+                    </div></section>
+
+                    @if (canEdit)
+                    {
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" type="submit">Save theme</button>
+                            <button class="btn btn-light" type="submit" form="resetTheme" data-confirm="Reset the theme to the Rently default? Uploaded images are cleared.">Reset to default</button>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-lg-5">
+                    <section class="panel"><div class="panel-head"><h2>Live preview</h2></div><div class="panel-body">
+                        <div class="theme-preview" data-theme-preview style="--rn-forest:@primary;--rn-forest-2:@dark;--rn-gold:@accent">
+                            <div class="tp-header"><img src="@(FileId(SettingKeys.LogoFileId) is { } lid ? "/files/" + lid : "/images/logo/rently-logo-transparent.png")" alt="" data-logo-preview="logo-header"><span>@Settings.Get(SettingKeys.SiteName)</span></div>
+                            <div class="tp-body">
+                                <h3>Camera kit for the weekend</h3>
+                                <p class="small text-muted">A preview of how your colours look on the site.</p>
+                                <div class="d-flex gap-2 flex-wrap mb-2">
+                                    <button class="btn btn-primary btn-sm" type="button" disabled>Book now</button>
+                                    <button class="btn btn-outline-primary btn-sm" type="button" disabled>Save</button>
+                                    <span class="badge-accent">Rently</span>
+                                </div>
+                                <span class="tp-link">A sample link</span>
+                                <div class="tp-card mt-2"><strong>AED 120</strong> <span class="text-muted small">/ day</span></div>
+                            </div>
+                        </div>
+                        <p class="form-text mt-2">Changes here are only saved when you click <strong>Save theme</strong>. Turn the switch on for them to show on the live site.</p>
+                    </div></section>
+                </div>
+            </div>
+        </form>
+        <form method="post" action="/admin/settings/branding-theme/reset" id="resetTheme">@Html.AntiForgeryToken()</form>
+    </div>
+</div>

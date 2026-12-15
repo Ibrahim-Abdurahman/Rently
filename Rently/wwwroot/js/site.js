@@ -9,7 +9,8 @@
     "Please confirm": "يرجى التأكيد", "Close": "إغلاق", "Reason": "السبب", "Cancel": "إلغاء", "Confirm": "تأكيد",
     "This action is recorded in the audit log.": "يتم تسجيل هذا الإجراء في سجل التدقيق.", "Enter at least {n} characters.": "أدخل {n} أحرف على الأقل.",
     "Available": "متاح", "Booked": "محجوز", "Blocked": "مغلق", "Maintenance": "صيانة", "Previous month": "الشهر السابق", "Next month": "الشهر التالي",
-    "Copied": "تم النسخ", "Reservation": "محجوز مؤقتاً", "Booking": "محجوز"
+    "Copied": "تم النسخ", "Reservation": "محجوز مؤقتاً", "Booking": "محجوز",
+    "Previous photo": "الصورة السابقة", "Next photo": "الصورة التالية"
   };
   function t(en) { return AR && I18N[en] ? I18N[en] : en; }
   var DOW = AR ? ["ن", "ث", "ر", "خ", "ج", "س", "ح"] : ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -272,6 +273,13 @@
               row.appendChild(a); row.appendChild(b); led.appendChild(row);
             });
             out.appendChild(led);
+            if (j.note) {
+              var note = document.createElement("div");
+              note.className = "notice warning mt-2";
+              note.innerHTML = '<i class="bi bi-info-circle"></i><div></div>';
+              note.querySelector("div").textContent = j.note;
+              out.appendChild(note);
+            }
           })
           .catch(function () { });
       }
@@ -341,6 +349,264 @@
     if (window.ResizeObserver) { var ro = new ResizeObserver(fit); els.forEach(function (el) { ro.observe(el); }); }
   }
 
+  /* Item photo gallery: swap the main image from thumbnails, prev/next, keyboard, swipe and a full-screen
+     lightbox with click-to-zoom. Every photo is still a normal image; this only enhances viewing. */
+  function gallery() {
+    var g = document.querySelector("[data-gallery]");
+    if (!g) return;
+    var main = g.querySelector("[data-gallery-current]");
+    var thumbs = Array.prototype.slice.call(g.querySelectorAll("[data-gallery-thumb]"));
+    var indexOut = g.querySelector("[data-gallery-index]");
+    var urls = thumbs.length ? thumbs.map(function (b) { return b.getAttribute("data-full"); }) : [main.getAttribute("data-full") || main.src];
+    var cur = 0;
+    function show(i) {
+      cur = (i + urls.length) % urls.length;
+      main.src = urls[cur];
+      if (indexOut) indexOut.textContent = cur + 1;
+      thumbs.forEach(function (b, k) { b.classList.toggle("active", k === cur); b.setAttribute("aria-selected", k === cur ? "true" : "false"); });
+      if (lbImg) { lbImg.src = urls[cur]; lbImg.classList.remove("zoomed"); if (lbCount) lbCount.textContent = (cur + 1) + " / " + urls.length; }
+    }
+    thumbs.forEach(function (b, k) { b.addEventListener("click", function () { show(k); }); });
+    var prev = g.querySelector("[data-gallery-prev]"), next = g.querySelector("[data-gallery-next]");
+    if (prev) prev.addEventListener("click", function () { show(cur - 1); });
+    if (next) next.addEventListener("click", function () { show(cur + 1); });
+
+    /* Lightbox */
+    var box, lbImg, lbCount;
+    function openLightbox() {
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "rn-lightbox";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.innerHTML =
+          '<button type="button" class="lb-btn lb-close" aria-label="' + t("Close") + '"><i class="bi bi-x-lg"></i></button>' +
+          (urls.length > 1 ? '<button type="button" class="lb-btn lb-prev" aria-label="' + t("Previous photo") + '"><i class="bi bi-chevron-left"></i></button><button type="button" class="lb-btn lb-next" aria-label="' + t("Next photo") + '"><i class="bi bi-chevron-right"></i></button><span class="lb-count"></span>' : "") +
+          '<img alt="">';
+        document.body.appendChild(box);
+        lbImg = box.querySelector("img");
+        lbCount = box.querySelector(".lb-count");
+        box.querySelector(".lb-close").addEventListener("click", closeLightbox);
+        box.addEventListener("click", function (e) { if (e.target === box) closeLightbox(); });
+        lbImg.addEventListener("click", function () { lbImg.classList.toggle("zoomed"); lbImg.style.transform = lbImg.classList.contains("zoomed") ? "scale(1.8)" : ""; });
+        var lp = box.querySelector(".lb-prev"), ln = box.querySelector(".lb-next");
+        if (lp) lp.addEventListener("click", function () { show(cur - 1); });
+        if (ln) ln.addEventListener("click", function () { show(cur + 1); });
+      }
+      box.style.display = "flex";
+      show(cur);
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() { if (box) { box.style.display = "none"; document.body.style.overflow = ""; } }
+    var opener = g.querySelector("[data-gallery-open]");
+    if (opener) opener.addEventListener("click", openLightbox);
+    main.addEventListener("click", openLightbox);
+    main.style.cursor = "zoom-in";
+
+    document.addEventListener("keydown", function (e) {
+      var open = box && box.style.display !== "none";
+      if (!open && !g.contains(document.activeElement)) return;
+      if (e.key === "ArrowLeft") show(cur - 1);
+      else if (e.key === "ArrowRight") show(cur + 1);
+      else if (e.key === "Escape" && open) closeLightbox();
+    });
+    /* Swipe on the main image / lightbox */
+    var x0 = null;
+    function swipeStart(e) { x0 = e.touches ? e.touches[0].clientX : null; }
+    function swipeEnd(e) { if (x0 === null) return; var dx = (e.changedTouches ? e.changedTouches[0].clientX : 0) - x0; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); x0 = null; }
+    [g.querySelector(".gallery-main")].forEach(function (el) { if (el) { el.addEventListener("touchstart", swipeStart, { passive: true }); el.addEventListener("touchend", swipeEnd); } });
+  }
+
+  /* Favourites: toggle in place with no page reload (so the scroll position is kept). Falls back to the
+     normal form post when fetch is unavailable or the request fails. */
+  function favourites() {
+    document.addEventListener("submit", function (e) {
+      var f = e.target;
+      if (!f.matches("form[action*='/favourite'], form[action*='/favourites/'][action*='/remove']")) return;
+      if (!window.fetch) return; // let the normal post happen
+      var isRemovePage = /\/favourites\/\d+\/remove$/.test(f.getAttribute("action"));
+      e.preventDefault();
+      var btn = f.querySelector("button");
+      var token = f.querySelector("input[name='__RequestVerificationToken']");
+      var body = new FormData();
+      if (token) body.append("__RequestVerificationToken", token.value);
+      fetch(f.getAttribute("action"), { method: "POST", body: body, headers: { "X-Requested-With": "fetch", "Accept": "application/json" }, credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) {
+          if (isRemovePage) { var card = f.closest(".col"); if (card) card.remove(); if (!document.querySelector(".item-card")) location.reload(); return; }
+          var on = !!j.favourited;
+          var icon = btn.querySelector("i");
+          if (f.closest(".item-card")) { // browse card
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            btn.classList.toggle("is-on", on);
+            if (icon) icon.className = "bi bi-heart" + (on ? "-fill" : "");
+          } else { // item page heart
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            if (icon) icon.className = "bi bi-heart" + (on ? "-fill text-danger" : "");
+          }
+        })
+        .catch(function () { f.submit(); });
+    });
+  }
+
+  /* Lightweight rich-text editor (no external library — strict CSP). Upgrades <textarea data-rich> into a
+     formatting toolbar over a contenteditable box, syncing HTML back to the hidden textarea so the normal
+     form post still carries it. The server re-sanitises to an allow-list on save, so only safe tags survive.
+     With JavaScript off, the plain textarea is used as-is. */
+  var RT = {
+    "Bold": "غامق", "Italic": "مائل", "Underline": "تحته خط", "Heading": "عنوان", "Subheading": "عنوان فرعي",
+    "Bulleted list": "قائمة نقطية", "Numbered list": "قائمة رقمية", "Quote": "اقتباس", "Add link": "إضافة رابط",
+    "Remove link": "إزالة الرابط", "Clear formatting": "مسح التنسيق", "Enter the link address (https:// or /path):": "أدخل عنوان الرابط (https:// أو /مسار):"
+  };
+  function rtt(en) { return AR && RT[en] ? RT[en] : en; }
+  function richText() {
+    var areas = document.querySelectorAll("textarea[data-rich]");
+    if (!areas.length) return;
+    try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (x) { }
+    areas.forEach(function (ta) {
+      var wrap = document.createElement("div");
+      wrap.className = "rte";
+      var bar = document.createElement("div");
+      bar.className = "rte-bar";
+      var ed = document.createElement("div");
+      ed.className = "rte-area form-control";
+      ed.contentEditable = "true";
+      ed.setAttribute("role", "textbox");
+      ed.setAttribute("aria-multiline", "true");
+      if (ta.getAttribute("dir")) ed.setAttribute("dir", ta.getAttribute("dir"));
+      ed.innerHTML = ta.value || "";
+      var tools = [
+        ["bold", "type-bold", "Bold"], ["italic", "type-italic", "Italic"], ["underline", "type-underline", "Underline"], ["|"],
+        ["h2", "type-h2", "Heading"], ["h3", "type-h3", "Subheading"], ["|"],
+        ["ul", "list-ul", "Bulleted list"], ["ol", "list-ol", "Numbered list"], ["quote", "quote", "Quote"], ["|"],
+        ["link", "link-45deg", "Add link"], ["unlink", "link-45deg", "Remove link"], ["clear", "eraser", "Clear formatting"]
+      ];
+      tools.forEach(function (tdef) {
+        if (tdef[0] === "|") { var sep = document.createElement("span"); sep.className = "rte-sep"; bar.appendChild(sep); return; }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rte-btn";
+        btn.title = rtt(tdef[2]);
+        btn.setAttribute("aria-label", rtt(tdef[2]));
+        btn.innerHTML = '<i class="bi bi-' + tdef[1] + '"></i>';
+        btn.addEventListener("click", function () { exec(tdef[0]); });
+        bar.appendChild(btn);
+      });
+      function exec(cmd) {
+        ed.focus();
+        try {
+          if (cmd === "bold" || cmd === "italic" || cmd === "underline") document.execCommand(cmd, false, null);
+          else if (cmd === "h2") document.execCommand("formatBlock", false, "H2");
+          else if (cmd === "h3") document.execCommand("formatBlock", false, "H3");
+          else if (cmd === "quote") document.execCommand("formatBlock", false, "BLOCKQUOTE");
+          else if (cmd === "ul") document.execCommand("insertUnorderedList", false, null);
+          else if (cmd === "ol") document.execCommand("insertOrderedList", false, null);
+          else if (cmd === "unlink") document.execCommand("unlink", false, null);
+          else if (cmd === "clear") { document.execCommand("removeFormat", false, null); document.execCommand("formatBlock", false, "P"); }
+          else if (cmd === "link") {
+            var url = window.prompt(rtt("Enter the link address (https:// or /path):"), "https://");
+            if (url && (/^https?:\/\//i.test(url) || url.charAt(0) === "/")) document.execCommand("createLink", false, url);
+          }
+        } catch (x) { }
+        sync();
+      }
+      function sync() { ta.value = ed.innerHTML.replace(/<div>/gi, "<p>").replace(/<\/div>/gi, "</p>"); }
+      ed.addEventListener("input", sync);
+      ed.addEventListener("blur", sync);
+      if (ta.form) ta.form.addEventListener("submit", sync);
+      ta.style.display = "none";
+      ta.setAttribute("aria-hidden", "true");
+      ta.tabIndex = -1;
+      ta.required = false; // a hidden required field can't be focused for the browser's validation bubble; the server validates
+      if (ta.getAttribute("placeholder")) ed.setAttribute("data-placeholder", ta.getAttribute("placeholder"));
+      wrap.appendChild(bar);
+      wrap.appendChild(ed);
+      ta.parentNode.insertBefore(wrap, ta.nextSibling);
+    });
+  }
+
+  /* Theme & branding editor (admin): live preview as colours change, image previews on upload, and a
+     palette suggested from the uploaded logo (sampled client-side on a canvas). QA F-06. */
+  function themeEditor() {
+    var root = document.querySelector("[data-theme-editor]");
+    if (!root) return;
+    var preview = document.querySelector("[data-theme-preview]");
+    var colors = { primary: "--rn-forest", dark: "--rn-forest-2", accent: "--rn-gold" };
+    function input(role) { return root.querySelector('[data-theme-color="' + role + '"]'); }
+    function applyPreview() {
+      if (!preview) return;
+      Object.keys(colors).forEach(function (role) { var el = input(role); if (el) preview.style.setProperty(colors[role], el.value); });
+      var font = root.querySelector("[data-theme-font]");
+      var map = { Modern: '"Segoe UI",system-ui,sans-serif', Classic: 'Georgia,serif', Rounded: '"Trebuchet MS",system-ui,sans-serif' };
+      preview.style.fontFamily = font && map[font.value] ? map[font.value] : "";
+    }
+    root.addEventListener("input", function (e) { if (e.target.matches("[data-theme-color],[data-theme-font]")) applyPreview(); });
+
+    function hex(n) { return ("0" + Math.max(0, Math.min(255, Math.round(n))).toString(16)).slice(-2); }
+    function toHex(r, g, b) { return "#" + hex(r) + hex(g) + hex(b); }
+    function darken(r, g, b, f) { return [r * (1 - f), g * (1 - f), b * (1 - f)]; }
+    function setColor(role, rgb) { var el = input(role); if (el) el.value = toHex(rgb[0], rgb[1], rgb[2]); }
+
+    function extract(img) {
+      try {
+        var c = document.createElement("canvas"), n = 48;
+        c.width = n; c.height = n;
+        var ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, n, n);
+        var data = ctx.getImageData(0, 0, n, n).data;
+        var buckets = {};
+        for (var i = 0; i < data.length; i += 4) {
+          var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 128) continue;
+          var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          if (mx > 240 && mn > 240) continue; // near white
+          if (mx < 24) continue;              // near black
+          var key = (Math.round(r / 32)) + "," + (Math.round(g / 32)) + "," + (Math.round(b / 32));
+          var bk = buckets[key] || (buckets[key] = { r: 0, g: 0, b: 0, n: 0, sat: mx - mn });
+          bk.r += r; bk.g += g; bk.b += b; bk.n++;
+        }
+        var list = Object.keys(buckets).map(function (k) { var x = buckets[k]; return { r: x.r / x.n, g: x.g / x.n, b: x.b / x.n, n: x.n, sat: x.sat }; });
+        if (!list.length) return;
+        list.sort(function (a, b) { return (b.n * (1 + b.sat / 128)) - (a.n * (1 + a.sat / 128)); });
+        var primary = list[0];
+        setColor("primary", [primary.r, primary.g, primary.b]);
+        setColor("dark", darken(primary.r, primary.g, primary.b, 0.2));
+        // Accent: the next bucket whose hue differs most from the primary, else a brightened primary.
+        var accent = null, best = -1;
+        for (var j = 1; j < Math.min(list.length, 8); j++) {
+          var d = Math.abs(list[j].r - primary.r) + Math.abs(list[j].g - primary.g) + Math.abs(list[j].b - primary.b);
+          if (d > best && list[j].sat > 20) { best = d; accent = list[j]; }
+        }
+        setColor("accent", accent ? [accent.r, accent.g, accent.b] : [Math.min(255, primary.r + 60), Math.min(255, primary.g + 50), Math.min(255, primary.b + 20)]);
+        applyPreview();
+      } catch (x) { /* cross-origin or decode issue: leave colours as they are */ }
+    }
+
+    function showPreview(field, url) {
+      root.querySelectorAll('[data-logo-preview="' + field + '"]').forEach(function (img) { img.src = url; });
+      if (field === "logo") { var hdr = document.querySelector('[data-logo-preview="logo-header"]'); if (hdr) hdr.src = url; }
+      var empty = root.querySelector('[data-logo-preview-empty="' + field + '"]');
+      if (empty) { var im = document.createElement("img"); im.src = url; im.alt = ""; im.setAttribute("data-logo-preview", field); empty.replaceWith(im); }
+    }
+    root.addEventListener("change", function (e) {
+      if (e.target.type !== "file" || !e.target.files || !e.target.files[0]) return;
+      var f = e.target.files[0], url = URL.createObjectURL(f);
+      showPreview(e.target.id, url);
+      if (e.target.hasAttribute("data-logo-source")) {
+        var img = new Image();
+        img.onload = function () { extract(img); };
+        img.src = url;
+      }
+    });
+    var suggest = root.querySelector("[data-suggest-from-logo]");
+    if (suggest) suggest.addEventListener("click", function () {
+      var src = document.querySelector('[data-logo-preview="logo"]') || document.querySelector('[data-logo-preview="logo-header"]');
+      if (!src || !src.src) return;
+      var img = new Image(); img.onload = function () { extract(img); }; img.src = src.src;
+    });
+    applyPreview();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     charts();
     calendars();
@@ -348,6 +614,10 @@
     rememberTabs();
     smartSticky();
     bookingDates();
+    gallery();
+    favourites();
+    richText();
+    themeEditor();
     document.querySelectorAll("[data-toggle-target]").forEach(toggleTarget);
     var active = document.querySelector(".sb-link.active");
     if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest" });

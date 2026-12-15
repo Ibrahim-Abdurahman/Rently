@@ -71,7 +71,7 @@ public sealed class ListingsController : AdminBaseController
                 new Col("BookingCount", "Bookings", ColKind.Number), new Col("UpdatedUtc", "Updated", ColKind.Date), new Col("Status", "Status", ColKind.Status),
             },
             SearchSql = new[] { "l.Name", "l.PublicRef", "l.Brand", "mp.DisplayName" },
-            Filters = new[] { new Filter("cat", "Category", "l.CategoryId", cats), new Filter("owner", "Ownership", "l.OwnerType", OwnerTypes), new Filter("emirate", "Emirate", "l.Emirate", Opts(SettingsCatalog.Emirates)) },
+            Filters = new[] { new Filter("cat", "Category", "l.CategoryId", cats), new Filter("owner", "Ownership", "l.OwnerType", OwnerTypes), new Filter("emirate", "Emirate", "l.Emirate", Opts(Emirates())) },
             StatusSql = "Tab",
             Tabs = new[]
             {

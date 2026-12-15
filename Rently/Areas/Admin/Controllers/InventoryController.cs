@@ -169,7 +169,7 @@ public sealed class InventoryController : AdminBaseController
     private async Task Validate(InventoryForm f, int imageCountAfter)
     {
         f.Name = Clean(f.Name, 80); f.Brand = Clean(f.Brand, 60); f.Model = Clean(f.Model, 60); f.Description = Clean(f.Description, 4000);
-        f.PickupInstructions = Clean(f.PickupInstructions, 1000); f.ReturnInstructions = Clean(f.ReturnInstructions, 1000); f.RentalTerms = Clean(f.RentalTerms, 2000); f.DamageTerms = Clean(f.DamageTerms, 1000); f.AssetTag = Clean(f.AssetTag, 40);
+        f.PickupInstructions = HtmlSanitizer.Sanitize(Clean(f.PickupInstructions, 1000)); f.ReturnInstructions = HtmlSanitizer.Sanitize(Clean(f.ReturnInstructions, 1000)); f.RentalTerms = HtmlSanitizer.Sanitize(Clean(f.RentalTerms, 2000)); f.DamageTerms = HtmlSanitizer.Sanitize(Clean(f.DamageTerms, 1000)); f.AssetTag = Clean(f.AssetTag, 40);
         void E(string k, string m) => ModelState.AddModelError(k, m);
         if (f.Name.Length < 3) E("Name", "Enter the item name.");
         if (f.Description.Length < 30) E("Description", "Describe the item in at least 30 characters.");

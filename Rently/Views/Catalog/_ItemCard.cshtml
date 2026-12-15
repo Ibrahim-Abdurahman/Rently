@@ -1,4 +1,5 @@
 @model (Row Item, bool Favourite)
+@inject Rently.Services.ICurrencyService Cur
 @{
     var r = Model.Item;
     var id = r.Int("ListingId");
@@ -10,7 +11,7 @@
     <a class="ic-media" href="@href" tabindex="-1" aria-hidden="true"><img src="@UI.ListingImage(r, "Img", "ImgPath")" alt="" loading="lazy">@if (r.Int("BusyNow") == 1) {<span class="avail booked">@T["Rented right now"]</span>} else {<span class="avail">@T["Available now"]</span>}</a>
     @if (User.IsUser())
     {
-        <form method="post" action="/item/@id/favourite" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="@returnUrl"><button class="fav" type="submit" aria-label="@(Model.Favourite ? T.F("Remove {0} from favourites", r.Str("Name")) : T.F("Save {0} to favourites", r.Str("Name")))" aria-pressed="@(Model.Favourite ? "true" : "false")"><i class="bi bi-heart@(Model.Favourite ? "-fill" : "")"></i></button></form>
+        <form method="post" action="/item/@id/favourite" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="@returnUrl"><button class="fav@(Model.Favourite ? " is-on" : "")" type="submit" data-no-lock aria-label="@(Model.Favourite ? T.F("Remove {0} from favourites", r.Str("Name")) : T.F("Save {0} to favourites", r.Str("Name")))" aria-pressed="@(Model.Favourite ? "true" : "false")"><i class="bi bi-heart@(Model.Favourite ? "-fill" : "")"></i></button></form>
     }
     else
     {
@@ -20,7 +21,7 @@
         <div class="d-flex justify-content-between align-items-center gap-2"><span class="ic-cat">@T.Pick(r, "CategoryName")</span>@UI.Rating(r.Dec("Rating"), r.Int("ReviewCount"))</div>
         <a class="ic-title" href="@href">@r.Str("Name")</a>
         <div class="ic-meta"><span><i class="bi bi-geo-alt"></i> @r.Str("PublicArea"), @T[r.Str("Emirate")]</span></div>
-        <div class="ic-foot"><span class="ic-price">@Fmt.MoneyShort(r.Dec("DailyPrice")) <small>@T["/ day"]</small></span>@UI.Owner(r.Str("OwnerType"))</div>
+        <div class="ic-foot"><span class="ic-price">@Cur.Show(Context, r.Dec("DailyPrice")) <small>@T["/ day"]</small></span>@UI.Owner(r.Str("OwnerType"))</div>
     </div>
 </article>
 </div>

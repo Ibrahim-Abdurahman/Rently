@@ -25,8 +25,8 @@
                 ("Pickup window", $"{l.Str("PickupFrom")} – {l.Str("PickupTo")}"), ("Return window", $"{l.Str("ReturnFrom")} – {l.Str("ReturnTo")}"),
                 ("Instant booking", l.Bool("InstantBooking") ? "Yes" : "No (owner approves)"), ("Cancellation policy", l.Str("CancellationPolicy")))
             @if (Model.Specs.Count > 0) { <h3 class="h6 mt-3">Specifications</h3> @UI.Dl(Model.Specs.Select(s => (s.Str("Name"), (string?)s.Str("Value"))).ToArray()) }
-            @if (l.Has("RentalTerms")) { <h3 class="h6 mt-3">Rental terms</h3><p class="small" style="white-space:pre-line">@l.Str("RentalTerms")</p> }
-            @if (l.Has("DamageTerms")) { <h3 class="h6 mt-3">Damage terms</h3><p class="small" style="white-space:pre-line">@l.Str("DamageTerms")</p> }
+            @if (l.Has("RentalTerms")) { <h3 class="h6 mt-3">Rental terms</h3><p class="small" style="white-space:pre-line">@UI.Html(l.Str("RentalTerms"))</p> }
+            @if (l.Has("DamageTerms")) { <h3 class="h6 mt-3">Damage terms</h3><p class="small" style="white-space:pre-line">@UI.Html(l.Str("DamageTerms"))</p> }
         </div></section>
         <section class="panel mb-3"><div class="panel-head"><h2>Availability</h2></div><div class="panel-body"><div data-calendar="@Model.CalendarJson" data-months="2"></div></div></section>
         <section class="panel mb-3"><div class="panel-head"><h2>Recent bookings</h2></div>

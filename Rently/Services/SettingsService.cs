@@ -12,6 +12,9 @@ public static class SettingKeys
     public const string MaintenanceMode = "maintenance.enabled", MaintenanceMessage = "maintenance.message";
     public const string LegalName = "brand.legalName", TradeLicence = "brand.tradeLicence", Trn = "brand.trn", Address = "brand.address",
         SupportEmail = "brand.supportEmail", SupportPhone = "brand.supportPhone", PrimaryColor = "brand.primaryColor", EmailFooter = "brand.emailFooter";
+    // Theme & branding (QA F-06)
+    public const string CustomTheme = "brand.customTheme", PrimaryDark = "brand.primaryDark", AccentColor = "brand.accentColor", FontStyle = "brand.fontStyle",
+        LogoFileId = "brand.logoFileId", LogoDarkFileId = "brand.logoDarkFileId", FaviconFileId = "brand.faviconFileId", OgImageFileId = "brand.ogImageFileId";
     public const string RegEnabled = "reg.enabled", RequireEmailVerification = "reg.requireEmailVerification", RequireMobileVerification = "reg.requireMobileVerification", RequireIdForBooking = "reg.requireIdForBooking";
     public const string PwMinLength = "pw.minLength", PwUpperLower = "pw.upperLower", PwNumber = "pw.number", PwSymbol = "pw.symbol", PwBlockCommon = "pw.blockCommon";
     public const string MemberApplicationsEnabled = "member.applicationsEnabled", MemberRequireVerifiedId = "member.requireVerifiedId", MemberApprovalSlaHours = "member.approvalSlaHours", MemberOwnerReviews = "member.ownerReviews";
@@ -21,13 +24,17 @@ public static class SettingKeys
     public const string ListingRequireApproval = "listing.requireApproval", ListingReapproveOnEdit = "listing.reapproveOnEdit", ListingMinImages = "listing.minImages", ListingMaxImages = "listing.maxImages";
     public const string BookingAllowInstant = "booking.allowInstant", OwnerResponseHours = "booking.ownerResponseHours", ReservationMinutes = "booking.reservationMinutes",
         BookingMaxDays = "booking.maxDays", BookingMinNoticeHours = "booking.minNoticeHours", BookingAdvanceDays = "booking.advanceDays";
-    public const string ServiceFee = "pricing.serviceFee", VatRate = "pricing.vatRate", AllowDiscounts = "pricing.allowDiscounts", MaxDiscount = "pricing.maxDiscount";
+    public const string ServiceFee = "pricing.serviceFee", VatRate = "pricing.vatRate", AllowDiscounts = "pricing.allowDiscounts", MaxDiscount = "pricing.maxDiscount", OperatingCountry = "pricing.operatingCountry";
     public const string DepositMin = "deposit.min", DepositMax = "deposit.max", DepositClaimWindowHours = "deposit.claimWindowHours", DepositAutoRelease = "deposit.autoRelease", DisputeDecisionDays = "dispute.decisionDays";
     public const string CancelFreeHours = "cancel.freeHours", CancelPartialPercent = "cancel.partialPercent", CancelRefundServiceFee = "cancel.refundServiceFee", CancelMemberCutoffHours = "cancel.memberCutoffHours",
         RefundProcessingText = "refund.processingText", RefundApprovalAbove = "refund.approvalAbove";
     public const string LateEnabled = "late.enabled", LateGraceMinutes = "late.graceMinutes", LateHourlyFee = "late.hourlyFee", LateDailyMax = "late.dailyMax", LateEscalateHours = "late.escalateHours";
     public const string Emirates = "locations.emirates", HideExactAddress = "locations.hideExactAddress";
-    public const string PaymentMode = "payment.mode", StripeSecretKey = "stripe.secretKey", StripeWebhookSecret = "stripe.webhookSecret";
+    public const string PaymentMode = "payment.mode", StripePublishableKey = "stripe.publishableKey", StripeSecretKey = "stripe.secretKey", StripeWebhookSecret = "stripe.webhookSecret";
+    public const string WhatsAppEnabled = "whatsapp.enabled", WhatsAppEndpoint = "whatsapp.endpoint", WhatsAppToken = "whatsapp.token", WhatsAppFrom = "whatsapp.from";
+    public const string MapsProvider = "maps.provider", MapsApiKey = "maps.apiKey";
+    public const string RecaptchaEnabled = "recaptcha.enabled", RecaptchaSiteKey = "recaptcha.siteKey", RecaptchaSecret = "recaptcha.secret";
+    public const string AnalyticsProvider = "analytics.provider", AnalyticsId = "analytics.id";
     public const string PayoutMin = "payout.min", PayoutMax = "payout.max", PayoutHoldDaysAfterIbanChange = "payout.holdDaysAfterIbanChange", EarningAvailableAfterHours = "earning.availableAfterHours";
     public const string SmtpEnabled = "smtp.enabled", SmtpHost = "smtp.host", SmtpPort = "smtp.port", SmtpSsl = "smtp.ssl", SmtpUsername = "smtp.username", SmtpPassword = "smtp.password", SmtpFromName = "smtp.fromName", SmtpFromEmail = "smtp.fromEmail";
     public const string SmsEnabled = "sms.enabled", SmsEndpoint = "sms.endpoint", SmsApiKey = "sms.apiKey", SmsSenderId = "sms.senderId", SmsDailyLimit = "sms.dailyLimit";

@@ -1,0 +1,950 @@
+{
+ "public": [
+  {
+   "path": "/customer",
+   "status": 200,
+   "pattern": "/customer"
+  },
+  {
+   "path": "/customer/bookings",
+   "status": 200,
+   "pattern": "/customer/bookings"
+  },
+  {
+   "path": "/",
+   "status": 200,
+   "pattern": "/"
+  },
+  {
+   "path": "/become-a-member",
+   "status": 200,
+   "pattern": "/become-a-member"
+  },
+  {
+   "path": "/checkout/return",
+   "status": 200,
+   "pattern": "/checkout/return"
+  },
+  {
+   "path": "/contact",
+   "status": 200,
+   "pattern": "/contact"
+  },
+  {
+   "path": "/help",
+   "status": 200,
+   "pattern": "/help"
+  },
+  {
+   "path": "/p/terms",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  },
+  {
+   "path": "/p/privacy",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  },
+  {
+   "path": "/robots.txt",
+   "status": 200,
+   "pattern": "/robots.txt"
+  },
+  {
+   "path": "/sitemap.xml",
+   "status": 200,
+   "pattern": "/sitemap.xml"
+  },
+  {
+   "path": "/rently.html",
+   "status": 200,
+   "pattern": "/rently.html"
+  },
+  {
+   "path": "/does-not-exist",
+   "status": 200,
+   "pattern": "/does-not-exist"
+  },
+  {
+   "path": "/error/500",
+   "status": 200,
+   "pattern": "/error/500"
+  },
+  {
+   "path": "/error/403",
+   "status": 200,
+   "pattern": "/error/403"
+  }
+ ],
+ "customer": [
+  {
+   "path": "/customer",
+   "status": 200,
+   "pattern": "/customer"
+  },
+  {
+   "path": "/customer/become-member",
+   "status": 200,
+   "pattern": "/customer/become-member"
+  },
+  {
+   "path": "/customer/bookings",
+   "status": 200,
+   "pattern": "/customer/bookings"
+  },
+  {
+   "path": "/customer/bookings/260018",
+   "status": 200,
+   "pattern": "/customer/bookings/{id}"
+  },
+  {
+   "path": "/customer/bookings/260041",
+   "status": 200,
+   "pattern": "/customer/bookings/{id}"
+  },
+  {
+   "path": "/customer/favourites",
+   "status": 200,
+   "pattern": "/customer/favourites"
+  },
+  {
+   "path": "/customer/issues",
+   "status": 200,
+   "pattern": "/customer/issues"
+  },
+  {
+   "path": "/customer/messages",
+   "status": 200,
+   "pattern": "/customer/messages"
+  },
+  {
+   "path": "/customer/messages/7701",
+   "status": 200,
+   "pattern": "/customer/messages/{id}"
+  },
+  {
+   "path": "/customer/messages/7700",
+   "status": 200,
+   "pattern": "/customer/messages/{id}"
+  },
+  {
+   "path": "/customer/notifications",
+   "status": 200,
+   "pattern": "/customer/notifications"
+  },
+  {
+   "path": "/customer/payments",
+   "status": 200,
+   "pattern": "/customer/payments"
+  },
+  {
+   "path": "/customer/profile",
+   "status": 200,
+   "pattern": "/customer/profile"
+  },
+  {
+   "path": "/customer/refunds",
+   "status": 200,
+   "pattern": "/customer/refunds"
+  },
+  {
+   "path": "/customer/reviews",
+   "status": 200,
+   "pattern": "/customer/reviews"
+  },
+  {
+   "path": "/customer/security",
+   "status": 200,
+   "pattern": "/customer/security"
+  },
+  {
+   "path": "/customer/settings",
+   "status": 200,
+   "pattern": "/customer/settings"
+  },
+  {
+   "path": "/customer/verification",
+   "status": 200,
+   "pattern": "/customer/verification"
+  },
+  {
+   "path": "/",
+   "status": 200,
+   "pattern": "/"
+  },
+  {
+   "path": "/become-a-member",
+   "status": 200,
+   "pattern": "/become-a-member"
+  },
+  {
+   "path": "/contact",
+   "status": 200,
+   "pattern": "/contact"
+  },
+  {
+   "path": "/help",
+   "status": 200,
+   "pattern": "/help"
+  },
+  {
+   "path": "/p/how-it-works",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  },
+  {
+   "path": "/p/member-listing-policy",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  }
+ ],
+ "member": [
+  {
+   "path": "/customer",
+   "status": 200,
+   "pattern": "/customer"
+  },
+  {
+   "path": "/customer/become-member",
+   "status": 200,
+   "pattern": "/customer/become-member"
+  },
+  {
+   "path": "/customer/bookings",
+   "status": 200,
+   "pattern": "/customer/bookings"
+  },
+  {
+   "path": "/customer/favourites",
+   "status": 200,
+   "pattern": "/customer/favourites"
+  },
+  {
+   "path": "/customer/issues",
+   "status": 200,
+   "pattern": "/customer/issues"
+  },
+  {
+   "path": "/customer/messages",
+   "status": 200,
+   "pattern": "/customer/messages"
+  },
+  {
+   "path": "/customer/messages/7701",
+   "status": 200,
+   "pattern": "/customer/messages/{id}"
+  },
+  {
+   "path": "/customer/notifications",
+   "status": 200,
+   "pattern": "/customer/notifications"
+  },
+  {
+   "path": "/customer/payments",
+   "status": 200,
+   "pattern": "/customer/payments"
+  },
+  {
+   "path": "/customer/profile",
+   "status": 200,
+   "pattern": "/customer/profile"
+  },
+  {
+   "path": "/customer/refunds",
+   "status": 200,
+   "pattern": "/customer/refunds"
+  },
+  {
+   "path": "/customer/reviews",
+   "status": 200,
+   "pattern": "/customer/reviews"
+  },
+  {
+   "path": "/customer/security",
+   "status": 200,
+   "pattern": "/customer/security"
+  },
+  {
+   "path": "/customer/settings",
+   "status": 200,
+   "pattern": "/customer/settings"
+  },
+  {
+   "path": "/customer/verification",
+   "status": 200,
+   "pattern": "/customer/verification"
+  },
+  {
+   "path": "/member",
+   "status": 200,
+   "pattern": "/member"
+  },
+  {
+   "path": "/member/bank",
+   "status": 200,
+   "pattern": "/member/bank"
+  },
+  {
+   "path": "/member/bookings?status=requests",
+   "status": 200,
+   "pattern": "/member/bookings"
+  },
+  {
+   "path": "/member/bookings/260028",
+   "status": 200,
+   "pattern": "/member/bookings/{id}"
+  },
+  {
+   "path": "/member/bookings/260024",
+   "status": 200,
+   "pattern": "/member/bookings/{id}"
+  },
+  {
+   "path": "/member/claims",
+   "status": 200,
+   "pattern": "/member/claims"
+  },
+  {
+   "path": "/member/earnings",
+   "status": 200,
+   "pattern": "/member/earnings"
+  },
+  {
+   "path": "/member/extensions",
+   "status": 200,
+   "pattern": "/member/extensions"
+  },
+  {
+   "path": "/member/listings",
+   "status": 200,
+   "pattern": "/member/listings"
+  },
+  {
+   "path": "/member/listings/new",
+   "status": 200,
+   "pattern": "/member/listings/new"
+  },
+  {
+   "path": "/member/listings/1043",
+   "status": 200,
+   "pattern": "/member/listings/{id}"
+  },
+  {
+   "path": "/member/listings/1033",
+   "status": 200,
+   "pattern": "/member/listings/{id}"
+  },
+  {
+   "path": "/member/listings/1043/edit",
+   "status": 200,
+   "pattern": "/member/listings/{id}/edit"
+  },
+  {
+   "path": "/member/listings/1033/edit",
+   "status": 200,
+   "pattern": "/member/listings/{id}/edit"
+  },
+  {
+   "path": "/member/locations",
+   "status": 200,
+   "pattern": "/member/locations"
+  },
+  {
+   "path": "/member/messages",
+   "status": 200,
+   "pattern": "/member/messages"
+  },
+  {
+   "path": "/member/messages/7701",
+   "status": 200,
+   "pattern": "/member/messages/{id}"
+  },
+  {
+   "path": "/member/notifications",
+   "status": 200,
+   "pattern": "/member/notifications"
+  },
+  {
+   "path": "/member/payouts",
+   "status": 200,
+   "pattern": "/member/payouts"
+  },
+  {
+   "path": "/member/profile",
+   "status": 200,
+   "pattern": "/member/profile"
+  },
+  {
+   "path": "/member/reviews",
+   "status": 200,
+   "pattern": "/member/reviews"
+  },
+  {
+   "path": "/",
+   "status": 200,
+   "pattern": "/"
+  },
+  {
+   "path": "/become-a-member",
+   "status": 200,
+   "pattern": "/become-a-member"
+  },
+  {
+   "path": "/contact",
+   "status": 200,
+   "pattern": "/contact"
+  },
+  {
+   "path": "/help",
+   "status": 200,
+   "pattern": "/help"
+  },
+  {
+   "path": "/p/terms",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  },
+  {
+   "path": "/p/privacy",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  }
+ ],
+ "admin": [
+  {
+   "path": "/admin",
+   "status": 200,
+   "pattern": "/admin"
+  },
+  {
+   "path": "/admin/audit",
+   "status": 200,
+   "pattern": "/admin/audit"
+  },
+  {
+   "path": "/admin/audit/security",
+   "status": 200,
+   "pattern": "/admin/audit/security"
+  },
+  {
+   "path": "/admin/bookings",
+   "status": 200,
+   "pattern": "/admin/bookings"
+  },
+  {
+   "path": "/admin/bookings/261039",
+   "status": 200,
+   "pattern": "/admin/bookings/{id}"
+  },
+  {
+   "path": "/admin/bookings/260044",
+   "status": 200,
+   "pattern": "/admin/bookings/{id}"
+  },
+  {
+   "path": "/admin/cases",
+   "status": 200,
+   "pattern": "/admin/cases"
+  },
+  {
+   "path": "/admin/cases/contact",
+   "status": 200,
+   "pattern": "/admin/cases/contact"
+  },
+  {
+   "path": "/admin/cases/45006",
+   "status": 200,
+   "pattern": "/admin/cases/{id}"
+  },
+  {
+   "path": "/admin/cases/44008",
+   "status": 200,
+   "pattern": "/admin/cases/{id}"
+  },
+  {
+   "path": "/admin/categories",
+   "status": 200,
+   "pattern": "/admin/categories"
+  },
+  {
+   "path": "/admin/categories/new",
+   "status": 200,
+   "pattern": "/admin/categories/new"
+  },
+  {
+   "path": "/admin/categories/1",
+   "status": 200,
+   "pattern": "/admin/categories/{id}"
+  },
+  {
+   "path": "/admin/categories/2",
+   "status": 200,
+   "pattern": "/admin/categories/{id}"
+  },
+  {
+   "path": "/admin/cms",
+   "status": 200,
+   "pattern": "/admin/cms"
+  },
+  {
+   "path": "/admin/cms/banners",
+   "status": 200,
+   "pattern": "/admin/cms/banners"
+  },
+  {
+   "path": "/admin/cms/banners/0",
+   "status": 200,
+   "pattern": "/admin/cms/banners/{id}"
+  },
+  {
+   "path": "/admin/cms/banners/1",
+   "status": 200,
+   "pattern": "/admin/cms/banners/{id}"
+  },
+  {
+   "path": "/admin/cms/faq",
+   "status": 200,
+   "pattern": "/admin/cms/faq"
+  },
+  {
+   "path": "/admin/cms/faq/0",
+   "status": 200,
+   "pattern": "/admin/cms/faq/{id}"
+  },
+  {
+   "path": "/admin/cms/faq/7",
+   "status": 200,
+   "pattern": "/admin/cms/faq/{id}"
+  },
+  {
+   "path": "/admin/cms/featured",
+   "status": 200,
+   "pattern": "/admin/cms/featured"
+  },
+  {
+   "path": "/admin/cms/footer",
+   "status": 200,
+   "pattern": "/admin/cms/footer"
+  },
+  {
+   "path": "/admin/cms/homepage",
+   "status": 200,
+   "pattern": "/admin/cms/homepage"
+  },
+  {
+   "path": "/admin/cms/pages",
+   "status": 200,
+   "pattern": "/admin/cms/pages"
+  },
+  {
+   "path": "/admin/cms/pages/new",
+   "status": 200,
+   "pattern": "/admin/cms/pages/new"
+  },
+  {
+   "path": "/admin/cms/pages/1",
+   "status": 200,
+   "pattern": "/admin/cms/pages/{id}"
+  },
+  {
+   "path": "/admin/cms/pages/6",
+   "status": 200,
+   "pattern": "/admin/cms/pages/{id}"
+  },
+  {
+   "path": "/admin/cms/pages/1/preview",
+   "status": 200,
+   "pattern": "/admin/cms/pages/{id}/preview"
+  },
+  {
+   "path": "/admin/cms/promotions",
+   "status": 200,
+   "pattern": "/admin/cms/promotions"
+  },
+  {
+   "path": "/admin/cms/promotions/0",
+   "status": 200,
+   "pattern": "/admin/cms/promotions/{id}"
+  },
+  {
+   "path": "/admin/cms/promotions/1",
+   "status": 200,
+   "pattern": "/admin/cms/promotions/{id}"
+  },
+  {
+   "path": "/admin/commissions",
+   "status": 200,
+   "pattern": "/admin/commissions"
+  },
+  {
+   "path": "/admin/commissions/ledger",
+   "status": 200,
+   "pattern": "/admin/commissions/ledger"
+  },
+  {
+   "path": "/admin/deposits",
+   "status": 200,
+   "pattern": "/admin/deposits"
+  },
+  {
+   "path": "/admin/deposits/1040",
+   "status": 200,
+   "pattern": "/admin/deposits/{id}"
+  },
+  {
+   "path": "/admin/deposits/1039",
+   "status": 200,
+   "pattern": "/admin/deposits/{id}"
+  },
+  {
+   "path": "/admin/disputes",
+   "status": 200,
+   "pattern": "/admin/disputes"
+  },
+  {
+   "path": "/admin/disputes/1040",
+   "status": 200,
+   "pattern": "/admin/disputes/{id}"
+  },
+  {
+   "path": "/admin/earnings",
+   "status": 200,
+   "pattern": "/admin/earnings"
+  },
+  {
+   "path": "/admin/earnings/1032",
+   "status": 200,
+   "pattern": "/admin/earnings/{id}"
+  },
+  {
+   "path": "/admin/earnings/1031",
+   "status": 200,
+   "pattern": "/admin/earnings/{id}"
+  },
+  {
+   "path": "/admin/extensions",
+   "status": 200,
+   "pattern": "/admin/extensions"
+  },
+  {
+   "path": "/admin/inventory",
+   "status": 200,
+   "pattern": "/admin/inventory"
+  },
+  {
+   "path": "/admin/inventory/new",
+   "status": 200,
+   "pattern": "/admin/inventory/new"
+  },
+  {
+   "path": "/admin/inventory/1041",
+   "status": 200,
+   "pattern": "/admin/inventory/{id}"
+  },
+  {
+   "path": "/admin/inventory/1040",
+   "status": 200,
+   "pattern": "/admin/inventory/{id}"
+  },
+  {
+   "path": "/admin/inventory/1041/edit",
+   "status": 200,
+   "pattern": "/admin/inventory/{id}/edit"
+  },
+  {
+   "path": "/admin/listings",
+   "status": 200,
+   "pattern": "/admin/listings"
+  },
+  {
+   "path": "/admin/listings/1010",
+   "status": 200,
+   "pattern": "/admin/listings/{id}"
+  },
+  {
+   "path": "/admin/listings/1029",
+   "status": 200,
+   "pattern": "/admin/listings/{id}"
+  },
+  {
+   "path": "/admin/locations",
+   "status": 200,
+   "pattern": "/admin/locations"
+  },
+  {
+   "path": "/admin/locations/new",
+   "status": 200,
+   "pattern": "/admin/locations/new"
+  },
+  {
+   "path": "/admin/locations/2",
+   "status": 200,
+   "pattern": "/admin/locations/{id}"
+  },
+  {
+   "path": "/admin/locations/1",
+   "status": 200,
+   "pattern": "/admin/locations/{id}"
+  },
+  {
+   "path": "/admin/members",
+   "status": 200,
+   "pattern": "/admin/members"
+  },
+  {
+   "path": "/admin/members/applications",
+   "status": 200,
+   "pattern": "/admin/members/applications"
+  },
+  {
+   "path": "/admin/members/applications/1",
+   "status": 200,
+   "pattern": "/admin/members/applications/{id}"
+  },
+  {
+   "path": "/admin/members/applications/2",
+   "status": 200,
+   "pattern": "/admin/members/applications/{id}"
+  },
+  {
+   "path": "/admin/members/11",
+   "status": 200,
+   "pattern": "/admin/members/{id}"
+  },
+  {
+   "path": "/admin/members/10",
+   "status": 200,
+   "pattern": "/admin/members/{id}"
+  },
+  {
+   "path": "/admin/messages",
+   "status": 200,
+   "pattern": "/admin/messages"
+  },
+  {
+   "path": "/admin/messages/7702",
+   "status": 200,
+   "pattern": "/admin/messages/{id}"
+  },
+  {
+   "path": "/admin/messages/7701",
+   "status": 200,
+   "pattern": "/admin/messages/{id}"
+  },
+  {
+   "path": "/admin/notifications",
+   "status": 200,
+   "pattern": "/admin/notifications"
+  },
+  {
+   "path": "/admin/notifications/inbox",
+   "status": 200,
+   "pattern": "/admin/notifications/inbox"
+  },
+  {
+   "path": "/admin/notifications/logs",
+   "status": 200,
+   "pattern": "/admin/notifications/logs"
+  },
+  {
+   "path": "/admin/notifications/templates/new",
+   "status": 200,
+   "pattern": "/admin/notifications/templates/new"
+  },
+  {
+   "path": "/admin/notifications/templates/67",
+   "status": 200,
+   "pattern": "/admin/notifications/templates/{id}"
+  },
+  {
+   "path": "/admin/notifications/templates/124",
+   "status": 200,
+   "pattern": "/admin/notifications/templates/{id}"
+  },
+  {
+   "path": "/admin/operations/late",
+   "status": 200,
+   "pattern": "/admin/operations/late"
+  },
+  {
+   "path": "/admin/operations/pickups",
+   "status": 200,
+   "pattern": "/admin/operations/pickups"
+  },
+  {
+   "path": "/admin/operations/returns",
+   "status": 200,
+   "pattern": "/admin/operations/returns"
+  },
+  {
+   "path": "/admin/payments",
+   "status": 200,
+   "pattern": "/admin/payments"
+  },
+  {
+   "path": "/admin/payments/webhooks",
+   "status": 200,
+   "pattern": "/admin/payments/webhooks"
+  },
+  {
+   "path": "/admin/payments/1041",
+   "status": 200,
+   "pattern": "/admin/payments/{id}"
+  },
+  {
+   "path": "/admin/payments/1040",
+   "status": 200,
+   "pattern": "/admin/payments/{id}"
+  },
+  {
+   "path": "/admin/payments/1043/receipt",
+   "status": 200,
+   "pattern": "/admin/payments/{id}/receipt"
+  },
+  {
+   "path": "/admin/payouts",
+   "status": 200,
+   "pattern": "/admin/payouts"
+  },
+  {
+   "path": "/admin/payouts/1180",
+   "status": 200,
+   "pattern": "/admin/payouts/{id}"
+  },
+  {
+   "path": "/admin/refunds",
+   "status": 200,
+   "pattern": "/admin/refunds"
+  },
+  {
+   "path": "/admin/refunds/new",
+   "status": 200,
+   "pattern": "/admin/refunds/new"
+  },
+  {
+   "path": "/admin/refunds/3340",
+   "status": 200,
+   "pattern": "/admin/refunds/{id}"
+  },
+  {
+   "path": "/admin/refunds/3339",
+   "status": 200,
+   "pattern": "/admin/refunds/{id}"
+  },
+  {
+   "path": "/admin/reports",
+   "status": 200,
+   "pattern": "/admin/reports"
+  },
+  {
+   "path": "/admin/reports/bookings-daily",
+   "status": 200,
+   "pattern": "/admin/reports/{slug}"
+  },
+  {
+   "path": "/admin/reports/bookings-weekly",
+   "status": 200,
+   "pattern": "/admin/reports/{slug}"
+  },
+  {
+   "path": "/admin/reviews",
+   "status": 200,
+   "pattern": "/admin/reviews"
+  },
+  {
+   "path": "/admin/reviews/reports",
+   "status": 200,
+   "pattern": "/admin/reviews/reports"
+  },
+  {
+   "path": "/admin/roles",
+   "status": 200,
+   "pattern": "/admin/roles"
+  },
+  {
+   "path": "/admin/roles/new",
+   "status": 200,
+   "pattern": "/admin/roles/new"
+  },
+  {
+   "path": "/admin/search?q=sara",
+   "status": 200,
+   "pattern": "/admin/search"
+  },
+  {
+   "path": "/admin/settings",
+   "status": 200,
+   "pattern": "/admin/settings"
+  },
+  {
+   "path": "/admin/settings/general",
+   "status": 200,
+   "pattern": "/admin/settings/{key}"
+  },
+  {
+   "path": "/admin/settings/account",
+   "status": 200,
+   "pattern": "/admin/settings/{key}"
+  },
+  {
+   "path": "/admin/staff",
+   "status": 200,
+   "pattern": "/admin/staff"
+  },
+  {
+   "path": "/admin/staff/new",
+   "status": 200,
+   "pattern": "/admin/staff/new"
+  },
+  {
+   "path": "/admin/users",
+   "status": 200,
+   "pattern": "/admin/users"
+  },
+  {
+   "path": "/admin/users/documents",
+   "status": 200,
+   "pattern": "/admin/users/documents"
+  },
+  {
+   "path": "/admin/users/15",
+   "status": 200,
+   "pattern": "/admin/users/{id}"
+  },
+  {
+   "path": "/admin/users/14",
+   "status": 200,
+   "pattern": "/admin/users/{id}"
+  },
+  {
+   "path": "/",
+   "status": 200,
+   "pattern": "/"
+  },
+  {
+   "path": "/become-a-member",
+   "status": 200,
+   "pattern": "/become-a-member"
+  },
+  {
+   "path": "/contact",
+   "status": 200,
+   "pattern": "/contact"
+  },
+  {
+   "path": "/help",
+   "status": 200,
+   "pattern": "/help"
+  },
+  {
+   "path": "/p/terms",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  },
+  {
+   "path": "/p/privacy",
+   "status": 200,
+   "pattern": "/p/{slug}"
+  }
+ ]
+}

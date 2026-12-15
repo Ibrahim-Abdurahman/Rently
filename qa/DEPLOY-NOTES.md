@@ -16,17 +16,11 @@ This is the only genuine blocker. Everything else below we can do or has default
 | 2 | **Deploy access** to the IIS site: FTP/web-deploy path or RDP, plus the site/app-pool name and the public hostname (e.g. `rently.x1980.com`). | To publish the build and set the app-pool to "No Managed Code" (it's self-contained). |
 | 3 | Confirmation the app pool runs as a user that can write the app's `App_Data` folder. | First-run writes a one-time setup token there (`App_Data/setup-token.txt`). |
 
-**Status 15 Dec 2026:**
+**Status 15 Dec 2026 — DEPLOYED. Nothing further needed from the server team.**
 
-- **Database — DONE.** The production database is on `144.91.105.186` (connection string from `appsettings.Production.json`). Upgrade scripts 005–008 were applied on 15 Dec; `dbo.SchemaVersions` is now at **8**. Nothing further needed on the DB.
-- **Website files — still needed.** `rently.x1980.com` resolves to `144.91.105.186` (same server as the DB). The FTP login we have is for `194.76.27.223`, a *different* machine whose `/rently.x1980.com/` folder is empty — so it cannot be used to deploy. On `144.91.105.186` only **RDP (3389)** is open; FTP (21/990), SFTP (22) and Web Deploy (8172) are all closed. So either:
-  - **(a)** give us RDP access to `144.91.105.186` and we copy the build into the IIS site folder ourselves, or
-  - **(b)** the server team copies the release zip we provide into the site folder and recycles the app pool, or
-  - **(c)** enable FTP/Web Deploy for the site on `144.91.105.186`.
-
-  Deployment itself is: stop/recycle app pool → copy the published build over the site folder (keep the existing `appsettings.Production.json` and `App_Data/`) → start app pool.
-
-Important: the new code expects schema version 8, which production now has — so the build can go up as soon as file access exists.
+- **Database — DONE.** The production database is on `144.91.105.186` (connection string from `appsettings.Production.json`). Upgrade scripts 005–008 were applied on 15 Dec; `dbo.SchemaVersions` is now at **8**.
+- **Website files — DONE.** The Phase 2 build was uploaded on 15 Dec over FTPS to `144.91.105.186` (`/rently.x1980.com/`). Procedure used: upload `app_offline.htm` → upload the published build (936 files) → delete `app_offline.htm`. The server's `appsettings.json`, `appsettings.Production.json` and `App_Data/` were left untouched. Verified live: `https://rently.x1980.com` returns 200 on the new build, `Server`/`X-Powered-By` headers are gone (F-14), the currency switch renders and USD prices convert.
+- **FTP notes for next time:** the FTP service on `144.91.105.186` requires explicit TLS (plain FTP answers `503 Use AUTH first`), so connect with FTPS (e.g. `curl --ssl-reqd` or FileZilla "Require explicit FTP over TLS"). The FTP root also lists other sites' folders — only `rently.x1980.com` is ours; never touch the others.
 
 ---
 

@@ -348,7 +348,7 @@ public sealed class CmsController : AdminBaseController
         var def = new ListDef
         {
             Name = "Promotions",
-            Select = @"SELECT p.PromotionId, p.Name, p.Code, CASE WHEN p.DiscountType = N'Percent' THEN CAST(p.DiscountValue AS nvarchar(20)) + N'%' ELSE N'AED ' + CAST(p.DiscountValue AS nvarchar(20)) END AS Discount,
+            Select = @"SELECT p.PromotionId, p.Name, p.Code, CASE WHEN p.DiscountType = N'Percent' THEN CAST(p.DiscountValue AS nvarchar(20)) + N'%' ELSE N'" + new string(_fmt.Currency.Where(char.IsLetter).Take(3).ToArray()) + @" ' + CAST(p.DiscountValue AS nvarchar(20)) END AS Discount,
                        p.AppliesTo, p.StartDate, p.EndDate, p.Uses, CASE WHEN p.Status = N'Active' AND p.EndDate < CAST(SYSUTCDATETIME() AS date) THEN N'Expired' ELSE p.Status END AS Status FROM dbo.Promotions p",
             Columns = new[] { new Col("Name", "Promotion", LinkFormat: "/admin/cms/promotions/{PromotionId}"), new Col("Code", "Code"), new Col("Discount", "Discount", Sortable: false), new Col("AppliesTo", "Applies to"),
                 new Col("StartDate", "From", ColKind.Date), new Col("EndDate", "To", ColKind.Date), new Col("Uses", "Uses", ColKind.Number), new Col("Status", "Status", ColKind.Status) },

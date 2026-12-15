@@ -63,6 +63,8 @@ public sealed class Fmt
     public Fmt(ISettingsService s) { _s = s; }
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+    /// <summary>The platform (base) currency code, e.g. "AED". Listing prices and the ledger are in it.</summary>
+    public string Currency => _s.Get(SettingKeys.Currency);
     public string Money(decimal v, string? currency = null) => (currency ?? _s.Get(SettingKeys.Currency)) + " " + v.ToString("#,##0.00", Inv);
     public string MoneyShort(decimal v) => _s.Get(SettingKeys.Currency) + " " + (v == Math.Round(v) ? v.ToString("#,##0", Inv) : v.ToString("#,##0.00", Inv));
     public System.DateTime Local(System.DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(System.DateTime.SpecifyKind(utc, DateTimeKind.Utc), _s.Zone);

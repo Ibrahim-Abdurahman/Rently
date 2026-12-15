@@ -4,8 +4,8 @@
     var id = Model.Int("TemplateId");
     ViewData["Title"] = id == 0 ? "New template" : "Template: " + Model.Str("Name");
     string Err(string k) => ViewData.ModelState.TryGetValue(k, out var e) && e.Errors.Count > 0 ? "is-invalid" : "";
-    var preview = Model.Str("Body").Length > 0 ? TemplateText.Render(Model.Str("Body"), NotificationsController.Sample) : "";
-    var previewSubject = TemplateText.Render(Model.Str("Subject"), NotificationsController.Sample);
+    var preview = Model.Str("Body").Length > 0 ? TemplateText.Render(Model.Str("Body"), NotificationsController.SampleFor(Fmt.Currency)) : "";
+    var previewSubject = TemplateText.Render(Model.Str("Subject"), NotificationsController.SampleFor(Fmt.Currency));
 }
 <partial name="_PageHead" model='new PageHead(id == 0 ? "New notification template" : Model.Str("Name"), "Plain-text message. Placeholders in double braces are replaced when sending.", new[] { Fin.Home, new Crumb("Notifications", "/admin/notifications"), new Crumb(id == 0 ? "New" : Model.Str("EventKey")) })' />
 <div class="row g-3">

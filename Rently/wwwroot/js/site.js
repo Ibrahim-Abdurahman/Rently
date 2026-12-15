@@ -172,7 +172,8 @@
       var cfg;
       try { cfg = JSON.parse(cv.getAttribute("data-chart")); } catch (x) { return; }
       var doughnut = cfg.type === "doughnut";
-      var money = function (v) { return cfg.money ? "AED " + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 }) : Number(v).toLocaleString("en-US"); };
+      var cur = document.documentElement.getAttribute("data-currency") || "AED";
+      var money = function (v) { return cfg.money ? cur + " " + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 }) : Number(v).toLocaleString("en-US"); };
       new Chart(cv, {
         type: cfg.type,
         data: {

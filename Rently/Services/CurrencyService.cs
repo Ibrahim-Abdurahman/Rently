@@ -61,7 +61,17 @@ public sealed class CurrencyService : ICurrencyService
     private volatile List<Currency> _all = new() { AedFallback };
     private volatile List<Market> _markets = new();
 
-    public CurrencyService(IDb db, ISettingsService s, ILogger<CurrencyService> log) { _db = db; _s = s; _log = log; }
+    public CurrencyService(IDb db, ISettingsService s, ILogger<CurrencyService> log)
+    {
+        _db = db; _s = s; _log = log;
+        // The General settings page picks the platform currency and operating country from the live tables.
+        Rently.Infrastructure.SettingsCatalog.DynamicOptions = key => key switch
+        {
+            SettingKeys.Currency => _all.OrderBy(c => c.SortOrder).ThenBy(c => c.Code).Select(c => c.Code).ToArray(),
+            SettingKeys.OperatingCountry => _markets.Where(m => m.IsActive).OrderBy(m => m.SortOrder).ThenBy(m => m.Country).Select(m => m.Country).ToArray(),
+            _ => null,
+        };
+    }
 
     public async Task LoadAsync(CancellationToken ct = default)
     {

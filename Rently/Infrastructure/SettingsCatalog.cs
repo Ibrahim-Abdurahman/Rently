@@ -16,6 +16,10 @@ public sealed record SettingPage(string Key, string Group, string Title, string 
 /// </summary>
 public static class SettingsCatalog
 {
+    /// <summary>Options for selects whose choices live in the database (platform currency, operating country). Set once by <see cref="Services.CurrencyService"/>.</summary>
+    public static Func<string, string[]?>? DynamicOptions { get; set; }
+    public static string[] OptionsFor(SettingField f) => DynamicOptions?.Invoke(f.Key) ?? f.Options ?? Array.Empty<string>();
+
     public static readonly string[] Emirates = { "Abu Dhabi", "Dubai", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah" };
 
     public static readonly SettingPage[] Pages =
@@ -30,7 +34,8 @@ public static class SettingsCatalog
             }),
             new SettingSection("Region and format", "", new[]
             {
-                new SettingField("currency.code", "Currency", FieldType.Select, "AED", "Bookings store their own currency; changing this affects new bookings only.", new[] { "AED" }),
+                new SettingField("currency.code", "Platform currency", FieldType.Select, "AED", "The currency the platform runs in: listing prices, the ledger, commission, payouts and reports are kept in it. Customers in other countries see and pay in their own currency, converted at the rates under Currencies. Set it before adding listings or taking bookings: amounts already stored keep their numbers and are read in the new currency.", new[] { "AED" }),
+                new SettingField("pricing.operatingCountry", "Operating country", FieldType.Select, "United Arab Emirates", "Where the business operates. Its tax rate and currency apply to visitors who haven't chosen a country yet. Add countries and set each one's tax rate under Countries & tax.", new[] { "United Arab Emirates" }),
                 new SettingField("region.timezone", "Time zone", FieldType.Select, "Asia/Dubai", "All times are stored in UTC and shown in this time zone.", new[] { "Asia/Dubai" }),
                 new SettingField("region.dateFormat", "Date format", FieldType.Select, "dd MMM yyyy", "", new[] { "dd MMM yyyy", "dd/MM/yyyy", "yyyy-MM-dd" }),
                 new SettingField("region.timeFormat", "Time format", FieldType.Select, "HH:mm", "", new[] { "HH:mm", "h:mm tt" }),
@@ -156,7 +161,7 @@ public static class SettingsCatalog
         {
             new SettingSection("Fees", "", new[]
             {
-                new SettingField("pricing.serviceFee", "Customer service fee", FieldType.Decimal, "15", "Charged to the renter on each booking. Platform revenue.", Min: 0, Max: 500, Suffix: "AED per booking"),
+                new SettingField("pricing.serviceFee", "Customer service fee", FieldType.Decimal, "15", "Charged to the renter on each booking. Platform revenue.", Min: 0, Max: 500, Suffix: "{cur} per booking"),
                 new SettingField("pricing.vatRate", "VAT rate", FieldType.Decimal, "5", "Applied to rental, fees and service fee. Not applied to deposits.", Min: 0, Max: 30, Suffix: "%"),
                 new SettingField("pricing.allowDiscounts", "Allow long-rental discounts on listings", FieldType.Bool, "true"),
                 new SettingField("pricing.maxDiscount", "Maximum listing discount", FieldType.Decimal, "40", Min: 0, Max: 90, Suffix: "%"),
@@ -166,8 +171,8 @@ public static class SettingsCatalog
         {
             new SettingSection("Deposits", "", new[]
             {
-                new SettingField("deposit.min", "Minimum deposit", FieldType.Decimal, "0", Min: 0, Max: 50000, Suffix: "AED"),
-                new SettingField("deposit.max", "Maximum deposit", FieldType.Decimal, "10000", Min: 0, Max: 100000, Suffix: "AED"),
+                new SettingField("deposit.min", "Minimum deposit", FieldType.Decimal, "0", Min: 0, Max: 50000, Suffix: "{cur}"),
+                new SettingField("deposit.max", "Maximum deposit", FieldType.Decimal, "10000", Min: 0, Max: 100000, Suffix: "{cur}"),
                 new SettingField("deposit.claimWindowHours", "Owner claim window after return", FieldType.Int, "48", "If no claim is opened, the deposit is released automatically.", Min: 0, Max: 336, Suffix: "hours"),
                 new SettingField("deposit.autoRelease", "Release deposits automatically after the claim window", FieldType.Bool, "true"),
                 new SettingField("dispute.decisionDays", "Dispute decision deadline", FieldType.Int, "3", Min: 1, Max: 30, Suffix: "days"),
@@ -188,7 +193,7 @@ public static class SettingsCatalog
             new SettingSection("Refund processing", "", new[]
             {
                 new SettingField("refund.processingText", "Refund time shown to customers", FieldType.Text, "5–10 working days, depending on your bank", MaxLength: 100),
-                new SettingField("refund.approvalAbove", "Refunds above this need a second approver", FieldType.Decimal, "1000", Min: 0, Max: 100000, Suffix: "AED"),
+                new SettingField("refund.approvalAbove", "Refunds above this need a second approver", FieldType.Decimal, "1000", Min: 0, Max: 100000, Suffix: "{cur}"),
             }),
         }),
         new("late-returns", "Rentals", "Late returns", "alarm", "Defaults for new listings, and how overdue rentals are handled.", new[]
@@ -197,8 +202,8 @@ public static class SettingsCatalog
             {
                 new SettingField("late.enabled", "Charge late fees", FieldType.Bool, "true"),
                 new SettingField("late.graceMinutes", "Default grace period", FieldType.Int, "60", Min: 0, Max: 600, Suffix: "minutes"),
-                new SettingField("late.hourlyFee", "Default hourly late fee", FieldType.Decimal, "20", Min: 0, Max: 1000, Suffix: "AED"),
-                new SettingField("late.dailyMax", "Default daily cap", FieldType.Decimal, "150", Min: 0, Max: 10000, Suffix: "AED"),
+                new SettingField("late.hourlyFee", "Default hourly late fee", FieldType.Decimal, "20", Min: 0, Max: 1000, Suffix: "{cur}"),
+                new SettingField("late.dailyMax", "Default daily cap", FieldType.Decimal, "150", Min: 0, Max: 10000, Suffix: "{cur}"),
                 new SettingField("late.escalateHours", "Open a support case when overdue by", FieldType.Int, "24", Min: 1, Max: 336, Suffix: "hours"),
             }),
         }),
@@ -226,8 +231,8 @@ public static class SettingsCatalog
         {
             new SettingSection("Payouts", "", new[]
             {
-                new SettingField("payout.min", "Minimum payout", FieldType.Decimal, "100", Min: 0, Max: 100000, Suffix: "AED"),
-                new SettingField("payout.max", "Maximum per request", FieldType.Decimal, "20000", Min: 1, Max: 1000000, Suffix: "AED"),
+                new SettingField("payout.min", "Minimum payout", FieldType.Decimal, "100", Min: 0, Max: 100000, Suffix: "{cur}"),
+                new SettingField("payout.max", "Maximum per request", FieldType.Decimal, "20000", Min: 1, Max: 1000000, Suffix: "{cur}"),
                 new SettingField("payout.holdDaysAfterIbanChange", "Hold payouts after IBAN change", FieldType.Int, "7", Min: 0, Max: 60, Suffix: "days"),
                 new SettingField("earning.availableAfterHours", "Earnings become available after return", FieldType.Int, "48", "Usually equal to the deposit claim window.", Min: 0, Max: 720, Suffix: "hours"),
             }),
@@ -308,7 +313,7 @@ public static class SettingsCatalog
             }),
         }),
         new("commission", "Money", "Commission", "percent", "Default 5%. A change applies to new bookings only.", Array.Empty<SettingSection>(), Custom: "commission"),
-        new("currencies", "Money", "Currencies", "currency-exchange", "Currencies customers can shop and pay in, with manual exchange rates. The ledger, payouts and reports stay in the base currency (AED).", Array.Empty<SettingSection>(), Custom: "currencies"),
+        new("currencies", "Money", "Currencies", "currency-exchange", "Currencies customers can shop and pay in, with manual exchange rates against the platform currency. The ledger, payouts and reports stay in the platform currency.", Array.Empty<SettingSection>(), Custom: "currencies"),
         new("tax", "Money", "Countries & tax", "globe2", "Countries customers can shop from: each sets the currency they see and pay in and the tax rate applied at checkout. The operating country is the default.", Array.Empty<SettingSection>(), Custom: "tax"),
         new("account", "Accounts", "My admin account", "person-circle", "Your profile, password and sessions.", Array.Empty<SettingSection>(), Custom: "account"),
         new("backup", "System", "Backup", "database", "Database backups and history.", Array.Empty<SettingSection>(), Custom: "backup"),

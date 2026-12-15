@@ -6,6 +6,7 @@
     var canEdit = ViewData["CanEdit"] is true;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
     string? Val(string k) => Model.Values.TryGetValue(k, out var v) ? v : null;
+    string? Sfx(SettingField f) => f.Suffix?.Replace("{cur}", Fmt.Currency);
 }
 <partial name="_PageHead" model='new PageHead(pg.Title + " settings", pg.Subtitle, new[] { Fin.Home, new Crumb("Settings", "/admin/settings/general"), new Crumb(pg.Title) })' />
 <div class="row g-3">
@@ -34,10 +35,10 @@
                                         break;
                                     case FieldType.Int:
                                     case FieldType.Decimal:
-                                        <div class="input-group"><input class="form-control @(err is null ? "" : "is-invalid")" type="number" id="@id" name="@f.Key" value="@v" step="@(f.Type == FieldType.Int ? "1" : "0.01")" min="@f.Min?.ToString(inv)" max="@f.Max?.ToString(inv)" required>@if (f.Suffix is not null) {<span class="input-group-text">@f.Suffix</span>}</div>
+                                        <div class="input-group"><input class="form-control @(err is null ? "" : "is-invalid")" type="number" id="@id" name="@f.Key" value="@v" step="@(f.Type == FieldType.Int ? "1" : "0.01")" min="@f.Min?.ToString(inv)" max="@f.Max?.ToString(inv)" required>@if (f.Suffix is not null) {<span class="input-group-text">@Sfx(f)</span>}</div>
                                         break;
                                     case FieldType.Select:
-                                        <select class="form-select @(err is null ? "" : "is-invalid")" id="@id" name="@f.Key">@foreach (var o in f.Options ?? Array.Empty<string>()) { <option selected="@(v == o)">@o</option> }</select>
+                                        <select class="form-select @(err is null ? "" : "is-invalid")" id="@id" name="@f.Key">@foreach (var o in SettingsCatalog.OptionsFor(f)) { <option selected="@(v == o)">@o</option> }</select>
                                         break;
                                     case FieldType.Multi:
                                         var chosen = (v ?? "").Split('|');
@@ -54,7 +55,7 @@
                                         <input class="form-control @(err is null ? "" : "is-invalid")" type="password" id="@id" name="@f.Key" maxlength="@f.MaxLength" autocomplete="new-password" placeholder="@(v == "set" ? "Leave blank to keep the saved value" : "Enter value")">
                                         break;
                                     default:
-                                        <div class="input-group"><input class="form-control @(err is null ? "" : "is-invalid")" type="@(f.Type == FieldType.Email ? "email" : f.Type == FieldType.Url ? "url" : "text")" id="@id" name="@f.Key" value="@v" maxlength="@f.MaxLength" required="@f.Required">@if (f.Suffix is not null) {<span class="input-group-text">@f.Suffix</span>}</div>
+                                        <div class="input-group"><input class="form-control @(err is null ? "" : "is-invalid")" type="@(f.Type == FieldType.Email ? "email" : f.Type == FieldType.Url ? "url" : "text")" id="@id" name="@f.Key" value="@v" maxlength="@f.MaxLength" required="@f.Required">@if (f.Suffix is not null) {<span class="input-group-text">@Sfx(f)</span>}</div>
                                         break;
                                 }
                                 @if (err is not null) { <div class="text-danger small mt-1">@err</div> }

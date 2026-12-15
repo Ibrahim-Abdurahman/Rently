@@ -21,6 +21,7 @@ This is the only genuine blocker. Everything else below we can do or has default
 - **Database — DONE.** The production database is on `144.91.105.186` (connection string from `appsettings.Production.json`). Upgrade scripts 005–010 were applied on 15 Dec; `dbo.SchemaVersions` is now at **10**.
 - **Website files — DONE.** The Phase 2 build was uploaded on 15 Dec over FTPS to `144.91.105.186` (`/rently.x1980.com/`). Procedure used: upload `app_offline.htm` → upload the published build (936 files) → delete `app_offline.htm`. The server's `appsettings.json`, `appsettings.Production.json` and `App_Data/` were left untouched. Verified live: `https://rently.x1980.com` returns 200 on the new build, `Server`/`X-Powered-By` headers are gone (F-14), the currency switch renders and USD prices convert.
 - **Second deploy 15 Dec (afternoon):** scripts 009 (repairs Arabic/Unicode seed text that 005–008 had stored garbled because sqlcmd was run without `-f 65001`) and 010 (markets: a customer's country sets the currency they see/pay in and the tax rate; `TaxRates.CurrencyCode`, `Bookings.ChargeCurrency/ChargeFxRate/TaxCountry`, `Payments.ChargeCurrency/ChargeAmount`) applied; `dbo.SchemaVersions` is now **10**. Build re-deployed (only changed files). **Always run upgrade scripts with `sqlcmd -f 65001`** (they now carry a UTF-8 BOM).
+- **Third deploy 15 Dec (evening):** script 011 (Bangladesh/BDT, India GST 18%; schema **11**) and a build in which the admin picks the **platform currency** on Settings → General (see section 5). Only changed files uploaded.
 - **FTP notes for next time:** the FTP service on `144.91.105.186` requires explicit TLS (plain FTP answers `503 Use AUTH first`), so connect with FTPS (e.g. `curl --ssl-reqd` or FileZilla "Require explicit FTP over TLS"). The FTP root also lists other sites' folders — only `rently.x1980.com` is ours; never touch the others.
 
 ---
@@ -76,9 +77,10 @@ These are built and configurable from **Admin → Settings**, but need provider 
 
 ## 5. Currency & tax (new in Phase 2)
 
-- All money is **stored and charged in AED** (base currency). This is unchanged and does not depend on any new config.
-- The shopfront can **display** prices in other currencies (GCC + majors) using **manually entered** exchange rates — managed in **Settings → Currencies**. Customers pick a display currency from the header; a note tells them bookings are charged in AED. Charging in a foreign currency would require a multi-currency merchant account and is out of scope for this deploy.
-- **Tax**: per-country rates are editable in **Settings → Tax**. The **operating country** (default United Arab Emirates, 5%) selects the VAT applied at checkout. Changing it updates the checkout VAT automatically. Nothing for you to configure; defaults are correct for a UAE launch.
+- **Platform currency** is chosen in **Settings → General → Platform currency** (AED, USD, INR, QAR, SAR, OMR, BDT, BHD, KWD, EUR, GBP). Listing prices, the ledger, commission, payouts and reports are kept in it. Changing it re-expresses every exchange rate against the new currency and is audited; stored amounts are **not** converted (set it before listings/bookings exist). The old currency dropdown on that page was a dead field that only offered AED; it is now the real control.
+- **Operating country** is on the same page (and on Countries & tax): its tax rate and currency apply to visitors who have not chosen a country.
+- **Countries & tax** (`Settings → Countries & tax`): each country has its own tax % and currency. A customer who picks a country sees, books and is charged in that currency with that tax rate; the booking stores the charge currency, the rate used and the tax country. Exchange rates are manual, under **Settings → Currencies** (always "platform currency per unit").
+- Script **011** adds Bangladesh/BDT and sets India to 18% GST (where it was 0); `dbo.SchemaVersions` becomes **11**. Run it with `sqlcmd -f 65001`.
 
 ---
 

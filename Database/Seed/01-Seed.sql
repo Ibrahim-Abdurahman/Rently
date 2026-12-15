@@ -193,7 +193,7 @@ INSERT INTO dbo.Emirates (NameEn, NameAr, SortOrder, IsActive) VALUES
     (N'Ajman', N'عجمان', 4, 1), (N'Umm Al Quwain', N'أم القيوين', 5, 1), (N'Ras Al Khaimah', N'رأس الخيمة', 6, 1), (N'Fujairah', N'الفجيرة', 7, 1);
 INSERT INTO dbo.SystemSettings ([Key], Category, Value, IsSecret, UpdatedBy) VALUES (N'locations.emirates', N'locations', N'Abu Dhabi|Dubai|Sharjah|Ajman|Umm Al Quwain|Ras Al Khaimah|Fujairah', 0, N'System');
 
--- Display currencies (QA F-07). Money is settled in AED (base); these drive the shopfront display only, at admin-entered manual rates.
+-- Currencies. The platform (base) currency is chosen on Settings > General (IsBase); customers pay in their country's currency at admin-entered manual rates.
 INSERT INTO dbo.Currencies (Code, NameEn, NameAr, Symbol, DecimalPlaces, RateToBase, IsBase, IsActive, SortOrder, UpdatedUtc) VALUES
     ('AED', N'UAE Dirham', N'درهم إماراتي', N'AED', 2, 1.000000, 1, 1, 1, SYSUTCDATETIME()),
     ('SAR', N'Saudi Riyal', N'ريال سعودي', N'SAR', 2, 0.980000, 0, 1, 2, SYSUTCDATETIME()),
@@ -204,14 +204,16 @@ INSERT INTO dbo.Currencies (Code, NameEn, NameAr, Symbol, DecimalPlaces, RateToB
     ('USD', N'US Dollar', N'دولار أمريكي', N'$', 2, 3.672500, 0, 1, 7, SYSUTCDATETIME()),
     ('EUR', N'Euro', N'يورو', N'€', 2, 3.950000, 0, 1, 8, SYSUTCDATETIME()),
     ('GBP', N'Pound Sterling', N'جنيه إسترليني', N'£', 2, 4.630000, 0, 1, 9, SYSUTCDATETIME()),
-    ('INR', N'Indian Rupee', N'روبية هندية', N'₹', 2, 0.044000, 0, 1, 10, SYSUTCDATETIME());
+    ('INR', N'Indian Rupee', N'روبية هندية', N'₹', 2, 0.044000, 0, 1, 10, SYSUTCDATETIME()),
+    ('BDT', N'Bangladeshi Taka', N'تاكا بنغلاديشية', N'৳', 2, 0.030100, 0, 1, 11, SYSUTCDATETIME());
 
 -- Per-country tax rates (QA F-07), admin-editable. Operating country selects the VAT applied at checkout.
 INSERT INTO dbo.TaxRates (Country, NameAr, RatePercent, CurrencyCode, IsActive, SortOrder) VALUES
     (N'United Arab Emirates', N'الإمارات العربية المتحدة', 5.00, 'AED', 1, 1), (N'Saudi Arabia', N'السعودية', 15.00, 'SAR', 1, 2),
     (N'Bahrain', N'البحرين', 10.00, 'BHD', 1, 3), (N'Oman', N'عمان', 5.00, 'OMR', 1, 4), (N'Qatar', N'قطر', 0.00, 'QAR', 1, 5),
     (N'Kuwait', N'الكويت', 0.00, 'KWD', 1, 6), (N'United States', N'الولايات المتحدة', 0.00, 'USD', 1, 7),
-    (N'United Kingdom', N'المملكة المتحدة', 0.00, 'GBP', 1, 8), (N'Eurozone', N'منطقة اليورو', 0.00, 'EUR', 1, 9), (N'India', N'الهند', 0.00, 'INR', 1, 10);
+    (N'United Kingdom', N'المملكة المتحدة', 0.00, 'GBP', 1, 8), (N'Eurozone', N'منطقة اليورو', 0.00, 'EUR', 1, 9), (N'India', N'الهند', 18.00, 'INR', 1, 10),
+    (N'Bangladesh', N'بنغلاديش', 15.00, 'BDT', 1, 11);
 INSERT INTO dbo.SystemSettings ([Key], Category, Value, IsSecret, UpdatedBy) VALUES (N'pricing.operatingCountry', N'pricing', N'United Arab Emirates', 0, N'System');
 
 INSERT INTO dbo.Categories (Slug, Name, Description, Icon, ImagePath, SortOrder, IsFeatured) VALUES (N'electronics', N'Electronics and Gadgets', N'Laptops, consoles, projectors and smart devices for work trips, gaming weekends and presentations.', N'laptop', N'/images/categories/electronics.svg', 1, 1);

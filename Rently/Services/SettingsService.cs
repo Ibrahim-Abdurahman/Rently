@@ -229,7 +229,7 @@ public sealed class SettingsService : ISettingsService
                 if (f.Min is { } dmn && d < dmn || f.Max is { } dmx && d > dmx) return (null, $"{f.Label} must be between {f.Min} and {f.Max}.");
                 return (Math.Round(d, 2).ToString(CultureInfo.InvariantCulture), null);
             case FieldType.Select:
-                if (f.Options is null || !f.Options.Contains(raw)) return (null, $"Choose a valid option for {f.Label.ToLowerInvariant()}.");
+                if (!SettingsCatalog.OptionsFor(f).Contains(raw)) return (null, $"Choose a valid option for {f.Label.ToLowerInvariant()}.");
                 return (raw, null);
             case FieldType.Multi:
                 var parts = (raw ?? "").Split(new[] { '|', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

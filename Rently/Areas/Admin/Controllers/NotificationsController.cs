@@ -18,13 +18,15 @@ public sealed class NotificationsController : AdminBaseController
     public static readonly string[] Channels = { "Email", "SMS", "In-app" };
     public static readonly string[] Audiences = { "Customer", "Member", "Admin" };
     public static readonly (string Value, string Label)[] Languages = { ("en", "English"), ("ar", "Arabic") };
+    /// <summary>Sample values for template previews, with money shown in the platform currency.</summary>
+    public static Dictionary<string, string?> SampleFor(string currency) => Sample.ToDictionary(k => k.Key, k => k.Value?.Replace("{cur}", currency));
     public static readonly Dictionary<string, string?> Sample = new()
     {
         ["name"] = "Aisha", ["booking_ref"] = "BK-260123", ["item"] = "Sony A7 IV camera kit", ["pickup"] = "12 Nov 2026, 10:00", ["return"] = "15 Nov 2026, 18:00",
-        ["amount"] = "AED 450.00", ["total"] = "AED 1,050.00", ["refund"] = "AED 420.00", ["reason"] = "Sample reason", ["link"] = "https://example.ae/link", ["site_name"] = "Rently",
+        ["amount"] = "{cur} 450.00", ["total"] = "{cur} 1,050.00", ["refund"] = "{cur} 420.00", ["reason"] = "Sample reason", ["link"] = "https://example.ae/link", ["site_name"] = "Rently",
         ["site_url"] = "https://example.ae", ["support_email"] = "hello@example.ae", ["code"] = "123456", ["payout_ref"] = "PO-1180", ["dispute_ref"] = "DS-1040", ["status"] = "Completed",
-        ["reference"] = "FT2611120001", ["new_return"] = "16 Nov 2026, 18:00", ["type"] = "Damage", ["decision"] = "Deduct from deposit", ["released"] = "AED 300.00", ["deducted"] = "AED 200.00",
-        ["from"] = "Khalid", ["preview"] = "Is it available this weekend?", ["rating"] = "5", ["headline"] = "Great camera", ["kind"] = "refund", ["applicant"] = "Omar", ["member"] = "Khalid", ["session"] = "cs_test_…", ["late_fee"] = "AED 40.00",
+        ["reference"] = "FT2611120001", ["new_return"] = "16 Nov 2026, 18:00", ["type"] = "Damage", ["decision"] = "Deduct from deposit", ["released"] = "{cur} 300.00", ["deducted"] = "{cur} 200.00",
+        ["from"] = "Khalid", ["preview"] = "Is it available this weekend?", ["rating"] = "5", ["headline"] = "Great camera", ["kind"] = "refund", ["applicant"] = "Omar", ["member"] = "Khalid", ["session"] = "cs_test_…", ["late_fee"] = "{cur} 40.00",
     };
 
     [HttpGet("")]
@@ -143,8 +145,9 @@ public sealed class NotificationsController : AdminBaseController
         var back = $"/admin/notifications/templates/{id}";
         to = (to ?? "").Trim();
         var channel = t.Str("Channel");
-        var bodyText = TemplateText.Render(t.Str("Body"), Sample);
-        var subject = TemplateText.Render(t.Str("Subject"), Sample);
+        var sample = SampleFor(s.Get(SettingKeys.Currency));
+        var bodyText = TemplateText.Render(t.Str("Body"), sample);
+        var subject = TemplateText.Render(t.Str("Subject"), sample);
         try
         {
             if (channel == "In-app") { FlashError("In-app templates can't be sent as a test. Use Email or SMS."); return LocalRedirect(back); }

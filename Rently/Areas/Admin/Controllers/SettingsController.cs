@@ -81,6 +81,8 @@ public sealed class SettingsController : AdminBaseController
                 _ => vals.Count > 0 ? vals[^1] : null,
             };
         }
+        var oldCurrency = _s.Get(SettingKeys.Currency);
+        var oldCountry = _s.Get(SettingKeys.OperatingCountry);
         var errors = await _s.SavePageAsync(key, form, User.DisplayName(), StaffId);
         if (errors.Count > 0)
         {
@@ -89,8 +91,38 @@ public sealed class SettingsController : AdminBaseController
             ViewData["CanEdit"] = true;
             return View(V + "Page.cshtml", new SettingsPageModel { Page = page, Values = shown, Errors = errors });
         }
+        if (key == "general")
+        {
+            var newCurrency = _s.Get(SettingKeys.Currency);
+            var newCountry = _s.Get(SettingKeys.OperatingCountry);
+            if (newCurrency != oldCurrency) await ApplyBaseCurrencyAsync(oldCurrency, newCurrency);
+            if (newCountry != oldCountry) { await SyncOperatingVatAsync(); await _audit.LogAsync("Changed operating country", "Settings", "general", oldCountry, newCountry); }
+            if (newCurrency != oldCurrency)
+            {
+                Flash($"Platform currency changed from {oldCurrency} to {newCurrency}. Exchange rates were re-expressed in {newCurrency}. Review the amounts set in the platform currency: service fee, deposit limits, late fees, payout limits and the refund approval threshold.");
+                return LocalRedirect("/admin/settings/general");
+            }
+        }
         Flash($"{page.Title} settings saved.");
         return LocalRedirect($"/admin/settings/{key}");
+    }
+
+    /// <summary>Make <paramref name="code"/> the base currency: it becomes 1.0 and every other rate is re-expressed in it
+    /// (new rate = old rate / old rate of the new base). Stored amounts are not converted; they are read in the new currency.</summary>
+    private async Task ApplyBaseCurrencyAsync(string oldCode, string code)
+    {
+        var pivot = await _db.ScalarAsync<decimal?>("SELECT RateToBase FROM dbo.Currencies WHERE Code = @code", new { code }) ?? 0m;
+        if (pivot <= 0) pivot = 1m;
+        await _db.InTransactionAsync(async tx =>
+        {
+            await _db.ExecuteAsync(@"UPDATE dbo.Currencies SET
+                    RateToBase = CASE WHEN Code = @code THEN 1 ELSE CASE WHEN ROUND(RateToBase / @pivot, 6) < 0.000001 THEN 0.000001 ELSE ROUND(RateToBase / @pivot, 6) END END,
+                    IsBase = CASE WHEN Code = @code THEN 1 ELSE 0 END,
+                    IsActive = CASE WHEN Code = @code THEN 1 ELSE IsActive END,
+                    UpdatedUtc = SYSUTCDATETIME()", new { code, pivot }, tx);
+        });
+        await _audit.LogAsync("Changed platform currency", "Settings", "general", oldCode, code);
+        await _currencies.LoadAsync();
     }
 
     // ---------------- Theme & branding (QA F-06) ----------------
@@ -201,7 +233,7 @@ public sealed class SettingsController : AdminBaseController
         if (nameEnC.Length < 2) { FlashError("Enter the currency name."); return LocalRedirect(back); }
         if (symbolC.Length < 1) symbolC = code;
         if (decimalPlaces < 0 || decimalPlaces > 4) decimalPlaces = 2;
-        if (rateToBase <= 0) { FlashError("Enter an exchange rate greater than zero (how many AED one unit is worth)."); return LocalRedirect(back); }
+        if (rateToBase <= 0) { FlashError($"Enter an exchange rate greater than zero (how many {_currencies.Base.Code} one unit is worth)."); return LocalRedirect(back); }
         await _db.ExecuteAsync(@"MERGE dbo.Currencies AS t USING (SELECT @code AS Code) AS s ON t.Code = s.Code
             WHEN MATCHED THEN UPDATE SET NameEn=@nameEn, NameAr=@nameAr, Symbol=@symbol, DecimalPlaces=@dp, RateToBase=@rate, SortOrder=@sort, UpdatedUtc=SYSUTCDATETIME()
             WHEN NOT MATCHED THEN INSERT (Code,NameEn,NameAr,Symbol,DecimalPlaces,RateToBase,IsBase,IsActive,SortOrder,UpdatedUtc)
